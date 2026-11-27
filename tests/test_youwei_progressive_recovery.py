@@ -1,9 +1,11 @@
 import copy
+import pytest
 import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
+from youwei_works.verify_integer_export import verify
 
 
 torch.set_num_threads(1)
@@ -140,3 +142,14 @@ def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
         optimizer.step()
     with torch.no_grad():
         torch.testing.assert_close(rescaled(images), original(images), atol=1e-10, rtol=1e-10)
+
+
+def test_integer_export_verifier_rejects_corrupt_coefficients():
+    _, model = models()
+    model.set_qat(True)
+    payload = model.integer_payload()
+    report = verify(model, payload)
+    assert report['passed'] and len(report['layers']) == 9
+    payload['layers']['blocks.0.pw1']['coefficients'][0, 0] += 1
+    with pytest.raises(ValueError, match='coefficient mismatch'):
+        verify(model, payload)

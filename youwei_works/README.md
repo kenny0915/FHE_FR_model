@@ -320,10 +320,21 @@ sbatch -A MST114196 scripts/slurm_progressive_youwei_recovery.sh
 仍需設定 `PYTHON/ADAFACE_REPO/DATA_ROOT/VAL_ROOT`。輸出的 QAT checkpoint 保留 mode/bits，
 匯出整數 coefficients 前可用下方工具再次 strict load。
 
+QAT 前可用 `search_quant_equalization` 在訓練影像上選擇等價的參數尺度：`u'=a*u`、
+`g'=b*g`，PW2 的 weights 除以 `a*b`，所以浮點 block 輸出不變。只修改既有 BN/PW
+參數，不改 scale bits、codec、運算圖或 polynomial degree。校正報告記錄各 block gains、
+weight rounding error 與 product range gain；不代表已驗證 ciphertext noise/rescale。
+
+QAT trainer 會讀取初始化 checkpoint 的 `equalization` metadata。對 `theta'=c*theta`
+的參數，同步使用 `LR'=c*LR`、`eps'=eps/c`、`weight_decay'=weight_decay/c`，避免小 BN
+affine parameters 被共用 LR 過度更新。此座標補償已通過 AdamW 單步浮點等價測試。
+可用 `INIT=/path/to/student_equalized.pt EVAL_INIT=1` 先量測等價初始化的 PTQ，再啟動 QAT。
+
 ## 匯出整數 coefficients
 
 ```bash
 python -m youwei_works.export_ckks --checkpoint /path/to/qat/student_final.pt --output outputs/youwei_coefficients.pt
+python -m youwei_works.verify_integer_export --checkpoint /path/to/qat/student_final.pt --coefficients outputs/youwei_coefficients.pt --output outputs/youwei_integer_check.json
 python -m youwei_works.export_ckks --conformance-vector --output outputs/encoder_vector.npz
 ```
 
