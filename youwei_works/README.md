@@ -168,8 +168,8 @@ sbatch -A <你的Slurm-account> scripts/slurm_train_youwei_cyclic_qat.sh
 
 評估工具可使用 `youwei_works/cyclic_model.py` 的 `iresnet50` factory，必須在 repo root／
 設定 `PYTHONPATH`。mode 和 bits 保存在 state_dict，external strict load 不會默默換成預設值。
-IJB-C/LFW/CPLFW 等比較使用與 original 相同 preprocessing、pairs、FAR 與 non-finite 規則；
-本次沒有下載 evaluation datasets 或產生辨識率結論。
+IJB-C/LFW/CPLFW 等比較使用與 original 相同 preprocessing、pairs、FAR 與 non-finite 規則。
+原始合成輸入驗證不代表辨識率；後續真實 verification 試跑結果見下方。
 
 ## Cyclic recovery 試跑與五個真實驗證集
 
@@ -207,16 +207,41 @@ accuracy 為 null，不把替換後的值當成有效辨識率。這五組是 ve
 輸出 `original.json`、`cyclic_init.json`、`recovered.json` 包含 checkpoint／資料 SHA256、
 fold 分數、non-finite 計數與各 block range；`recovery/` 保存訓練 loss、設定與 checkpoint。
 預設只做水平翻轉，`CROP_PROB=0` 關閉作者 reader 預設的隨機裁切；曾觀察到隨機裁切的
-training face 使 original teacher 產生 NaN。teacher 或 student 非有限時都停止更新並保存
+流程曾出現 original teacher 的 NaN。teacher 或 student 非有限時都停止更新並保存
 各 rank 的 `failure_rank_*.json`，不略過影像。如果後續 epoch 中止，pipeline 仍評估上一個
 完整 epoch 的 checkpoint；請檢查 `training_status.json` 與 report 的 `checkpoint_step`，
 不能把這種情況當成完成全部計畫更新。
+`initialized.json` 額外評估 BN／gate 初始化後、尚未 SGD 更新的 checkpoint，分辨初始化和訓練的影響。
 也可單獨執行：
 
 ```bash
 "$PYTHON" -m youwei_works.evaluate_verification --checkpoint "$TEACHER" --mode original --data "$VAL_ROOT" --output outputs/youwei_original_verification.json
 "$PYTHON" -m youwei_works.evaluate_verification --checkpoint "$OUT/recovery/student_final.pt" --mode cyclic --data "$VAL_ROOT" --output outputs/youwei_recovered_verification.json
 ```
+
+### 2026-11-27：1000-step pilot 結果
+
+Slurm job `874663` 完成，8×H200、global batch 256、2×500 steps、LR 1e-5、512 張
+training-face BN calibration、初始 gate gain ×0.5、無隨機裁切；QAT 關閉。共 256,000
+image presentations，不是兩個完整 dataset epochs。補充初始化對照評估 job 為 `874673`。
+
+| 驗證集 | Original | BN/gate 初始化 | Recovery 1000 steps |
+|---|---:|---:|---:|
+| LFW | 99.80% | 66.95% | 79.70% |
+| CFP-FP | 95.23% | 61.67% | 60.31% |
+| AgeDB-30 | 97.70% | 54.72% | 58.70% |
+| CPLFW | 91.33% | 54.52% | 57.32% |
+| CALFW | 96.02% | 56.38% | 65.58% |
+
+初始化與 recovery 的五組輸出皆為 finite；直接轉換、未校正的 cyclic64 則有 13.9–22.8%
+non-finite embeddings，故其辨識率標為無效。訓練 loss 由 1.0835 降至 0.9582，五組
+macro mean accuracy 由初始化 58.85% 升至 64.32%，仍低於 original 96.02%，CFP-FP 也下降。
+這次試跑完成了數值穩定化和實際評估，但尚未恢復原辨識能力，不進入 QAT。
+
+完整摘要（含 SHA256、設定、失敗嘗試與 non-finite 計數）：
+[`validation/recovery_pilot_20261127.json`](validation/recovery_pilot_20261127.json)。
+本機 checkpoint 與完整各 fold 報告位於
+`work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/`；模型權重不進 Git。
 
 ## 匯出整數 coefficients
 

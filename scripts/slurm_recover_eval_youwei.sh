@@ -49,7 +49,12 @@ bash scripts/slurm_train_youwei_cyclic_qat.sh || training_status=$?
 # A failed later epoch may still have a complete earlier-epoch checkpoint.
 # Evaluate it, preserving both its saved step and the nonzero training status.
 "$PYTHON" -c 'import json,sys; from pathlib import Path; Path(sys.argv[1]).write_text(json.dumps({"training_exit_code":int(sys.argv[2])},indent=2))' "$experiment_out/training_status.json" "$training_status"
-[[ -f "$OUT/student_final.pt" ]] || exit "$training_status"
+[[ -f "$OUT/student_final.pt" ]] || { echo 'No completed recovery checkpoint to evaluate'; exit 1; }
+if [[ -f "$OUT/student_calibrated.pt" ]]; then
+    CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
+        --checkpoint "$OUT/student_calibrated.pt" --mode cyclic --data "$VAL_ROOT" \
+        --output "$experiment_out/initialized.json" > "$experiment_out/initialized.log" 2>&1
+fi
 CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
     --checkpoint "$OUT/student_final.pt" --mode cyclic --data "$VAL_ROOT" \
     --output "$experiment_out/recovered.json" > "$experiment_out/recovered.log" 2>&1

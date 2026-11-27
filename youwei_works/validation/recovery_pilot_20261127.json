@@ -1,0 +1,354 @@
+{
+  "format": "youwei-cyclic-recovery-pilot-v1",
+  "recorded_at": "2026-11-27T18:15:06.482568+08:00",
+  "training_code_commit": "91dd9ac",
+  "recovery_job": 874663,
+  "initialization_evaluation_job": 874673,
+  "status": "completed bounded pilot; recognition accuracy remains below original; not ready for QAT",
+  "training_images": 5179510,
+  "image_presentations": 256000,
+  "full_dataset_epochs": false,
+  "optimizer_steps": 1000,
+  "config": {
+    "init": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+    "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+    "stage": "cyclic",
+    "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/recovery",
+    "resume": null,
+    "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+    "data_root": "/work/u8798807/FHE_FR_model",
+    "dataset": "ms1m-retinaface-t1",
+    "crop_prob": 0.0,
+    "epochs": 2,
+    "steps_per_epoch": 500,
+    "bn_calibration_images": 512,
+    "initial_gate_scale": 0.5,
+    "batch_size": 32,
+    "workers": 8,
+    "lr": 1e-05,
+    "weight_decay": 1e-05,
+    "grad_clip": 5.0,
+    "nmse_weight": 0.1,
+    "log_every": 10,
+    "seed": 42,
+    "pw2_bits": 11,
+    "dw_bits": 11,
+    "pw1_bits": 10,
+    "smoke": false,
+    "smoke_steps": 2,
+    "device": "cuda",
+    "encoder_verified": true
+  },
+  "training_exit_code": 0,
+  "first_logged_metric": {
+    "loss": 1.0834565162658691,
+    "cosine_loss": 0.9789958000183105,
+    "nmse": 1.04460608959198,
+    "grad_norm": 2.048917531967163,
+    "block_peak_rank_mean": 2.339667558670044,
+    "epoch": 0,
+    "step": 1,
+    "stage": "cyclic",
+    "lr": 9.999975326009292e-06,
+    "block_max_abs": [
+      2.6314775943756104,
+      2.4031763076782227,
+      1.989853858947754,
+      1.6300464868545532,
+      1.4970829486846924,
+      1.5373042821884155,
+      1.6911466121673584,
+      1.7941855192184448,
+      1.8455506563186646,
+      1.8829642534255981,
+      1.8690314292907715,
+      1.8088017702102661,
+      1.716836929321289,
+      1.6891626119613647,
+      1.6176897287368774,
+      1.5627762079238892,
+      1.5410900115966797,
+      1.475407600402832,
+      1.443224549293518,
+      1.445359468460083,
+      1.4546321630477905,
+      1.4682955741882324,
+      1.4650976657867432,
+      1.4646375179290771
+    ]
+  },
+  "last_logged_metric": {
+    "loss": 0.9581512808799744,
+    "cosine_loss": 0.8588211536407471,
+    "nmse": 0.9933019280433655,
+    "grad_norm": 15.981279373168945,
+    "block_peak_rank_mean": 2.3635239601135254,
+    "epoch": 1,
+    "step": 1000,
+    "stage": "cyclic",
+    "lr": 0.0,
+    "block_max_abs": [
+      2.6682560443878174,
+      2.4231507778167725,
+      1.9708764553070068,
+      1.6639549732208252,
+      1.5966993570327759,
+      1.626656174659729,
+      1.7912952899932861,
+      1.9070667028427124,
+      1.9572969675064087,
+      1.996630311012268,
+      1.981561541557312,
+      1.9176706075668335,
+      1.82001531124115,
+      1.7891274690628052,
+      1.713500738143921,
+      1.6551603078842163,
+      1.6316380500793457,
+      1.5610790252685547,
+      1.5268760919570923,
+      1.5286847352981567,
+      1.53807532787323,
+      1.5522822141647339,
+      1.5483484268188477,
+      1.5423368215560913
+    ]
+  },
+  "original_checkpoint_sha256": "f70dd080c7cfa611ecfbd1891aedd9535fee8aa8eb7ac8899fa520c7588e6533",
+  "recovered_checkpoint_sha256": "0ea5f81d348827b3dcf9fd7c3b058c4f36ba6b4e88240dac0e0af7c697d3837d",
+  "recovered_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/recovery/student_final.pt",
+  "protocol": "ordered 10-fold; train-fold threshold [0,4), step .01; squared L2",
+  "preprocessing": "RGB [-1,1], 112x112 without resizing; raw original+horizontal-flip features summed then L2 normalized; FP32 without TF32/AMP",
+  "comparison": {
+    "lfw": {
+      "original": {
+        "accuracy": 0.998,
+        "std": 0.0025603819159562098,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "cyclic_init": {
+        "accuracy": null,
+        "std": null,
+        "valid": false,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 1767,
+        "zero_embeddings": 0
+      },
+      "initialized": {
+        "accuracy": 0.6694999999999999,
+        "std": 0.02353543427826788,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "recovered": {
+        "accuracy": 0.7969999999999999,
+        "std": 0.02171532996653643,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "data_sha256": "9b711dca71a47fc9f295a28514abe8cc4e457632a8d634264691398c99569593"
+    },
+    "cfp_fp": {
+      "original": {
+        "accuracy": 0.9522857142857143,
+        "std": 0.008764492371530283,
+        "valid": true,
+        "images": 14000,
+        "pairs": 7000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "cyclic_init": {
+        "accuracy": null,
+        "std": null,
+        "valid": false,
+        "images": 14000,
+        "pairs": 7000,
+        "nonfinite_embeddings": 1943,
+        "zero_embeddings": 0
+      },
+      "initialized": {
+        "accuracy": 0.6167142857142858,
+        "std": 0.019134859736691472,
+        "valid": true,
+        "images": 14000,
+        "pairs": 7000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "recovered": {
+        "accuracy": 0.6031428571428571,
+        "std": 0.01649737146657377,
+        "valid": true,
+        "images": 14000,
+        "pairs": 7000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "data_sha256": "76306c783c2ef59c8569ebdcdd2f529f450bcc3fad57c94a5fc2b91df0f10370"
+    },
+    "agedb_30": {
+      "original": {
+        "accuracy": 0.9770000000000001,
+        "std": 0.006741249472052225,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "cyclic_init": {
+        "accuracy": null,
+        "std": null,
+        "valid": false,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 2730,
+        "zero_embeddings": 0
+      },
+      "initialized": {
+        "accuracy": 0.5471666666666668,
+        "std": 0.022311556547124977,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "recovered": {
+        "accuracy": 0.587,
+        "std": 0.027535835237417854,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "data_sha256": "1af672c0ea829b95951b12628687956fe54263614b60b0ec5af9cdfdc4480b30"
+    },
+    "cplfw": {
+      "original": {
+        "accuracy": 0.9133333333333333,
+        "std": 0.01322875655532295,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "cyclic_init": {
+        "accuracy": null,
+        "std": null,
+        "valid": false,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 2237,
+        "zero_embeddings": 0
+      },
+      "initialized": {
+        "accuracy": 0.5451666666666666,
+        "std": 0.007762087348130006,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "recovered": {
+        "accuracy": 0.5731666666666666,
+        "std": 0.014952703211571253,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "data_sha256": "2d18b80537ef3dce1ba163d8829c5994d1408d4c2a84eee499bba5563d8da2fc"
+    },
+    "calfw": {
+      "original": {
+        "accuracy": 0.9601666666666666,
+        "std": 0.011191514642799705,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "cyclic_init": {
+        "accuracy": null,
+        "std": null,
+        "valid": false,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 2484,
+        "zero_embeddings": 0
+      },
+      "initialized": {
+        "accuracy": 0.5638333333333334,
+        "std": 0.014889407121992635,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "recovered": {
+        "accuracy": 0.6558333333333333,
+        "std": 0.014476993242152649,
+        "valid": true,
+        "images": 12000,
+        "pairs": 6000,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0
+      },
+      "data_sha256": "f643466e875865670a91d6d836dcd0af7ac41730f279ba13de1ed5ae6546c4db"
+    }
+  },
+  "failed_attempts": [
+    {
+      "job": 874532,
+      "result": "direct conversion: non-finite activations; no saved epoch checkpoint"
+    },
+    {
+      "job": 874542,
+      "result": "BN-only calibration: non-finite activations; no saved epoch checkpoint"
+    },
+    {
+      "job": 874623,
+      "completed_optimizer_steps": 787,
+      "last_saved_checkpoint_step": 500,
+      "result": "one non-finite teacher feature at rank 5; student features and block ranges finite on all ranks; crop probability 0.1; stopped without that update"
+    }
+  ],
+  "checks": {
+    "focused_tests_passed": 28,
+    "scorer_matches_author_ordered_10fold": true,
+    "strict_checkpoint_reload": true,
+    "recovered_five_sets_all_finite": true
+  },
+  "limitations": [
+    "Only 1000 optimizer steps, not two full dataset epochs",
+    "Verification scores have no IJB-C FAR/TAR interpretation",
+    "No QAT training or ciphertext evaluation was performed",
+    "CFP-FP declined relative to stabilized initialization; other four sets improved"
+  ],
+  "artifact_directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127",
+  "mean_accuracy": {
+    "original": 0.9601571428571429,
+    "initialized": 0.5884761904761906,
+    "recovered": 0.6432285714285714
+  },
+  "arch_config": "c512d24p16k5bs"
+}
