@@ -1,5 +1,18 @@
 """Function-preserving parameter rescaling before CKKS weight quantization."""
 import torch
+from youwei_works.fft_qat import ScaleBudget
+
+
+@torch.no_grad()
+def set_float_scale_budget(model, budget):
+    """Explicit calibration-only budget change; floating function stays unchanged."""
+    if model.qat_enabled or not isinstance(budget, ScaleBudget):
+        raise ValueError('set a validated scale budget only on a floating model before calibration')
+    model.budget = budget
+    model._scale_bits.copy_(model._scale_bits.new_tensor(
+        [budget.pw2_bits, budget.dw_bits, budget.pw1_bits]))
+    for block in model.blocks:
+        block.budget = budget
 
 
 @torch.no_grad()

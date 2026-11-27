@@ -5,7 +5,8 @@ import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
-from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
+from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups, set_float_scale_budget
+from youwei_works.fft_qat import ScaleBudget
 from youwei_works.verify_integer_export import verify
 from youwei_works.train_progressive_recovery import arguments, distillation_loss
 from youwei_works.search_quant_equalization import gain_candidates
@@ -220,6 +221,27 @@ def test_expanded_equalization_grid_retains_old_candidates_and_bounds_weight_gai
     assert all(a*b >= 1/64 for a, b in gain_candidates(64))
     with pytest.raises(ValueError):
         gain_candidates(float('inf'))
+    assert (2**-8, 2**-5) in gain_candidates(8192, -10, -8)
+
+
+def test_explicit_float_budget_calibration_preserves_function_and_persists_all_layer_bits(tmp_path):
+    _, model = models()
+    images = torch.randn(2, 3, 112, 112)
+    with torch.no_grad():
+        expected = model(images)
+    budget = ScaleBudget(pw2_bits=6, dw_bits=16, pw1_bits=10)
+    set_float_scale_budget(model, budget)
+    assert all(block.budget == budget for block in model.blocks)
+    with torch.no_grad():
+        torch.testing.assert_close(model(images), expected, atol=0, rtol=0)
+    path = tmp_path/'explicit-budget.pt'
+    torch.save({**model.export_metadata(), 'state_dict': model.state_dict()}, path)
+    restored, _ = load_checkpoint(path)
+    assert restored.budget == budget
+    assert restored.export_metadata()['scale_ledger']['segments'][0]['scale_product'] == 2**32
+    restored.set_qat(True)
+    with pytest.raises(ValueError, match='floating model'):
+        set_float_scale_budget(restored, budget)
 
 
 def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
