@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=youwei-progressive
+#SBATCH --partition=8gpus
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=96
+#SBATCH --gres=gpu:8
+#SBATCH --time=04:00:00
+#SBATCH --output=logs/youwei-progressive-%j.out
+#SBATCH --error=logs/youwei-progressive-%j.err
+set -euo pipefail
+cd "${SLURM_SUBMIT_DIR:?submit from repo root}"
+: "${ADAFACE_REPO:?author source checkout}"
+: "${DATA_ROOT:?training dataset parent}"
+: "${VAL_ROOT:?verification bin directory}"
+: "${TEACHER:?original isotropic checkpoint}"
+: "${REFERENCE:?original five-set verification JSON}"
+: "${OUT:?new recovery output directory}"
+PYTHON="${PYTHON:-python}"
+export OMP_NUM_THREADS=1
+export PYTHONUNBUFFERED=1
+export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
+export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
+extra=()
+if [[ -n "${INIT:-}" ]]; then
+    extra+=(--init "$INIT")
+fi
+"$PYTHON" -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=8 \
+    -m youwei_works.train_progressive_recovery \
+    --teacher "$TEACHER" --adaface-repo "$ADAFACE_REPO" \
+    --data-root "$DATA_ROOT" --dataset "${DATASET:-ms1m-retinaface-t1}" \
+    --validation "$VAL_ROOT" --reference "$REFERENCE" --output "$OUT" \
+    --steps "${STEPS:-10000}" --local-steps "${LOCAL_STEPS:-1000}" \
+    --ramp-steps "${RAMP_STEPS:-4000}" --batch-size "${BATCH:-32}" \
+    --workers "${WORKERS:-8}" --lr "${LR:-0.0001}" \
+    --eval-every "${EVAL_EVERY:-1000}" --tolerance "${TOLERANCE:-0.005}" "${extra[@]}"

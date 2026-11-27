@@ -243,6 +243,31 @@ macro mean accuracy 由初始化 58.85% 升至 64.32%，仍低於 original 96.02
 本機 checkpoint 與完整各 fold 報告位於
 `work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/`；模型權重不進 Git。
 
+## Progressive block recovery
+
+`train_progressive_recovery.py` 從原始 checkpoint 的 mapped cyclic weights 開始，不做全網 BN
+重校或 gate 縮小。固定原 stem/head，對每個 block 的完整 8×8 輸出加 relative MSE target
+（原 teacher 的 7×7 特徵 pad 成 8×8）。padding 是 training loss 的 target，forward 不清零。
+先用 teacher states 作各 block 的輸入，再將輸入逐漸混入 student states，最後完全使用 student。
+所有 block 都有自己的蒸餾梯度，避免只靠最後 embedding loss 才修正早期誤差。
+
+預設 1000 local steps、4000 mixing ramp steps、5000 pure-student steps，AdamW LR 1e-4。
+每 1000 steps 用 standalone cyclic model 評估五組 validation；不將 teacher-forced forward
+的分數當成模型辨識率。以各組與原模型的最差 accuracy gap 選 `student_best.pt`，預設各組
+不低於 original 超過 0.5 個百分點時提早結束。這五組用於 validation 選模。
+
+teacher 非有限 batch 在所有 ranks 同步略過並計數，不修補或使用壞 target；student 或
+gradient 非有限則停止。checkpoint 只含正常 cyclic64 model，無 teacher 或額外推論運算。
+
+```bash
+export REFERENCE=$PWD/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json
+export OUT=$PWD/work_dirs/youwei_progressive_recovery_001
+sbatch -A MST114196 scripts/slurm_progressive_youwei_recovery.sh
+```
+
+仍需設定上面的 `PYTHON/ADAFACE_REPO/DATA_ROOT/VAL_ROOT/TEACHER`，並先建立 `logs/`。
+測試：`python -m pytest tests/test_youwei_progressive_recovery.py -q`。
+
 ## 匯出整數 coefficients
 
 ```bash

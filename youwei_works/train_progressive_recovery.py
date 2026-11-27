@@ -1,0 +1,223 @@
+"""Progressive cyclic64 recovery on Slurm GPUs; checkpoints contain no teacher."""
+import argparse
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import random
+
+import numpy as np
+import torch
+import torch.distributed as dist
+from torch.nn import functional as F
+from torch.nn.parallel import DistributedDataParallel
+from torch.utils.data import DataLoader, DistributedSampler
+
+from youwei_works.author_data import load_author_dataset_builder
+from youwei_works.cyclic_model import load_checkpoint
+from youwei_works.iresnet_iso import IResNetIso
+from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
+from youwei_works.evaluate_verification import BinPairs, evaluate
+from youwei_works.train_cyclic_qat import atomic_save, cpu_state
+
+
+def arguments():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--teacher', type=Path, required=True)
+    p.add_argument('--init', type=Path)
+    p.add_argument('--adaface-repo', type=Path, required=True)
+    p.add_argument('--data-root', type=Path, required=True)
+    p.add_argument('--dataset', default='ms1m-retinaface-t1')
+    p.add_argument('--validation', type=Path, required=True)
+    p.add_argument('--reference', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--steps', type=int, default=10000)
+    p.add_argument('--local-steps', type=int, default=1000)
+    p.add_argument('--ramp-steps', type=int, default=4000)
+    p.add_argument('--batch-size', type=int, default=32)
+    p.add_argument('--workers', type=int, default=8)
+    p.add_argument('--lr', type=float, default=1e-4)
+    p.add_argument('--feature-weight', type=float, default=1.)
+    p.add_argument('--embedding-weight', type=float, default=.1)
+    p.add_argument('--eval-every', type=int, default=1000)
+    p.add_argument('--tolerance', type=float, default=.005)
+    p.add_argument('--seed', type=int, default=42)
+    a = p.parse_args()
+    if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
+        p.error('invalid steps, batch size, ramp, evaluation interval or workers')
+    if a.steps <= a.local_steps+a.ramp_steps:
+        p.error('include a pure-student phase after local training and mixing ramp')
+    if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.tolerance < 0:
+        p.error('invalid learning rate, loss weights or tolerance')
+    if a.output.exists():
+        p.error('choose a new output directory')
+    return a
+
+
+def main():
+    a = arguments()
+    local, rank, world = (int(os.environ.get(k, v)) for k, v in
+                          (('LOCAL_RANK', '0'), ('RANK', '0'), ('WORLD_SIZE', '1')))
+    torch.cuda.set_device(local)
+    torch.set_num_threads(1)
+    device = torch.device('cuda', local)
+    if world > 1:
+        dist.init_process_group('nccl')
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.manual_seed(a.seed)
+    np.random.seed(a.seed+rank)
+    random.seed(a.seed+rank)
+    source = torch.load(a.teacher, map_location='cpu', weights_only=True)
+    if source.get('input_order') != 'rgb' or source.get('format') == 'youwei-cyclic-qat-v1':
+        raise ValueError('teacher must be the original RGB 2D-DW checkpoint')
+    teacher = IResNetIso(arch_config=source['arch_config']).to(device).eval()
+    teacher.load_state_dict(source['state_dict'], strict=True)
+    teacher.requires_grad_(False)
+    student, _ = load_checkpoint(a.init or a.teacher, qat_enabled=False)
+    student.to(device).train()
+    recovery = ProgressiveStudent(student).to(device).train()
+    parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
+    builder = load_author_dataset_builder(a.adaface_repo)
+    dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
+                      output_dir=str(a.output/'samples'))
+    sampler = DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=True, seed=a.seed)
+    loader = DataLoader(dataset, batch_size=a.batch_size, sampler=sampler, num_workers=a.workers,
+                        drop_last=True, pin_memory=True, persistent_workers=a.workers > 0)
+    optimizer = torch.optim.AdamW((p for p in recovery.parameters() if p.requires_grad),
+                                  lr=a.lr, weight_decay=1e-5)
+    config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()}
+    reference = json.loads(a.reference.read_text())
+    names = list(reference['results'])
+    validation = {}
+    if rank == 0:
+        a.output.mkdir(parents=True, exist_ok=False)
+        (a.output/'config.json').write_text(json.dumps(config, indent=2))
+        for name in names:
+            path = a.validation/f'{name}.bin'
+            if hashlib.sha256(path.read_bytes()).hexdigest() != reference['results'][name]['data_sha256']:
+                raise ValueError(f'validation source mismatch: {name}')
+            validation[name] = BinPairs(path)
+    if world > 1:
+        dist.barrier()
+    step, epoch, skipped_teacher = 0, 0, 0
+    best_score, previous_mix = -math.inf, 0.
+    completed = False
+
+    def save_model(path, evaluation=None):
+        atomic_save({**student.export_metadata(), 'state_dict': cpu_state(student),
+                     'step': step, 'training_method': 'block-distillation-and-teacher-input-mixing',
+                     'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
+                     'pure_student_evaluation': evaluation, 'config': config}, path)
+
+    try:
+        while step < a.steps and not completed:
+            sampler.set_epoch(epoch)
+            for images, _ in loader:
+                images = images.to(device, non_blocking=True).flip(1)
+                target, states = teacher_features(teacher, images)
+                teacher_ok = torch.stack([torch.isfinite(target).all(),
+                                          *[torch.isfinite(value).all() for value in states]]).all().int()
+                if world > 1:
+                    dist.all_reduce(teacher_ok, op=dist.ReduceOp.MIN)
+                if not teacher_ok.item():
+                    # All ranks skip the same batch before entering DDP. Targets
+                    # are never repaired or used as supervision when invalid.
+                    skipped_teacher += 1
+                    if rank == 0:
+                        print(json.dumps({'skipped_nonfinite_teacher_batch': skipped_teacher,
+                                          'completed_steps': step}), flush=True)
+                    if skipped_teacher > 100:
+                        raise FloatingPointError('too many non-finite teacher batches')
+                    continue
+                intended = mixing_fraction(step, a.local_steps, a.ramp_steps)
+                mix = min(intended, previous_mix+1/max(1, a.ramp_steps))
+                optimizer.zero_grad(set_to_none=True)
+                output, layer_losses, peaks = parallel(images, states, mix)
+                cosine = (1-F.cosine_similarity(output, target, dim=1)).mean()
+                nmse = (output-target).square().mean()/target.square().mean().clamp_min(1e-6)
+                loss = a.feature_weight*layer_losses.mean()+a.embedding_weight*(cosine+.1*nmse)
+                finite = torch.stack([torch.isfinite(loss), torch.isfinite(peaks).all()]).all().int()
+                if world > 1:
+                    dist.all_reduce(finite, op=dist.ReduceOp.MIN)
+                if not finite.item():
+                    # DDP backward must finish before another forward. A zero
+                    # backward through non-finite outputs is unsafe: stop with
+                    # an explicit diagnostic rather than corrupt optimizer state.
+                    raise FloatingPointError(f'non-finite student at step {step}, mix={mix}')
+                loss.backward()
+                grad = torch.nn.utils.clip_grad_norm_(recovery.parameters(), 5., error_if_nonfinite=True)
+                warmup = min(1., (step+1)/100)
+                decay = .1+.9*.5*(1+math.cos(math.pi*step/a.steps))
+                for group in optimizer.param_groups:
+                    group['lr'] = a.lr*warmup*decay
+                optimizer.step()
+                step += 1
+                previous_mix = mix
+                if step == 1 or step % 50 == 0:
+                    metrics = torch.cat([torch.stack([loss.detach(), layer_losses.mean().detach(), cosine.detach(),
+                                                     nmse.detach(), grad.detach(), peaks.max()]),
+                                         layer_losses.detach()])
+                    if world > 1:
+                        dist.all_reduce(metrics)
+                        metrics /= world
+                    if rank == 0:
+                        row = dict(zip(('loss', 'feature_loss', 'cosine_loss', 'nmse', 'grad_norm', 'peak'),
+                                       metrics[:6].cpu().tolist()))
+                        row.update(step=step, mix=mix, lr=optimizer.param_groups[0]['lr'])
+                        row['block_relative_error'] = metrics[6:].cpu().tolist()
+                        print(json.dumps(row), flush=True)
+                        with (a.output/'metrics.jsonl').open('a') as stream:
+                            stream.write(json.dumps(row)+'\n')
+                if step % a.eval_every == 0 or step == a.steps:
+                    if world > 1:
+                        dist.barrier()
+                    achieved = torch.tensor(0, device=device)
+                    if rank == 0:
+                        # Always evaluate the standalone cyclic forward, never
+                        # the training wrapper or teacher-forced activations.
+                        student.eval()
+                        results = {name: evaluate(student, data, device=device, batch_size=128,
+                                                   workers=4, flip=True)
+                                   for name, data in validation.items()}
+                        valid = all(row['valid'] for row in results.values())
+                        score = min(results[name]['accuracy']-reference['results'][name]['accuracy']
+                                    for name in names) if valid else -math.inf
+                        evaluation = {'step': step, 'mix_at_training': mix,
+                                      'pure_cyclic_forward': True, 'results': results,
+                                      'worst_accuracy_gap': score if valid else None,
+                                      'skipped_teacher_batches': skipped_teacher}
+                        (a.output/f'verification_step_{step}.json').write_text(
+                            json.dumps(evaluation, indent=2, allow_nan=False))
+                        save_model(a.output/f'student_step_{step}.pt', evaluation)
+                        save_model(a.output/'student_final.pt', evaluation)
+                        if valid and score > best_score:
+                            best_score = score
+                            save_model(a.output/'student_best.pt', evaluation)
+                        atomic_save({'state_dict': cpu_state(student), 'optimizer': optimizer.state_dict(),
+                                     'step': step, 'config': config, 'best_score': best_score,
+                                     'mix': mix, 'skipped_teacher_batches': skipped_teacher}, a.output/'last.pt')
+                        achieved.fill_(valid and score >= -a.tolerance)
+                        print(json.dumps({'verification_step': step, 'mix': mix,
+                                          'accuracy': {name: row['accuracy'] for name, row in results.items()},
+                                          'worst_gap': score if valid else None,
+                                          'target_achieved': bool(achieved.item())}), flush=True)
+                        student.train()
+                    if world > 1:
+                        dist.broadcast(achieved, src=0)
+                    completed = bool(achieved.item())
+                if completed or step >= a.steps:
+                    break
+            epoch += 1
+        if rank == 0:
+            (a.output/'status.json').write_text(json.dumps(
+                {'target_achieved': completed, 'steps': step, 'skipped_teacher_batches': skipped_teacher,
+                 'best_worst_accuracy_gap': best_score if math.isfinite(best_score) else None}, indent=2))
+    finally:
+        if world > 1:
+            dist.destroy_process_group()
+
+
+if __name__ == '__main__':
+    main()
