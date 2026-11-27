@@ -7,7 +7,7 @@ from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
 from youwei_works.verify_integer_export import verify
-from youwei_works.train_progressive_recovery import arguments
+from youwei_works.train_progressive_recovery import arguments, distillation_loss
 
 
 torch.set_num_threads(1)
@@ -85,13 +85,32 @@ def test_continuation_can_start_pure_student_without_five_set_early_stop(tmp_pat
     argv = ['train', '--teacher', 'teacher.pt', '--adaface-repo', 'author', '--data-root', 'data',
             '--validation', 'val', '--reference', 'reference.json', '--output', str(tmp_path/'new'),
             '--steps', '20', '--local-steps', '0', '--ramp-steps', '1',
-            '--initial-mix', '1', '--no-early-stop', '--embedding-weight', '1']
+            '--initial-mix', '1', '--no-early-stop', '--embedding-weight', '1', '--screen-student-batches']
     monkeypatch.setattr(sys, 'argv', argv)
     args = arguments()
     assert args.initial_mix == 1 and args.no_early_stop and args.embedding_weight == 1
+    assert args.screen_student_batches
     monkeypatch.setattr(sys, 'argv', argv+['--initial-mix', '1.01'])
     with pytest.raises(SystemExit):
         arguments()
+
+
+def test_loss_preflight_detects_unsafe_batch_without_building_gradients():
+    teacher, student = models()
+    wrapper = ProgressiveStudent(student).train()
+    images = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, images)
+    with torch.no_grad():
+        output, errors, peaks = wrapper(images, states, 1.)
+        loss, _, _ = distillation_loss(output, target, errors, 1., 1.)
+        assert torch.isfinite(loss) and torch.isfinite(peaks).all()
+        output[0, 0] = float('nan')
+        assert not torch.isfinite(distillation_loss(output, target, errors, 1., 1.)[0])
+    assert all(p.grad is None for p in student.parameters())
+    output, errors, _ = wrapper(images, states, 1.)
+    distillation_loss(output, target, errors, 1., 1.)[0].backward()
+    assert all(p.grad is not None and torch.isfinite(p.grad).all()
+               for p in student.parameters() if p.requires_grad)
 
 
 def test_float_cyclic_teacher_capture_preserves_all_64_positions():

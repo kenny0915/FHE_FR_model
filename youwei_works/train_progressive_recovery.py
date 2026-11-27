@@ -23,6 +23,12 @@ from youwei_works.quant_equalization import optimizer_groups
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 
 
+def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight):
+    cosine = (1-F.cosine_similarity(output, target, dim=1)).mean()
+    nmse = (output-target).square().mean()/target.square().mean().clamp_min(1e-6)
+    return feature_weight*layer_losses.mean()+embedding_weight*(cosine+.1*nmse), cosine, nmse
+
+
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--teacher', type=Path, required=True)
@@ -49,6 +55,8 @@ def arguments():
                    help='run the planned updates; five-set scores remain diagnostics and checkpoint selection')
     p.add_argument('--initial-mix', type=float, default=0.,
                    help='minimum student-input fraction; 1 starts standalone student distillation immediately')
+    p.add_argument('--screen-student-batches', action='store_true',
+                   help='preflight the actual loss without gradients before DDP; count and skip unsafe batches')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -129,7 +137,7 @@ def main():
             validation[name] = BinPairs(path)
     if world > 1:
         dist.barrier()
-    step, epoch, skipped_teacher = 0, 0, 0
+    step, epoch, skipped_teacher, skipped_student = 0, 0, 0, 0
     best_score, previous_mix = -math.inf, a.initial_mix
     completed = False
 
@@ -164,11 +172,28 @@ def main():
                     continue
                 intended = max(a.initial_mix, mixing_fraction(step, a.local_steps, a.ramp_steps))
                 mix = min(intended, previous_mix+1/max(1, a.ramp_steps))
+                if a.screen_student_batches:
+                    with torch.no_grad():
+                        probe_output, probe_layers, probe_peaks = recovery(images, states, mix)
+                        probe_loss = distillation_loss(probe_output, target, probe_layers,
+                                                       a.feature_weight, a.embedding_weight)[0]
+                        probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
+                    if world > 1:
+                        dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
+                    if not probe_ok.item():
+                        # No DDP forward/backward has started and BN statistics
+                        # are fixed. Do not repair invalid outputs or use their gradients.
+                        skipped_student += 1
+                        if rank == 0:
+                            print(json.dumps({'skipped_unsafe_student_batch': skipped_student,
+                                              'completed_steps': step}), flush=True)
+                        if skipped_student > 100:
+                            raise FloatingPointError('too many unsafe student batches')
+                        continue
                 optimizer.zero_grad(set_to_none=True)
                 output, layer_losses, peaks = parallel(images, states, mix)
-                cosine = (1-F.cosine_similarity(output, target, dim=1)).mean()
-                nmse = (output-target).square().mean()/target.square().mean().clamp_min(1e-6)
-                loss = a.feature_weight*layer_losses.mean()+a.embedding_weight*(cosine+.1*nmse)
+                loss, cosine, nmse = distillation_loss(output, target, layer_losses,
+                                                      a.feature_weight, a.embedding_weight)
                 finite = torch.stack([torch.isfinite(loss), torch.isfinite(peaks).all()]).all().int()
                 if world > 1:
                     dist.all_reduce(finite, op=dist.ReduceOp.MIN)
@@ -219,7 +244,8 @@ def main():
                                       'pure_cyclic_forward': True, 'results': results,
                                       'qat_enabled': student.qat_enabled,
                                       'worst_accuracy_gap': score if valid else None,
-                                      'skipped_teacher_batches': skipped_teacher}
+                                      'skipped_teacher_batches': skipped_teacher,
+                                      'skipped_student_batches': skipped_student}
                         (a.output/f'verification_step_{step}.json').write_text(
                             json.dumps(evaluation, indent=2, allow_nan=False))
                         save_model(a.output/f'student_step_{step}.pt', evaluation)
@@ -229,7 +255,8 @@ def main():
                             save_model(a.output/'student_best.pt', evaluation)
                         atomic_save({'state_dict': cpu_state(student), 'optimizer': optimizer.state_dict(),
                                      'step': step, 'config': config, 'best_score': best_score,
-                                     'mix': mix, 'skipped_teacher_batches': skipped_teacher}, a.output/'last.pt')
+                                     'mix': mix, 'skipped_teacher_batches': skipped_teacher,
+                                     'skipped_student_batches': skipped_student}, a.output/'last.pt')
                         achieved.fill_(not a.no_early_stop and valid and score >= -a.tolerance)
                         print(json.dumps({'verification_step': step, 'mix': mix,
                                           'accuracy': {name: row['accuracy'] for name, row in results.items()},
@@ -245,6 +272,7 @@ def main():
         if rank == 0:
             (a.output/'status.json').write_text(json.dumps(
                 {'target_achieved': completed, 'steps': step, 'skipped_teacher_batches': skipped_teacher,
+                 'skipped_student_batches': skipped_student,
                  'best_worst_accuracy_gap': best_score if math.isfinite(best_score) else None}, indent=2))
     finally:
         if world > 1:

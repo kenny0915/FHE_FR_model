@@ -31,6 +31,9 @@ fi
 if [[ "${NO_EARLY_STOP:-0}" == 1 ]]; then
     extra+=(--no-early-stop)
 fi
+if [[ "${SCREEN_STUDENT_BATCHES:-0}" == 1 ]]; then
+    extra+=(--screen-student-batches)
+fi
 if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
     CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
         --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \
@@ -47,4 +50,5 @@ fi
     --workers "${WORKERS:-8}" --lr "${LR:-0.0001}" \
     --feature-weight "${FEATURE_WEIGHT:-1}" --embedding-weight "${EMBEDDING_WEIGHT:-0.1}" \
     --initial-mix "${INITIAL_MIX:-0}" \
+    --seed "${SEED:-42}" \
     --eval-every "${EVAL_EVERY:-1000}" --tolerance "${TOLERANCE:-0.005}" "${extra[@]}"
