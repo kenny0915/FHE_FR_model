@@ -1,0 +1,200 @@
+{
+  "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_progressive_qat_equalized_adamw_lr1e5_001/student_best.pt",
+  "checkpoint_sha256": "47e7846e824cfa234f02111573bf2bf35a09ffaf05e8abbbda83792c753d9cdb",
+  "checkpoint_step": 2500,
+  "mode": "cyclic",
+  "qat_requested": "saved",
+  "qat_enabled": true,
+  "world_size": 8,
+  "torch_version": "2.1.2+cu118",
+  "target": "IJBC",
+  "complete": true,
+  "counts": {
+    "source_images": 469375,
+    "augmented_embeddings": 938750,
+    "nonfinite_original_embeddings": 7,
+    "nonfinite_flip_embeddings": 11,
+    "nonfinite_augmented_embeddings": 18,
+    "sources_with_nonfinite_view": 15,
+    "nonfinite_fused_embeddings": 15,
+    "zero_fused_embeddings": 0,
+    "invalid_sources": 15
+  },
+  "templates": 23124,
+  "zero_templates": 0,
+  "pairs": 15658489,
+  "genuine_pairs": 19557,
+  "impostor_pairs": 15638932,
+  "templates_with_invalid_sources": 15,
+  "pairs_touching_templates_with_invalid_sources": 12061,
+  "valid_unmodified_embeddings": false,
+  "tar_at_far": null,
+  "zero_invalid_source_diagnostic_tar_at_far": {
+    "1e-06": {
+      "tar_percent": 82.24676586388505,
+      "actual_far": 9.591447804747792e-07
+    },
+    "1e-05": {
+      "tar_percent": 91.61425576519916,
+      "actual_far": 9.975105716937703e-06
+    },
+    "0.0001": {
+      "tar_percent": 95.10149818479317,
+      "actual_far": 9.994288612547199e-05
+    },
+    "0.001": {
+      "tar_percent": 97.16214143273508,
+      "actual_far": 0.0009999404051376397
+    },
+    "0.01": {
+      "tar_percent": 98.34841744643862,
+      "actual_far": 0.009999979538244684
+    }
+  },
+  "nonfinite_policy": "Count raw original, flip and fused embeddings before any replacement. If either view is non-finite, fused is non-finite or fused is zero, zero the entire source contribution for diagnostic scoring. Keep every template and every official pair; unmodified TAR is null when any source or template is invalid.",
+  "protocol": "five-point similarity alignment to ArcFace 112x112; RGB [-1,1]; FP32 without AMP/TF32; raw original+flip; retain feature norm; faceness weighting; mean within media, sum media, template L2 normalization; cosine; maximum empirical TAR at actual FAR <= requested FAR",
+  "metadata_sha256": {
+    "ijbc_face_tid_mid.txt": "e08875c5760bf82af5fcb31bca12e0a49a2ff0f9070671c526a88cf5dff0f5d8",
+    "ijbc_name_5pts_score.txt": "5a03bbb8676db5045c6ecd8afe240047e2ccf613ce0839ba420ae4ea95960c9b",
+    "ijbc_template_pair_label.txt": "9b9dbf1057d0df8b848ec922778c95f09eb8c731227eaf83ce08bc059c5fbfec"
+  },
+  "ciphertext_inference": false,
+  "format": "youwei-full-ijbc-qat-result-v1",
+  "recorded_at": "2026-11-27T21:21:02.260347+08:00",
+  "evaluation_code_commit": "7bced3d",
+  "slurm_job": 875713,
+  "slurm_state": "COMPLETED",
+  "elapsed": "00:02:48",
+  "output_directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_001",
+  "lightweight_tests_passed": 6,
+  "invalid_source_manifest": [
+    {
+      "source_index": "135807",
+      "image_name": "135808.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "135820",
+      "image_name": "135821.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "135845",
+      "image_name": "135846.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "135869",
+      "image_name": "135870.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210428",
+      "image_name": "210429.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210437",
+      "image_name": "210438.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210443",
+      "image_name": "210444.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210448",
+      "image_name": "210449.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268393",
+      "image_name": "268394.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268438",
+      "image_name": "268439.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268484",
+      "image_name": "268485.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "323456",
+      "image_name": "323457.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "323480",
+      "image_name": "323481.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "323504",
+      "image_name": "323505.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "323529",
+      "image_name": "323530.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    }
+  ],
+  "checks": {
+    "all_official_pairs_scored": true,
+    "all_saved_pair_scores_finite": true,
+    "reported_failure_orientations_verified_against_raw_shards": true,
+    "raw_failure_counts_match_manifest": true,
+    "actual_far_never_exceeds_requested_far": true
+  },
+  "interpretation": "TAR values are diagnostic scores after zeroing 15 invalid source contributions. Raw model has 18 non-finite augmented embeddings; unmodified-embedding TAR is invalid. No official source, template or pair was excluded."
+}

@@ -378,6 +378,62 @@ ciphertext inference 或 noise/rescale 評估。這五組用於調參與選模�
 完整設定、各次試跑、所有 fold 分數及匯出 hashes 見
 [`validation/qat_20261127.json`](validation/qat_20261127.json)。權重與整數 payload 不進 Git。
 
+## 完整 IJB-C 評估
+
+`evaluate_ijbc.py` strict load checkpoint，預設保留 saved QAT mode。以原始 loose crops 的
+五點 similarity alignment 取得 112×112 RGB，再用 FP32（無 AMP/TF32）提取原圖和水平
+翻轉特徵。相加後保留 feature norm、乘 faceness，template 內先取每個 media 的平均，
+再加總 media、對 template 做 L2 normalization，最後以 cosine 評估全部官方 pairs。
+TAR 使用實際 FAR 不超過指定值的最高 empirical TAR，不選較接近但超標的 ROC point。
+
+```bash
+mkdir -p logs
+export PYTHON=/home/u8798807/.conda/envs/face_recog/bin/python
+export CHECKPOINT=$PWD/work_dirs/youwei_progressive_qat_equalized_adamw_lr1e5_001/student_best.pt
+export IJBC_ROOT=$PWD/ijb/IJBC
+export OUT=$PWD/work_dirs/youwei_ijbc_qat_new
+sbatch -A MST114196 scripts/slurm_eval_youwei_ijbc.sh
+```
+
+8 GPUs 各自處理不重複的連續資料 shard，包含最後不足一個 batch 的影像，rank 0 聚合並
+評估完整資料。`report.json` 記錄 TAR、實際 FAR、checkpoint／metadata hashes、原圖與
+翻轉圖的 non-finite embeddings 數、受影響的來源影像／templates／pairs 數。
+`invalid_sources.csv` 保存各壞來源及其 orientation；原始兩個 views 以 `.npy` shards 保存，
+另保存 template features、ids 與全部 pair scores，均不進 Git。
+
+若任一 view 非有限、融合後非有限／為零，先從未修改的輸出計數，再將該來源的整個貢獻
+設為零作診斷；保留全部 templates 與 pairs。此時 `tar_at_far` 為 null，另報
+`zero_invalid_source_diagnostic_tar_at_far`，不將替換後分數當成完全有效模型的 TAR。
+`embedding_counts.json` 會在 template scoring 前寫出。輕量測試：
+`python -m pytest tests/test_youwei_ijbc.py -q`。
+
+### 2026-11-27：完整 QAT IJB-C 結果
+
+Job `875713` 在 8×H200 完成（2 分 48 秒），checkpoint 為上述 2500-step QAT best，
+saved QAT mode 保持開啟。共 469,375 張來源影像、938,750 個原圖／翻轉 embeddings，
+23,124 templates、15,658,489 pairs（19,557 genuine、15,638,932 impostor）。
+
+- Non-finite embeddings：原圖 7、翻轉 11，合計 **18 個**。
+- 受影響來源：**15 張**；融合後 non-finite 15 個，融合後 zero embeddings 0 個。
+- 受影響 templates 15 個，涉及 12,061 組 pairs；聚合後 zero templates 0 個。
+
+以下是將 15 張異常來源的整個特徵貢獻歸零後的 **診斷 TAR**，保留全部官方 templates
+及 pairs。原始未修改 embeddings 含有 non-finite，故其 `tar_at_far` 為 null。
+
+| Requested FAR | 診斷 TAR | Actual FAR |
+|---|---:|---:|
+| 1e-6 | 82.2468% | 9.59145e-7 |
+| 1e-5 | 91.6143% | 9.97511e-6 |
+| 1e-4 | 95.1015% | 9.99429e-5 |
+| 1e-3 | 97.1621% | 9.99940e-4 |
+| 1e-2 | 98.3484% | 9.99998e-3 |
+
+輸出位於 `work_dirs/youwei_ijbc_qat_001/`。逐筆回讀原始 shards 已核對異常來源及
+orientation 計數，全部 pair scores 為 finite，所有報告的 actual FAR 都未超標。
+完整報告、metadata hashes 與 15 筆異常來源清單：
+[`validation/ijbc_qat_20261127.json`](validation/ijbc_qat_20261127.json)。
+這是明文 QAT 模擬評估，並非 ciphertext inference。
+
 ## 匯出整數 coefficients
 
 ```bash
