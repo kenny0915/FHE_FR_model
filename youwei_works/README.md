@@ -312,8 +312,9 @@ export STAGE=qat
 export TEACHER=$PWD/work_dirs/youwei_progressive_recovery_001/student_best.pt
 export REFERENCE=$PWD/work_dirs/youwei_progressive_recovery_001/verification_reloaded.json
 export ENCODER_EVIDENCE=$PWD/outputs/youwei_encoder_check_linux.json
-export OUT=$PWD/work_dirs/youwei_progressive_qat_001
-export STEPS=5000 LOCAL_STEPS=1000 RAMP_STEPS=2000 EVAL_EVERY=500 LR=0.0001
+export INIT=$PWD/work_dirs/youwei_qat_equalization_001/student_equalized.pt
+export OUT=$PWD/work_dirs/youwei_progressive_qat_new
+export STEPS=5000 LOCAL_STEPS=1000 RAMP_STEPS=2000 EVAL_EVERY=500 LR=0.00001
 sbatch -A MST114196 scripts/slurm_progressive_youwei_recovery.sh
 ```
 
@@ -329,6 +330,53 @@ QAT trainer 會讀取初始化 checkpoint 的 `equalization` metadata。對 `the
 的參數，同步使用 `LR'=c*LR`、`eps'=eps/c`、`weight_decay'=weight_decay/c`，避免小 BN
 affine parameters 被共用 LR 過度更新。此座標補償已通過 AdamW 單步浮點等價測試。
 可用 `INIT=/path/to/student_equalized.pt EVAL_INIT=1` 先量測等價初始化的 PTQ，再啟動 QAT。
+
+### 2026-11-27：QAT 與整數匯出完成
+
+直接將 recovered float 開啟 weight rounding，62,000 個 fused embeddings 中有 165 個
+non-finite，五組 accuracy 都無效。先以 64 張 training faces 搜尋等價尺度（job `875414`），
+校正樣本的浮點 embedding 最大差為 0，各 block 平均量化 NMSE 從 0.102869 降至
+0.001467。校正只改現有參數，PW2 weight gain 為 8–64 倍，product range gain 為
+1/64–1/8；完整密文的誤差傳播與 scale alignment 仍需另外驗證。
+
+下表皆使用相同資料與 ordered 10-fold protocol；PTQ 與 QAT 評估都確實開啟 weight rounding。
+
+| 驗證集 | Recovered float | 等價尺度 PTQ，尚未訓練 | QAT 2500 steps |
+|---|---:|---:|---:|
+| LFW | 99.72% | 99.70% | 99.77% |
+| CFP-FP | 94.80% | 94.49% | 94.36% |
+| AgeDB-30 | 97.57% | 97.35% | 97.08% |
+| CPLFW | 91.17% | 91.00% | 91.07% |
+| CALFW | 95.95% | 95.95% | 95.85% |
+| Macro mean | 95.84% | 95.70% | 95.62% |
+
+QAT job `875478` 使用 8×H200、global batch 256、base LR 1e-5 與座標補償 AdamW，
+在第 2500 步達到每組距 **recovered float cyclic64** 不超過 0.5 個百分點的門檻並提早結束。
+並非相對 original spatial model 全部達到此門檻：CFP-FP 與 AgeDB-30 距 original 分別
+為 -0.8714、-0.6167 個百分點。五個 non-finite teacher global batches 同步略過，未計入
+2500 次 optimizer updates。訓練在 mixing ramp 結束前停止，所有辨識率都用 standalone
+student forward 評估。另一組 LR 1e-4 在 3500 步也達標，但 macro mean 較低。
+
+主要改善來自等價尺度初始化；本次 QAT 的 macro mean 與最差組別 gap 都沒有超越等價尺度
+PTQ。因此保留兩個模型供比較，不能把初始化帶來的恢復歸功於 QAT 訓練。
+
+- QAT checkpoint：`work_dirs/youwei_progressive_qat_equalized_adamw_lr1e5_001/student_best.pt`。
+  SHA256：`47e7846e824cfa234f02111573bf2bf35a09ffaf05e8abbbda83792c753d9cdb`。
+- 等價尺度 PTQ baseline：`work_dirs/youwei_qat_equalization_001/student_equalized.pt`；
+  評估時須用 `--qat on`，checkpoint 本身保留浮點模式。
+- 整數 payload：QAT 目錄下的 `coefficients.pt`；核對報告為 `integer_export_check.json`。
+
+新的 GPU process（job `875602`）strict reload QAT checkpoint，保留 saved QAT mode，五組
+所有 folds 分數及 thresholds 與訓練內評估完全一致；62,000 個 fused embeddings 全部 finite
+且非零。24 個 DW kernels 為 `[512,64]`，stem/head 與 float teacher 完全相同。
+72 層共 51,855,360 個整數係數逐一核對通過，decode 後與 QAT forward 的 effective weights
+差為 0；codec 另通過 Lattigo 的 48 cases、49,152 coefficients、零 mismatches 檢查。
+相關本機輕量測試 38 項通過。
+
+這是 CKKS **weight-encoding rounding** 的 QAT 結果，未量化 activations，也未執行完整
+ciphertext inference 或 noise/rescale 評估。這五組用於調參與選模，不是獨立 held-out test。
+完整設定、各次試跑、所有 fold 分數及匯出 hashes 見
+[`validation/qat_20261127.json`](validation/qat_20261127.json)。權重與整數 payload 不進 Git。
 
 ## 匯出整數 coefficients
 
