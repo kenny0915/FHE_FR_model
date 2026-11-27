@@ -45,6 +45,10 @@ def arguments():
     p.add_argument('--embedding-weight', type=float, default=.1)
     p.add_argument('--eval-every', type=int, default=1000)
     p.add_argument('--tolerance', type=float, default=.005)
+    p.add_argument('--no-early-stop', action='store_true',
+                   help='run the planned updates; five-set scores remain diagnostics and checkpoint selection')
+    p.add_argument('--initial-mix', type=float, default=0.,
+                   help='minimum student-input fraction; 1 starts standalone student distillation immediately')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -53,6 +57,8 @@ def arguments():
         p.error('include a pure-student phase after local training and mixing ramp')
     if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.tolerance < 0:
         p.error('invalid learning rate, loss weights or tolerance')
+    if not 0 <= a.initial_mix <= 1:
+        p.error('initial mixing fraction must be in [0,1]')
     if a.stage == 'qat' and a.encoder_evidence is None:
         p.error('QAT requires --encoder-evidence from verify_encoder')
     if a.output.exists():
@@ -81,8 +87,8 @@ def main():
         teacher, _ = load_checkpoint(a.teacher, qat_enabled=False)
         teacher.to(device).eval()
     else:
-        if a.stage == 'qat':
-            raise ValueError('QAT teacher must be the recovered floating-point cyclic64 checkpoint')
+        # A spatial floating teacher can supervise QAT directly: the wrapper
+        # pads its targets for the loss while keeping the student's 64 sites live.
         teacher = IResNetIso(arch_config=source['arch_config']).to(device).eval()
         teacher.load_state_dict(source['state_dict'], strict=True)
     teacher.requires_grad_(False)
@@ -124,7 +130,7 @@ def main():
     if world > 1:
         dist.barrier()
     step, epoch, skipped_teacher = 0, 0, 0
-    best_score, previous_mix = -math.inf, 0.
+    best_score, previous_mix = -math.inf, a.initial_mix
     completed = False
 
     def save_model(path, evaluation=None):
@@ -156,7 +162,7 @@ def main():
                     if skipped_teacher > 100:
                         raise FloatingPointError('too many non-finite teacher batches')
                     continue
-                intended = mixing_fraction(step, a.local_steps, a.ramp_steps)
+                intended = max(a.initial_mix, mixing_fraction(step, a.local_steps, a.ramp_steps))
                 mix = min(intended, previous_mix+1/max(1, a.ramp_steps))
                 optimizer.zero_grad(set_to_none=True)
                 output, layer_losses, peaks = parallel(images, states, mix)
@@ -224,7 +230,7 @@ def main():
                         atomic_save({'state_dict': cpu_state(student), 'optimizer': optimizer.state_dict(),
                                      'step': step, 'config': config, 'best_score': best_score,
                                      'mix': mix, 'skipped_teacher_batches': skipped_teacher}, a.output/'last.pt')
-                        achieved.fill_(valid and score >= -a.tolerance)
+                        achieved.fill_(not a.no_early_stop and valid and score >= -a.tolerance)
                         print(json.dumps({'verification_step': step, 'mix': mix,
                                           'accuracy': {name: row['accuracy'] for name, row in results.items()},
                                           'worst_gap': score if valid else None,

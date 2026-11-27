@@ -1,0 +1,46 @@
+"""Assess the agreed full-IJB-C target with a bounded invalid-source allowance."""
+import argparse
+import json
+from pathlib import Path
+
+
+def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49):
+    counts = report['counts']
+    invalid = counts['invalid_sources']
+    points = (report['tar_at_far'] if report['valid_unmodified_embeddings'] else
+              report['zero_invalid_source_diagnostic_tar_at_far']) or {}
+    point = points.get(str(far), {})
+    tar, actual_far = point.get('tar_percent'), point.get('actual_far')
+    checks = {
+        'complete_full_ijbc': report.get('complete') is True and report.get('target') == 'IJBC'
+        and counts['source_images'] == 469375 and counts['augmented_embeddings'] == 938750
+        and report['pairs'] == 15658489,
+        'qat_enabled': report.get('qat_enabled') is True,
+        'invalid_sources_within_allowance': 0 <= invalid <= maximum_invalid_sources,
+        'nonfinite_sources_within_allowance': 0 <= counts['sources_with_nonfinite_view'] <= maximum_invalid_sources,
+        'no_zero_templates': report['zero_templates'] == 0,
+        'tar_at_least_target': tar is not None and minimum_tar <= tar <= 100,
+        'actual_far_within_target': actual_far is not None and 0 <= actual_far <= far,
+    }
+    return {'target_achieved': all(checks.values()), 'checks': checks,
+            'minimum_tar_percent': minimum_tar, 'requested_far': far,
+            'maximum_invalid_sources_inclusive': maximum_invalid_sources,
+            'tar_percent': tar, 'actual_far': actual_far, 'invalid_sources': invalid,
+            'nonfinite_augmented_embeddings': counts['nonfinite_augmented_embeddings'],
+            'scoring_policy': 'zero entire invalid source contribution; retain all official templates/pairs',
+            'checkpoint_sha256': report['checkpoint_sha256']}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--report', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    result = assess(json.loads(args.report.read_text()))
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
+    print(json.dumps(result, allow_nan=False))
+
+
+if __name__ == '__main__':
+    main()

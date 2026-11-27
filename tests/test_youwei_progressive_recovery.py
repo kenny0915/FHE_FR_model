@@ -1,4 +1,5 @@
 import copy
+import sys
 import pytest
 import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
@@ -6,6 +7,7 @@ from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
 from youwei_works.verify_integer_export import verify
+from youwei_works.train_progressive_recovery import arguments
 
 
 torch.set_num_threads(1)
@@ -79,6 +81,19 @@ def test_teacher_mixing_schedule_finishes_at_pure_student():
     assert mixing_fraction(10000, 1000, 4000) == 1
 
 
+def test_continuation_can_start_pure_student_without_five_set_early_stop(tmp_path, monkeypatch):
+    argv = ['train', '--teacher', 'teacher.pt', '--adaface-repo', 'author', '--data-root', 'data',
+            '--validation', 'val', '--reference', 'reference.json', '--output', str(tmp_path/'new'),
+            '--steps', '20', '--local-steps', '0', '--ramp-steps', '1',
+            '--initial-mix', '1', '--no-early-stop', '--embedding-weight', '1']
+    monkeypatch.setattr(sys, 'argv', argv)
+    args = arguments()
+    assert args.initial_mix == 1 and args.no_early_stop and args.embedding_weight == 1
+    monkeypatch.setattr(sys, 'argv', argv+['--initial-mix', '1.01'])
+    with pytest.raises(SystemExit):
+        arguments()
+
+
 def test_float_cyclic_teacher_capture_preserves_all_64_positions():
     _, teacher = models()
     images = torch.randn(2, 3, 112, 112)
@@ -111,6 +126,23 @@ def test_qat_block_distillation_has_finite_gradients_and_quantized_export(tmp_pa
     restored, _ = load_checkpoint(path)
     assert restored.qat_enabled and all(block.qat_enabled for block in restored.blocks)
     assert len(restored.integer_payload()['layers']) == 9
+
+
+def test_qat_can_distill_original_spatial_teacher_without_inference_masks():
+    teacher, student = models()
+    student.set_qat(True)
+    for block in student.blocks:
+        rescale_product_branch(block, .125, .25)
+    images = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, images)
+    assert all(state.shape[-2:] == (7, 7) for state in states)
+    wrapper = ProgressiveStudent(student, allow_qat=True).eval()
+    embedding, errors, _ = wrapper(images, states, 1.)
+    with torch.no_grad():
+        torch.testing.assert_close(embedding, student(images), atol=0, rtol=0)
+    (errors.mean()+(embedding-target).square().mean()).backward()
+    assert all(p.grad is not None and torch.isfinite(p.grad).all()
+               for p in student.parameters() if p.requires_grad)
 
 
 def test_product_branch_equalization_preserves_float_forward():

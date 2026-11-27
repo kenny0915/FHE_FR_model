@@ -13,6 +13,7 @@ from youwei_works.evaluate_ijbc import (
     ALIGNMENT, IJBCImages, aggregate_templates, aligned_rgb, pair_scores,
     prepare_features, score_extraction, tar_report,
 )
+from youwei_works.ijbc_target import assess
 
 
 def legacy_functions():
@@ -119,3 +120,27 @@ def test_full_scoring_includes_last_shard_and_keeps_all_pairs(tmp_path, has_inva
     manifest = (output/'invalid_sources.csv').read_text()
     assert ('4,4.png' in manifest) == has_invalid
     assert report['pairs_touching_templates_with_invalid_sources'] == (2 if has_invalid else 0)
+
+
+def target_report(invalid=49, tar=96., actual_far=1e-4):
+    return {'complete': True, 'target': 'IJBC', 'qat_enabled': True,
+            'counts': {'source_images': 469375, 'augmented_embeddings': 938750,
+                       'invalid_sources': invalid, 'sources_with_nonfinite_view': invalid,
+                       'nonfinite_augmented_embeddings': 2*invalid},
+            'pairs': 15658489, 'zero_templates': 0, 'valid_unmodified_embeddings': False,
+            'tar_at_far': None, 'zero_invalid_source_diagnostic_tar_at_far': {
+                '0.0001': {'tar_percent': tar, 'actual_far': actual_far}},
+            'checkpoint_sha256': 'test'}
+
+
+def test_ijbc_target_uses_tar_and_strictly_fewer_than_50_source_images():
+    assert assess(target_report())['target_achieved']
+    assert not assess(target_report(invalid=50))['target_achieved']
+    assert not assess(target_report(tar=95.999))['target_achieved']
+    assert not assess(target_report(actual_far=1.00001e-4))['target_achieved']
+    report = target_report()
+    report['qat_enabled'] = False
+    assert not assess(report)['target_achieved']
+    report['qat_enabled'] = True
+    report['counts']['source_images'] -= 1
+    assert not assess(report)['target_achieved']
