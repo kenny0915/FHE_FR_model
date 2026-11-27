@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import random
+from itertools import islice
 
 import numpy as np
 import torch
@@ -35,6 +36,8 @@ def get_args():
     p.add_argument('--data-root', type=Path)
     p.add_argument('--dataset', default='ms1m-retinaface-t1')
     p.add_argument('--epochs', type=int, default=2)
+    p.add_argument('--steps-per-epoch', type=int, default=0,
+                   help='cap batches per epoch for a bounded pilot; 0 means full dataset')
     p.add_argument('--batch-size', type=int, default=32, help='per GPU')
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--lr', type=float, default=1e-4, help='actual LR; no implicit world-size scaling')
@@ -50,7 +53,7 @@ def get_args():
     p.add_argument('--smoke-steps', type=int, default=2)
     p.add_argument('--device', choices=['cpu', 'cuda'], default='cuda')
     a = p.parse_args()
-    if min(a.epochs, a.batch_size, a.log_every, a.smoke_steps) <= 0 or a.workers < 0:
+    if min(a.epochs, a.batch_size, a.log_every, a.smoke_steps) <= 0 or min(a.workers, a.steps_per_epoch) < 0:
         p.error('epochs, batch-size, log-every, smoke-steps must be positive; workers >= 0')
     if a.lr <= 0 or a.grad_clip <= 0 or a.nmse_weight < 0 or a.weight_decay < 0:
         p.error('LR/grad-clip must be positive and loss/decay nonnegative')
@@ -120,6 +123,7 @@ def main():
                         pin_memory=a.device == 'cuda', persistent_workers=a.workers > 0)
     if len(loader) == 0:
         raise ValueError('dataset is smaller than the per-rank batch')
+    steps_per_epoch = min(len(loader), a.steps_per_epoch or len(loader))
     decay, no_decay = [], []
     for p in student.parameters():
         if p.requires_grad:
@@ -127,7 +131,7 @@ def main():
     opt = torch.optim.SGD([{'params': decay, 'weight_decay': a.weight_decay},
                            {'params': no_decay, 'weight_decay': 0.}],
                           lr=a.lr, momentum=.9, nesterov=True)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs*len(loader))
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=a.epochs*steps_per_epoch)
     start, step = 0, 0
     if a.resume:
         resumed = torch.load(a.resume, map_location='cpu', weights_only=True)
@@ -136,7 +140,9 @@ def main():
         for key in ('epochs', 'batch_size', 'lr', 'weight_decay', 'nmse_weight', 'seed'):
             if resumed['config'][key] != getattr(a, key):
                 raise ValueError(f'resume configuration mismatch: {key}')
-        if resumed['world_size'] != world or resumed['steps_per_epoch'] != len(loader):
+        if (resumed['world_size'] != world or resumed['steps_per_epoch'] != steps_per_epoch
+                or resumed.get('dataset_size', len(dataset)) != len(dataset)
+                or resumed['config'].get('steps_per_epoch', 0) != a.steps_per_epoch):
             raise ValueError('resume requires the same world size and dataset length')
         student.load_state_dict(resumed['state_dict'], strict=True)
         opt.load_state_dict(resumed['optimizer'])
@@ -158,7 +164,7 @@ def main():
         for epoch in range(start, a.epochs):
             if sampler is not None:
                 sampler.set_epoch(epoch)
-            for images, _ in loader:
+            for images, _ in islice(loader, steps_per_epoch):
                 images = images.to(device, non_blocking=True)
                 if not a.smoke:
                     images = images.flip(1)  # author's BGR RecordIO -> checkpoint RGB
@@ -206,7 +212,8 @@ def main():
                 atomic_save({'state_dict': state, 'metadata': metadata, 'optimizer': opt.state_dict(),
                              'scheduler': scheduler.state_dict(), 'next_epoch': epoch+1,
                              'step': step, 'config': config, 'world_size': world,
-                             'steps_per_epoch': len(loader)}, a.output/'last.pt')
+                             'steps_per_epoch': steps_per_epoch,
+                             'dataset_size': len(dataset)}, a.output/'last.pt')
             if world > 1:
                 dist.barrier()
         if rank == 0:

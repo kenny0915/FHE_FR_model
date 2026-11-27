@@ -41,4 +41,9 @@ def load_author_dataset_builder(repo):
             sys.modules[name] = package
             if spec.loader is not None:
                 spec.loader.exec_module(package)
-    return import_module('distill.data').build_train_dataset
+    builder = import_module('distill.data').build_train_dataset
+    record_module = sys.modules.get('dataset.record_dataset')
+    if record_module is not None and hasattr(record_module, 'scan_labels'):
+        from youwei_works.record_index import scan_labels
+        record_module.scan_labels = scan_labels
+    return builder

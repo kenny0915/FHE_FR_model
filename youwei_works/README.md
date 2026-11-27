@@ -85,6 +85,7 @@ weight-scale 乘積，並非宣稱 2^32 是 CKKS 的 prime modulus。
 ```bash
 python -m pytest tests/test_youwei_cyclic_qat.py -q
 python -m pytest tests/test_youwei_author_data.py -q
+python -m pytest tests/test_youwei_recovery_eval.py -q
 python -m youwei_works.verify_encoder --output outputs/youwei_encoder_check.json
 python -m youwei_works.smoke_ddp
 python -m youwei_works.probe_checkpoint --checkpoint youwei_works/student_final.pt
@@ -129,6 +130,8 @@ trainer 會明確從 `ADAFACE_REPO` 載入作者的 `dataset`、`distill` 與（
 
 本 checkout 的 `poly_run10/code` 可作 reader 的來源，但 `poly_run10/model` 是不同架構的
 polynomial iResNet 權重，不能替代上述 `c512d24p16k5bs` isotropic checkpoint。
+`record_index.py` 支援沒有 key 0 directory header、直接從 key 1 開始的 RecordIO；
+仍逐筆讀取真實 labels。第一次由單一 process 建立作者的 index cache，之後 DDP 共用。
 
 第一階段先恢復 cyclic64 模型。2 epochs、實際 LR 1e-4 是可調的初始值：
 
@@ -167,6 +170,41 @@ sbatch -A <你的Slurm-account> scripts/slurm_train_youwei_cyclic_qat.sh
 設定 `PYTHONPATH`。mode 和 bits 保存在 state_dict，external strict load 不會默默換成預設值。
 IJB-C/LFW/CPLFW 等比較使用與 original 相同 preprocessing、pairs、FAR 與 non-finite 規則；
 本次沒有下載 evaluation datasets 或產生辨識率結論。
+
+## Cyclic recovery 試跑與五個真實驗證集
+
+`scripts/slurm_recover_eval_youwei.sh` 在 H200 計算節點依序完成 original／未恢復 cyclic64
+評估、cyclic recovery、恢復後評估。先用 2 個短 epoch、每 epoch 500 個 batch（共 1000
+optimizer steps）試跑；這不等於掃過資料兩遍。設定 `STEPS_PER_EPOCH=0` 才是完整 epoch。
+短 epoch 的 scheduler 與 resume 都使用實際 cap，`last.pt` 記錄原資料長度。
+
+```bash
+mkdir -p logs
+export PYTHON=/home/u8798807/.conda/envs/face_recog/bin/python
+export ADAFACE_REPO=$PWD/poly_run10/code
+export DATA_ROOT=$PWD
+export VAL_ROOT=$PWD/faces_webface_112x112
+export TEACHER=$PWD/youwei_works/student_final.pt
+export OUT=$PWD/work_dirs/youwei_cyclic_recovery_pilot_001
+export EPOCHS=2 STEPS_PER_EPOCH=500 BATCH=32 LR=0.0001
+sbatch -A MST114196 scripts/slurm_recover_eval_youwei.sh
+```
+
+新 evaluator 直接讀取 LFW、CFP-FP、AgeDB-30、CPLFW、CALFW 的 `.bin`，JPEG 以 OpenCV
+解碼後轉 RGB，數值範圍 [-1,1]，不 resize；預設將原圖和水平翻轉圖的 raw features 相加後
+L2 normalize。原模型與 cyclic 模型一律 FP32，關閉 TF32。使用連續 pair 的 ordered 10-fold，
+每 fold 只在 train pairs 選 squared-L2 threshold（[0,4)、間隔 0.01），再在 test pairs 報分。
+scorer 已與作者 `evaluate_utils.evaluate` 逐 fold 核對；有 NaN、Inf 或 zero embedding 時
+accuracy 為 null，不把替換後的值當成有效辨識率。這五組是 verification accuracy，並非 IJB-C FAR/TAR。
+
+輸出 `original.json`、`cyclic_init.json`、`recovered.json` 包含 checkpoint／資料 SHA256、
+fold 分數、non-finite 計數與各 block range；`recovery/` 保存訓練 loss、設定與 checkpoint。
+也可單獨執行：
+
+```bash
+"$PYTHON" -m youwei_works.evaluate_verification --checkpoint "$TEACHER" --mode original --data "$VAL_ROOT" --output outputs/youwei_original_verification.json
+"$PYTHON" -m youwei_works.evaluate_verification --checkpoint "$OUT/recovery/student_final.pt" --mode cyclic --data "$VAL_ROOT" --output outputs/youwei_recovered_verification.json
+```
 
 ## 匯出整數 coefficients
 
