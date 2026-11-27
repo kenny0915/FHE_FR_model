@@ -268,6 +268,33 @@ sbatch -A MST114196 scripts/slurm_progressive_youwei_recovery.sh
 仍需設定上面的 `PYTHON/ADAFACE_REPO/DATA_ROOT/VAL_ROOT/TEACHER`，並先建立 `logs/`。
 測試：`python -m pytest tests/test_youwei_progressive_recovery.py -q`。
 
+### 2026-11-27：已接近 original accuracy
+
+Training job `874736` 在第 1000 步達到五組各自距 original ≤0.5 個百分點的門檻，因此
+在 local block distillation 階段提早結束，沒有繼續 mixing ramp。所有分數都由獨立的
+pure cyclic64 forward 得到，非 teacher-forced training forward。另一個 GPU job `874745`
+在新的 process strict reload `student_best.pt`，五組所有 10-fold 分數與訓練內評估完全相同。
+
+| 驗證集 | Original | Progressive cyclic64 | 差距（百分點） |
+|---|---:|---:|---:|
+| LFW | 99.80% | 99.72% | -0.08 |
+| CFP-FP | 95.23% | 94.80% | -0.43 |
+| AgeDB-30 | 97.70% | 97.57% | -0.13 |
+| CPLFW | 91.33% | 91.17% | -0.17 |
+| CALFW | 96.02% | 95.95% | -0.07 |
+| Macro mean | 96.02% | 95.84% | -0.18 |
+
+五組 62,000 個 fused embeddings 全部 finite 且非零；24 個 DW kernels 都是 `[512,64]`，
+stem/head 與 original 的 tensor state 完全相同。推論不需要 teacher、teacher forcing 或新增
+spatial masks，非線性仍是原 degree-2 product。QAT 尚未啟用。
+訓練期間一個帶有 non-finite teacher target/state 的 global batch 被同步略過，未用於更新。
+這五組是 validation 選模條件；不宣稱獨立測試集或 ciphertext accuracy。
+
+Checkpoint：`work_dirs/youwei_progressive_recovery_001/student_best.pt`（不進 Git）。
+SHA256：`4de3ea026f6a972f92c3323e718d8f35ab35a6f2cecf8d38d7e8b9b767450502`。
+完整設定、各 fold 分數、range/gradient metrics 與驗證證據：
+[`validation/progressive_recovery_20261127.json`](validation/progressive_recovery_20261127.json)。
+
 ## 匯出整數 coefficients
 
 ```bash
