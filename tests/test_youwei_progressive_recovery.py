@@ -2,6 +2,7 @@ import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
+from youwei_works.quant_equalization import rescale_product_branch
 
 
 torch.set_num_threads(1)
@@ -107,3 +108,15 @@ def test_qat_block_distillation_has_finite_gradients_and_quantized_export(tmp_pa
     restored, _ = load_checkpoint(path)
     assert restored.qat_enabled and all(block.qat_enabled for block in restored.blocks)
     assert len(restored.integer_payload()['layers']) == 9
+
+
+def test_product_branch_equalization_preserves_float_forward():
+    _, model = models()
+    images = torch.randn(2, 3, 112, 112)
+    with torch.no_grad():
+        expected = model(images)
+    for block in model.blocks:
+        rescale_product_branch(block, .125, 2.)
+    with torch.no_grad():
+        torch.testing.assert_close(model(images), expected, atol=2e-5, rtol=2e-5)
+    assert model.qat_enabled is False

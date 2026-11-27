@@ -1,0 +1,108 @@
+"""Bounded training-data calibration of equivalent CKKS-QAT parameterizations."""
+import argparse
+import copy
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+
+import torch
+import torch.distributed as dist
+from torch.utils.data import DataLoader, Subset
+
+from youwei_works.author_data import load_author_dataset_builder
+from youwei_works.cyclic_model import load_checkpoint
+from youwei_works.progressive_recovery import teacher_features
+from youwei_works.quant_equalization import rescale_product_branch
+from youwei_works.train_cyclic_qat import atomic_save, cpu_state
+
+
+@torch.no_grad()
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--checkpoint', type=Path, required=True)
+    p.add_argument('--adaface-repo', type=Path, required=True)
+    p.add_argument('--data-root', type=Path, required=True)
+    p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--images', type=int, default=64)
+    a = p.parse_args()
+    rank, local, world = (int(os.environ.get(k, d)) for k, d in
+                          (('RANK', '0'), ('LOCAL_RANK', '0'), ('WORLD_SIZE', '1')))
+    torch.cuda.set_device(local)
+    torch.set_num_threads(1)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    if world > 1:
+        dist.init_process_group('nccl')
+    model, _ = load_checkpoint(a.checkpoint, qat_enabled=False)
+    model.cuda().eval()
+    dataset = load_author_dataset_builder(a.adaface_repo)(str(a.data_root), 'ms1m-retinaface-t1', augment=False)
+    indices = torch.randperm(len(dataset), generator=torch.Generator().manual_seed(123))[:a.images].tolist()
+    images = torch.stack([item[0] for item in Subset(dataset, indices)]).flip(1).cuda()
+    baseline_embedding, states = teacher_features(model, images)
+    finite = torch.isfinite(baseline_embedding).all(1)
+    for state in states:
+        finite &= torch.isfinite(state).flatten(1).all(1)
+    if int(finite.sum()) < 16:
+        raise FloatingPointError('too few finite calibration training images')
+    states = [state[finite] for state in states]
+    images = images[finite]
+    baseline_embedding = baseline_embedding[finite]
+    selected = []
+    gains = [2.**value for value in (-4, -3, -2, -1, 0, 1, 2)]
+    for i in range(rank, len(model.blocks), world):
+        original = model.blocks[i]
+        block = copy.deepcopy(original)
+        block.qat_enabled = True
+        saved = {name: value.clone() for name, value in block.state_dict().items()}
+        inp, prev = states[i], None if i == 0 else states[i-1]
+        target = states[i+1]
+        best = None
+        initial = None
+        for dw_gain in gains:
+            for gate_gain in (.25, .5, 1., 2., 4.):
+                if dw_gain*gate_gain > 4:
+                    continue
+                block.load_state_dict(saved, strict=True)
+                rescale_product_branch(block, dw_gain, gate_gain)
+                output = block(inp, prev)
+                error = float((output-target).square().mean()/target.square().mean().clamp_min(1e-6))
+                if dw_gain == gate_gain == 1:
+                    initial = error
+                if math.isfinite(error) and (best is None or error < best['error']):
+                    best = {'block': i, 'dw_gain': dw_gain, 'gate_gain': gate_gain,
+                            'product_range_gain': dw_gain*gate_gain, 'error': error}
+        if best is None:
+            raise FloatingPointError(f'no finite equalization candidate for block {i}')
+        best['initial_error'] = initial
+        selected.append(best)
+        print(json.dumps(best), flush=True)
+    if world > 1:
+        gathered = [None]*world if rank == 0 else None
+        dist.gather_object(selected, gathered, dst=0)
+    else:
+        gathered = [selected]
+    if rank == 0:
+        selections = sorted([item for part in gathered for item in part], key=lambda row: row['block'])
+        for row in selections:
+            rescale_product_branch(model.blocks[row['block']], row['dw_gain'], row['gate_gain'])
+        preserved = model(images)
+        fp_error = float((preserved-baseline_embedding).abs().max())
+        torch.testing.assert_close(preserved, baseline_embedding, atol=2e-5, rtol=2e-5)
+        report = {'source_checkpoint': str(a.checkpoint.resolve()),
+                  'source_sha256': hashlib.sha256(a.checkpoint.read_bytes()).hexdigest(),
+                  'calibration_source': '64 seeded training faces, not validation data',
+                  'images': len(images), 'floating_max_abs_difference': fp_error,
+                  'bits': model.export_metadata()['budget'], 'blocks': selections,
+                  'max_product_range_gain': max(row['product_range_gain'] for row in selections)}
+        a.output.mkdir(parents=True, exist_ok=False)
+        (a.output/'equalization.json').write_text(json.dumps(report, indent=2, allow_nan=False))
+        atomic_save({**model.export_metadata(), 'state_dict': cpu_state(model),
+                     'equalization': report}, a.output/'student_equalized.pt')
+    if world > 1:
+        dist.destroy_process_group()
+
+
+if __name__ == '__main__':
+    main()
