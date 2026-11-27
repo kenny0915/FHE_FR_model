@@ -164,6 +164,26 @@ def test_qat_can_distill_original_spatial_teacher_without_inference_masks():
                for p in student.parameters() if p.requires_grad)
 
 
+def test_optional_readout_adaptation_trains_head_but_preserves_stem_and_bn_statistics():
+    teacher, student = models()
+    student.set_qat(True)
+    for block in student.blocks:
+        rescale_product_branch(block, .125, .25)
+    wrapper = ProgressiveStudent(student, allow_qat=True, train_head=True).train()
+    before = {k: v.clone() for k, v in student.state_dict().items() if 'running_' in k}
+    images = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, images)
+    embedding, errors, _ = wrapper(images, states, 1.)
+    distillation_loss(embedding, target, errors, 1., 1.)[0].backward()
+    for name in ('bn2', 'fc', 'features'):
+        assert all(p.requires_grad and p.grad is not None and torch.isfinite(p.grad).all()
+                   for p in getattr(student, name).parameters())
+    for name in ('conv1', 'bn1'):
+        assert all(not p.requires_grad and p.grad is None for p in getattr(student, name).parameters())
+    for key, value in before.items():
+        torch.testing.assert_close(student.state_dict()[key], value, atol=0, rtol=0)
+
+
 def test_product_branch_equalization_preserves_float_forward():
     _, model = models()
     images = torch.randn(2, 3, 112, 112)

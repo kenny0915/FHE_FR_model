@@ -29,7 +29,7 @@ def mixing_fraction(step, local_steps, ramp_steps):
 
 
 class ProgressiveStudent(nn.Module):
-    def __init__(self, student, freeze_endpoints=True, allow_qat=False):
+    def __init__(self, student, freeze_endpoints=True, allow_qat=False, train_head=False):
         super().__init__()
         if student.qat_enabled and not allow_qat:
             raise ValueError('QAT requires an explicit allow_qat=True training wrapper')
@@ -37,6 +37,11 @@ class ProgressiveStudent(nn.Module):
         if freeze_endpoints:
             for name in ('conv1', 'bn1', 'prelu', 'bn2', 'fc', 'features'):
                 getattr(student, name).requires_grad_(False)
+        if train_head:
+            # Adapt the existing linear readout to the changed trunk features.
+            # Population BN statistics and the inference graph remain fixed.
+            for name in ('bn2', 'fc', 'features'):
+                getattr(student, name).requires_grad_(True)
 
     def forward(self, images, states, mix):
         if not 0 <= mix <= 1 or len(states) != len(self.student.blocks)+1:

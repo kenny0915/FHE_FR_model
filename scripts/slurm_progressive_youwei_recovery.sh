@@ -34,6 +34,9 @@ fi
 if [[ "${SCREEN_STUDENT_BATCHES:-0}" == 1 ]]; then
     extra+=(--screen-student-batches)
 fi
+if [[ "${TRAIN_HEAD:-0}" == 1 ]]; then
+    extra+=(--train-head)
+fi
 if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
     CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
         --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \

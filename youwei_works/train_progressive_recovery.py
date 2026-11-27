@@ -57,6 +57,8 @@ def arguments():
                    help='minimum student-input fraction; 1 starts standalone student distillation immediately')
     p.add_argument('--screen-student-batches', action='store_true',
                    help='preflight the actual loss without gradients before DDP; count and skip unsafe batches')
+    p.add_argument('--train-head', action='store_true',
+                   help='jointly adapt existing BN/FC/features readout affines; stem and BN statistics stay fixed')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -112,7 +114,7 @@ def main():
                 or encoder_evidence.get('codec_source_sha256') != codec_hash):
             raise ValueError('encoder evidence does not match this codec implementation')
     student.to(device).train()
-    recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat').to(device).train()
+    recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat', train_head=a.train_head).to(device).train()
     parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
     builder = load_author_dataset_builder(a.adaface_repo)
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
