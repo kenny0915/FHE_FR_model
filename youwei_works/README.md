@@ -177,6 +177,11 @@ IJB-C/LFW/CPLFW 等比較使用與 original 相同 preprocessing、pairs、FAR �
 評估、cyclic recovery、恢復後評估。先用 2 個短 epoch、每 epoch 500 個 batch（共 1000
 optimizer steps）試跑；這不等於掃過資料兩遍。設定 `STEPS_PER_EPOCH=0` 才是完整 epoch。
 短 epoch 的 scheduler 與 resume 都使用實際 cap，`last.pt` 記錄原資料長度。
+直接轉換在真實人臉上可能產生 NaN/Inf；pipeline 預設先用 512 張訓練影像，按 block
+依序重校 DW/PW1/PW2 的 population BN statistics（`BN_CALIBRATION_IMAGES`）。
+此初始化保留 trainable parameters，後續 BN statistics 仍固定且可 fold；不新增 clipping、
+spatial masks 或 encrypted activation。校正資料不包含 verification pairs。
+`recovery/student_calibrated.pt` 與 `bn_calibration.json` 保存校正後初始化及 block ranges。
 
 ```bash
 mkdir -p logs

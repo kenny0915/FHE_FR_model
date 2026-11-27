@@ -12,6 +12,8 @@ import torch
 
 from youwei_works.record_index import scan_labels
 from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs
+from youwei_works.calibrate_bn import calibrate_cyclic_bn
+from youwei_works.cyclic_model import CyclicQATNet
 
 
 @pytest.mark.parametrize('directory', [False, True])
@@ -86,7 +88,7 @@ def test_pilot_cap_is_saved_and_scheduler_uses_capped_length(tmp_path):
     subprocess.run([sys.executable, '-m', 'youwei_works.train_cyclic_qat',
                     '--smoke', '--device', 'cpu', '--stage', 'cyclic',
                     '--epochs', '2', '--batch-size', '2', '--smoke-steps', '3',
-                    '--steps-per-epoch', '1', '--output', str(out)],
+                    '--steps-per-epoch', '1', '--bn-calibration-images', '4', '--output', str(out)],
                    cwd=Path(__file__).resolve().parents[1], check=True,
                    capture_output=True, text=True)
     checkpoint = torch.load(out/'last.pt', map_location='cpu', weights_only=True)
@@ -96,3 +98,27 @@ def test_pilot_cap_is_saved_and_scheduler_uses_capped_length(tmp_path):
     metrics = [json.loads(line) for line in (out/'metrics.jsonl').read_text().splitlines()]
     assert [row['step'] for row in metrics] == [1, 2]
     assert metrics[-1]['lr'] == 0
+    assert json.loads((out/'bn_calibration.json').read_text())['images'] == 4
+    assert (out/'student_calibrated.pt').is_file()
+
+
+def test_sequential_bn_calibration_preserves_parameters_and_folded_forward():
+    torch.manual_seed(7)
+    model = CyclicQATNet(arch_config='c8d2p16k3bs', qat_enabled=False).eval()
+    parameters = {name: value.detach().clone() for name, value in model.named_parameters()}
+    images = torch.rand(8, 3, 112, 112)*2-1
+    report = calibrate_cyclic_bn(model, images)
+    assert report['images'] == 8
+    for name, value in model.named_parameters():
+        torch.testing.assert_close(value, parameters[name], atol=0, rtol=0)
+    peaks = []
+    handles = [block.register_forward_hook(lambda m, i, out: peaks.append(float(out.abs().max())))
+               for block in model.blocks]
+    with torch.no_grad():
+        assert torch.isfinite(model(images)).all()
+    for handle in handles:
+        handle.remove()
+    np.testing.assert_allclose(peaks, [row['max_abs'] for row in report['blocks']], rtol=1e-5)
+    model.set_qat(True)
+    with pytest.raises(ValueError, match='before QAT'):
+        calibrate_cyclic_bn(model, images)

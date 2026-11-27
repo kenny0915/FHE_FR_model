@@ -16,13 +16,14 @@ import torch
 from torch import nn
 from torch.nn.parallel import DistributedDataParallel
 import torch.distributed as dist
-from torch.utils.data import DataLoader, TensorDataset, DistributedSampler
+from torch.utils.data import DataLoader, TensorDataset, DistributedSampler, Subset
 import torch.nn.functional as F
 
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.fft_qat import ScaleBudget
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.author_data import load_author_dataset_builder
+from youwei_works.calibrate_bn import calibrate_cyclic_bn
 
 
 def get_args():
@@ -38,6 +39,8 @@ def get_args():
     p.add_argument('--epochs', type=int, default=2)
     p.add_argument('--steps-per-epoch', type=int, default=0,
                    help='cap batches per epoch for a bounded pilot; 0 means full dataset')
+    p.add_argument('--bn-calibration-images', type=int, default=0,
+                   help='sequential trunk BN calibration on training images before cyclic recovery')
     p.add_argument('--batch-size', type=int, default=32, help='per GPU')
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--lr', type=float, default=1e-4, help='actual LR; no implicit world-size scaling')
@@ -57,6 +60,10 @@ def get_args():
         p.error('epochs, batch-size, log-every, smoke-steps must be positive; workers >= 0')
     if a.lr <= 0 or a.grad_clip <= 0 or a.nmse_weight < 0 or a.weight_decay < 0:
         p.error('LR/grad-clip must be positive and loss/decay nonnegative')
+    if a.bn_calibration_images < 0 or a.bn_calibration_images == 1:
+        p.error('BN calibration images must be 0 (disabled) or >= 2')
+    if a.bn_calibration_images and a.stage != 'cyclic':
+        p.error('BN calibration is only supported before cyclic recovery')
     if not a.smoke:
         if not all((a.init, a.teacher, a.adaface_repo, a.data_root)):
             p.error('real training requires --init, --teacher, --adaface-repo and --data-root')
@@ -78,6 +85,8 @@ def cpu_state(model):
 
 def main():
     a = get_args()
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
     world, rank = int(os.environ.get('WORLD_SIZE', '1')), int(os.environ.get('RANK', '0'))
     local = int(os.environ.get('LOCAL_RANK', '0'))
     if a.device == 'cuda':
@@ -124,6 +133,24 @@ def main():
     if len(loader) == 0:
         raise ValueError('dataset is smaller than the per-rank batch')
     steps_per_epoch = min(len(loader), a.steps_per_epoch or len(loader))
+    a.output.mkdir(parents=True, exist_ok=True)
+    if a.bn_calibration_images and not a.resume and rank == 0:
+        generator = torch.Generator().manual_seed(a.seed)
+        indices = torch.randperm(len(dataset), generator=generator)[:a.bn_calibration_images].tolist()
+        calibration_loader = DataLoader(Subset(dataset, indices), batch_size=a.batch_size,
+                                        num_workers=0, shuffle=False)
+        images = torch.cat([batch[0] for batch in calibration_loader]).to(device)
+        if not a.smoke:
+            images = images.flip(1)
+        report = calibrate_cyclic_bn(student, images)
+        (a.output/'bn_calibration.json').write_text(json.dumps(report, indent=2))
+        atomic_save({**student.export_metadata(), 'state_dict': cpu_state(student),
+                     'step': 0, 'bn_calibration': report}, a.output/'student_calibrated.pt')
+        del images
+        student.train()
+        print('Sequential BN calibration completed on training images', flush=True)
+    # DDP construction below broadcasts calibrated population statistics from
+    # rank 0 to every rank before the first training forward.
     decay, no_decay = [], []
     for p in student.parameters():
         if p.requires_grad:

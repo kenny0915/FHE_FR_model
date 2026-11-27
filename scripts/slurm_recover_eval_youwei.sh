@@ -40,6 +40,7 @@ export INIT="$TEACHER"
 export EPOCHS="${EPOCHS:-2}"
 export STEPS_PER_EPOCH="${STEPS_PER_EPOCH:-500}"
 export LR="${LR:-0.0001}"
+export BN_CALIBRATION_IMAGES="${BN_CALIBRATION_IMAGES:-512}"
 experiment_out="$OUT"
 export OUT="$experiment_out/recovery"
 bash scripts/slurm_train_youwei_cyclic_qat.sh

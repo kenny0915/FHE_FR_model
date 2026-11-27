@@ -40,5 +40,6 @@ export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
     --data-root "$DATA_ROOT" --dataset "${DATASET:-ms1m-retinaface-t1}" \
     --epochs "${EPOCHS:-2}" --batch-size "${BATCH:-32}" --workers "${WORKERS:-8}" \
     --steps-per-epoch "${STEPS_PER_EPOCH:-0}" \
+    --bn-calibration-images "${BN_CALIBRATION_IMAGES:-0}" \
     --lr "${LR:-0.0001}" --pw2-bits "${PW2_BITS:-11}" --dw-bits "${DW_BITS:-11}" \
     --pw1-bits "${PW1_BITS:-10}" --device cuda "${EXTRA[@]}"
