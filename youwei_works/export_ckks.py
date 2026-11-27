@@ -13,6 +13,8 @@ def main():
     p.add_argument('--checkpoint', type=Path)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--conformance-vector', action='store_true')
+    p.add_argument('--device', choices=('cpu', 'cuda'), default='cpu',
+                   help='fold and encode on the same backend used for accuracy evaluation')
     a = p.parse_args()
     a.output.parent.mkdir(parents=True, exist_ok=True)
     if a.conformance_vector:
@@ -35,7 +37,8 @@ def main():
     model, checkpoint = load_checkpoint(a.checkpoint)
     if not model.qat_enabled:
         p.error('checkpoint has QAT disabled; run the QAT stage before integer export')
-    payload = model.eval().integer_payload()
+    payload = model.to(a.device).eval().integer_payload()
+    payload['folding_device'] = str(next(model.parameters()).device)
     payload['source_checkpoint'] = str(a.checkpoint)
     payload['encoder_verified'] = checkpoint.get('encoder_verified', False)
     payload['state_dict'] = {k: v.detach().cpu() for k, v in model.state_dict().items()}

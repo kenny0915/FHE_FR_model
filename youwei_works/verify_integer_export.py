@@ -31,11 +31,11 @@ def verify(model, payload):
                     or item['ring_degree'] != 65536):
                 raise ValueError(f'export scale/stride/ring mismatch: {key}')
             integers = item['coefficients']
-            expected = CKKSChannelCodec.round_coefficients(CKKSChannelCodec.encode(slots)*scale).to(torch.int64)
+            expected = CKKSChannelCodec.round_coefficients(CKKSChannelCodec.encode(slots)*scale).to(torch.int64).cpu()
             if integers.dtype != torch.int64 or not torch.equal(integers, expected):
                 raise ValueError(f'export coefficient mismatch: {key}')
             torch.testing.assert_close(item['bias_fp'], bias.cpu(), atol=0, rtol=0)
-            decoded = CKKSChannelCodec.decode_complex(integers.double()/scale)
+            decoded = CKKSChannelCodec.decode_complex(integers.to(device=weight.device, dtype=torch.float64)/scale)
             runtime = CKKSChannelCodec.quantize(slots, scale)
             torch.testing.assert_close(decoded.real.to(runtime.dtype), runtime, atol=0, rtol=0)
             report['coefficients_checked'] += integers.numel()
@@ -51,11 +51,16 @@ def main():
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--coefficients', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--device', choices=('cpu', 'cuda'),
+                        help='default: payload folding backend; choose explicitly only for a cross-backend audit')
     args = parser.parse_args()
     torch.set_num_threads(2)
     model, _ = load_checkpoint(args.checkpoint)
     payload = torch.load(args.coefficients, map_location='cpu', weights_only=True)
-    report = verify(model.eval(), payload)
+    device = args.device or payload.get('folding_device', 'cpu')
+    report = verify(model.to(device).eval(), payload)
+    report['runtime_device'] = str(next(model.parameters()).device)
+    report['payload_folding_device'] = payload.get('folding_device', 'cpu')
     report['checkpoint_sha256'] = hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()
     report['coefficients_sha256'] = hashlib.sha256(args.coefficients.read_bytes()).hexdigest()
     args.output.parent.mkdir(parents=True, exist_ok=True)
