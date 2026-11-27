@@ -84,6 +84,7 @@ weight-scale 乘積，並非宣稱 2^32 是 CKKS 的 prime modulus。
 
 ```bash
 python -m pytest tests/test_youwei_cyclic_qat.py -q
+python -m pytest tests/test_youwei_author_data.py -q
 python -m youwei_works.verify_encoder --output outputs/youwei_encoder_check.json
 python -m youwei_works.smoke_ddp
 python -m youwei_works.probe_checkpoint --checkpoint youwei_works/student_final.pt
@@ -116,6 +117,18 @@ export TEACHER=/work/u8798807/FHE_FR_model/youwei_works/student_final.pt
 資料 reader 沿用作者的 `distill.data.build_train_dataset`，BGR 輸出在 batch 上翻成 RGB。
 不要混用本 repo 其他 trainer 的 channel order。checkpoint 的 original model 作固定 teacher，
 以 cosine embedding loss + 0.1 normalized MSE 蒸餾；未建立隨機 AdaFace classifier。
+
+trainer 會明確從 `ADAFACE_REPO` 載入作者的 `dataset`、`distill` 與（若存在）`tools`
+套件，支援沒有 `dataset/__init__.py` 的快照，避免誤載本 repo 的 `dataset.py`。
+請從新的 Python process 啟動；已載入其他同名套件時會明確報錯。
+可先只檢查 reader import，不讀取資料或啟動訓練：
+
+```bash
+"$PYTHON" -c 'import os; from youwei_works.author_data import load_author_dataset_builder; print(load_author_dataset_builder(os.environ["ADAFACE_REPO"]))'
+```
+
+本 checkout 的 `poly_run10/code` 可作 reader 的來源，但 `poly_run10/model` 是不同架構的
+polynomial iResNet 權重，不能替代上述 `c512d24p16k5bs` isotropic checkpoint。
 
 第一階段先恢復 cyclic64 模型。2 epochs、實際 LR 1e-4 是可調的初始值：
 

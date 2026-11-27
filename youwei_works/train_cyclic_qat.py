@@ -9,7 +9,6 @@ import json
 import os
 from pathlib import Path
 import random
-import sys
 
 import numpy as np
 import torch
@@ -22,6 +21,7 @@ import torch.nn.functional as F
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.fft_qat import ScaleBudget
 from youwei_works.iresnet_iso import IResNetIso
+from youwei_works.author_data import load_author_dataset_builder
 
 
 def get_args():
@@ -108,9 +108,7 @@ def main():
         teacher.load_state_dict(original['state_dict'], strict=True)
         if teacher.arch_config != student.arch_config:
             raise ValueError('teacher/student architecture mismatch')
-        # Import the author's dataset package ahead of this repo's dataset.py.
-        sys.path.insert(0, str(a.adaface_repo.resolve()))
-        from distill.data import build_train_dataset
+        build_train_dataset = load_author_dataset_builder(a.adaface_repo)
         dataset = build_train_dataset(str(a.data_root), a.dataset, augment=True,
                                       output_dir=str(a.output/'samples'))
     teacher.requires_grad_(False).to(device)
