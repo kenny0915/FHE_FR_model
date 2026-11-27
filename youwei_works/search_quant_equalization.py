@@ -18,6 +18,14 @@ from youwei_works.quant_equalization import rescale_product_branch
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 
 
+def gain_candidates(max_pw2_gain=256.):
+    if not math.isfinite(max_pw2_gain) or max_pw2_gain < 1:
+        raise ValueError('PW2 weight gain bound must be finite and at least one')
+    return [(2.**dw_power, 2.**gate_power)
+            for dw_power in range(-5, 3) for gate_power in range(-4, 3)
+            if 1/max_pw2_gain <= 2.**(dw_power+gate_power) <= 4]
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser(description=__doc__)
@@ -26,7 +34,10 @@ def main():
     p.add_argument('--data-root', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--images', type=int, default=64)
+    p.add_argument('--max-pw2-gain', type=float, default=256.,
+                   help='bound inverse product-branch gain; does not certify ciphertext noise')
     a = p.parse_args()
+    candidates = gain_candidates(a.max_pw2_gain)
     rank, local, world = (int(os.environ.get(k, d)) for k, d in
                           (('RANK', '0'), ('LOCAL_RANK', '0'), ('WORLD_SIZE', '1')))
     torch.cuda.set_device(local)
@@ -50,7 +61,6 @@ def main():
     images = images[finite]
     baseline_embedding = baseline_embedding[finite]
     selected = []
-    gains = [2.**value for value in (-4, -3, -2, -1, 0, 1, 2)]
     for i in range(rank, len(model.blocks), world):
         original = model.blocks[i]
         block = copy.deepcopy(original)
@@ -60,19 +70,16 @@ def main():
         target = states[i+1]
         best = None
         initial = None
-        for dw_gain in gains:
-            for gate_gain in (.25, .5, 1., 2., 4.):
-                if dw_gain*gate_gain > 4:
-                    continue
-                block.load_state_dict(saved, strict=True)
-                rescale_product_branch(block, dw_gain, gate_gain)
-                output = block(inp, prev)
-                error = float((output-target).square().mean()/target.square().mean().clamp_min(1e-6))
-                if dw_gain == gate_gain == 1:
-                    initial = error
-                if math.isfinite(error) and (best is None or error < best['error']):
-                    best = {'block': i, 'dw_gain': dw_gain, 'gate_gain': gate_gain,
-                            'product_range_gain': dw_gain*gate_gain, 'error': error}
+        for dw_gain, gate_gain in candidates:
+            block.load_state_dict(saved, strict=True)
+            rescale_product_branch(block, dw_gain, gate_gain)
+            output = block(inp, prev)
+            error = float((output-target).square().mean()/target.square().mean().clamp_min(1e-6))
+            if dw_gain == gate_gain == 1:
+                initial = error
+            if math.isfinite(error) and (best is None or error < best['error']):
+                best = {'block': i, 'dw_gain': dw_gain, 'gate_gain': gate_gain,
+                        'product_range_gain': dw_gain*gate_gain, 'error': error}
         if best is None:
             raise FloatingPointError(f'no finite equalization candidate for block {i}')
         best['initial_error'] = initial
@@ -95,7 +102,10 @@ def main():
                   'calibration_source': '64 seeded training faces, not validation data',
                   'images': len(images), 'floating_max_abs_difference': fp_error,
                   'bits': model.export_metadata()['budget'], 'blocks': selections,
-                  'max_product_range_gain': max(row['product_range_gain'] for row in selections)}
+                  'max_product_range_gain': max(row['product_range_gain'] for row in selections),
+                  'max_pw2_weight_gain': max(1/row['product_range_gain'] for row in selections),
+                  'search_max_pw2_gain': a.max_pw2_gain,
+                  'search_gain_candidates': candidates}
         a.output.mkdir(parents=True, exist_ok=False)
         (a.output/'equalization.json').write_text(json.dumps(report, indent=2, allow_nan=False))
         atomic_save({**model.export_metadata(), 'state_dict': cpu_state(model),

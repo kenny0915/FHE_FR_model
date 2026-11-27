@@ -8,6 +8,7 @@ from youwei_works.progressive_recovery import ProgressiveStudent, teacher_featur
 from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
 from youwei_works.verify_integer_export import verify
 from youwei_works.train_progressive_recovery import arguments, distillation_loss
+from youwei_works.search_quant_equalization import gain_candidates
 
 
 torch.set_num_threads(1)
@@ -194,6 +195,18 @@ def test_product_branch_equalization_preserves_float_forward():
     with torch.no_grad():
         torch.testing.assert_close(model(images), expected, atol=2e-5, rtol=2e-5)
     assert model.qat_enabled is False
+
+
+def test_expanded_equalization_grid_retains_old_candidates_and_bounds_weight_gain():
+    candidates = set(gain_candidates())
+    old = {(2.**p, b) for p in range(-4, 3) for b in (.25, .5, 1., 2., 4.)
+           if 2.**p*b <= 4}
+    assert old <= candidates
+    assert (.0625, .125) in candidates
+    assert all(1/256 <= a*b <= 4 for a, b in candidates)
+    assert all(a*b >= 1/64 for a, b in gain_candidates(64))
+    with pytest.raises(ValueError):
+        gain_candidates(float('inf'))
 
 
 def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
