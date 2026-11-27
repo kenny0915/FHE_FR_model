@@ -114,6 +114,19 @@ def test_loss_preflight_detects_unsafe_batch_without_building_gradients():
                for p in student.parameters() if p.requires_grad)
 
 
+def test_embedding_norm_loss_cannot_be_hidden_by_perfect_cosine_alignment():
+    target = torch.eye(3)
+    output = (2*target).requires_grad_()
+    features = torch.zeros(2)
+    low, cosine, nmse = distillation_loss(output, target, features, 1., 1., .1)
+    high, _, _ = distillation_loss(output, target, features, 1., 1., 1.)
+    torch.testing.assert_close(cosine, torch.tensor(0.))
+    torch.testing.assert_close(nmse, torch.tensor(1.))
+    torch.testing.assert_close(high, 10*low)
+    high.backward()
+    assert torch.isfinite(output.grad).all() and output.grad.abs().sum() > 0
+
+
 def test_float_cyclic_teacher_capture_preserves_all_64_positions():
     _, teacher = models()
     images = torch.randn(2, 3, 112, 112)

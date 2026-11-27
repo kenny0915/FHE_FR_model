@@ -52,6 +52,7 @@ fi
     --ramp-steps "${RAMP_STEPS:-4000}" --batch-size "${BATCH:-32}" \
     --workers "${WORKERS:-8}" --lr "${LR:-0.0001}" \
     --feature-weight "${FEATURE_WEIGHT:-1}" --embedding-weight "${EMBEDDING_WEIGHT:-0.1}" \
+    --nmse-weight "${NMSE_WEIGHT:-0.1}" \
     --initial-mix "${INITIAL_MIX:-0}" \
     --seed "${SEED:-42}" \
     --eval-every "${EVAL_EVERY:-1000}" --tolerance "${TOLERANCE:-0.005}" "${extra[@]}"

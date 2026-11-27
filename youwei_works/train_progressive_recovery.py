@@ -23,10 +23,10 @@ from youwei_works.quant_equalization import optimizer_groups
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 
 
-def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight):
+def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight, nmse_weight=.1):
     cosine = (1-F.cosine_similarity(output, target, dim=1)).mean()
     nmse = (output-target).square().mean()/target.square().mean().clamp_min(1e-6)
-    return feature_weight*layer_losses.mean()+embedding_weight*(cosine+.1*nmse), cosine, nmse
+    return feature_weight*layer_losses.mean()+embedding_weight*(cosine+nmse_weight*nmse), cosine, nmse
 
 
 def arguments():
@@ -49,6 +49,8 @@ def arguments():
     p.add_argument('--lr', type=float, default=1e-4)
     p.add_argument('--feature-weight', type=float, default=1.)
     p.add_argument('--embedding-weight', type=float, default=.1)
+    p.add_argument('--nmse-weight', type=float, default=.1,
+                   help='normalized raw embedding MSE inside the embedding loss; controls norm matching too')
     p.add_argument('--eval-every', type=int, default=1000)
     p.add_argument('--tolerance', type=float, default=.005)
     p.add_argument('--no-early-stop', action='store_true',
@@ -65,7 +67,7 @@ def arguments():
         p.error('invalid steps, batch size, ramp, evaluation interval or workers')
     if a.steps <= a.local_steps+a.ramp_steps:
         p.error('include a pure-student phase after local training and mixing ramp')
-    if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.tolerance < 0:
+    if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.nmse_weight < 0 or a.tolerance < 0:
         p.error('invalid learning rate, loss weights or tolerance')
     if not 0 <= a.initial_mix <= 1:
         p.error('initial mixing fraction must be in [0,1]')
@@ -178,7 +180,7 @@ def main():
                     with torch.no_grad():
                         probe_output, probe_layers, probe_peaks = recovery(images, states, mix)
                         probe_loss = distillation_loss(probe_output, target, probe_layers,
-                                                       a.feature_weight, a.embedding_weight)[0]
+                                                       a.feature_weight, a.embedding_weight, a.nmse_weight)[0]
                         probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
                     if world > 1:
                         dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
@@ -195,7 +197,7 @@ def main():
                 optimizer.zero_grad(set_to_none=True)
                 output, layer_losses, peaks = parallel(images, states, mix)
                 loss, cosine, nmse = distillation_loss(output, target, layer_losses,
-                                                      a.feature_weight, a.embedding_weight)
+                                                      a.feature_weight, a.embedding_weight, a.nmse_weight)
                 finite = torch.stack([torch.isfinite(loss), torch.isfinite(peaks).all()]).all().int()
                 if world > 1:
                     dist.all_reduce(finite, op=dist.ReduceOp.MIN)
