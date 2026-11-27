@@ -12,7 +12,7 @@ import torch
 
 from youwei_works.record_index import scan_labels
 from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs
-from youwei_works.calibrate_bn import calibrate_cyclic_bn
+from youwei_works.calibrate_bn import calibrate_cyclic_bn, scale_residual_gates
 from youwei_works.cyclic_model import CyclicQATNet
 
 
@@ -122,3 +122,13 @@ def test_sequential_bn_calibration_preserves_parameters_and_folded_forward():
     model.set_qat(True)
     with pytest.raises(ValueError, match='before QAT'):
         calibrate_cyclic_bn(model, images)
+
+
+def test_residual_gate_scaling_only_changes_plaintext_parameter():
+    model = CyclicQATNet(arch_config='c8d2p16k3bs', qat_enabled=False)
+    before = [block.gate.sigmoid().detach().clone() for block in model.blocks]
+    scale_residual_gates(model, .5)
+    for block, gain in zip(model.blocks, before):
+        torch.testing.assert_close(block.gate.sigmoid(), gain*.5)
+    with pytest.raises(ValueError):
+        scale_residual_gates(model, 0)

@@ -23,7 +23,7 @@ from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.fft_qat import ScaleBudget
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.author_data import load_author_dataset_builder
-from youwei_works.calibrate_bn import calibrate_cyclic_bn
+from youwei_works.calibrate_bn import calibrate_cyclic_bn, scale_residual_gates
 
 
 def get_args():
@@ -41,6 +41,8 @@ def get_args():
                    help='cap batches per epoch for a bounded pilot; 0 means full dataset')
     p.add_argument('--bn-calibration-images', type=int, default=0,
                    help='sequential trunk BN calibration on training images before cyclic recovery')
+    p.add_argument('--initial-gate-scale', type=float, default=1.,
+                   help='scale plaintext residual gate gains once before cyclic recovery')
     p.add_argument('--batch-size', type=int, default=32, help='per GPU')
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--lr', type=float, default=1e-4, help='actual LR; no implicit world-size scaling')
@@ -64,6 +66,8 @@ def get_args():
         p.error('BN calibration images must be 0 (disabled) or >= 2')
     if a.bn_calibration_images and a.stage != 'cyclic':
         p.error('BN calibration is only supported before cyclic recovery')
+    if not 0 < a.initial_gate_scale <= 1 or (a.stage != 'cyclic' and a.initial_gate_scale != 1):
+        p.error('initial gate scale must be in (0,1], and 1 for QAT')
     if not a.smoke:
         if not all((a.init, a.teacher, a.adaface_repo, a.data_root)):
             p.error('real training requires --init, --teacher, --adaface-repo and --data-root')
@@ -143,12 +147,16 @@ def main():
         if not a.smoke:
             images = images.flip(1)
         report = calibrate_cyclic_bn(student, images)
+        scale_residual_gates(student, a.initial_gate_scale)
+        report['initial_gate_scale'] = a.initial_gate_scale
         (a.output/'bn_calibration.json').write_text(json.dumps(report, indent=2))
         atomic_save({**student.export_metadata(), 'state_dict': cpu_state(student),
                      'step': 0, 'bn_calibration': report}, a.output/'student_calibrated.pt')
         del images
         student.train()
         print('Sequential BN calibration completed on training images', flush=True)
+    elif not a.resume and rank == 0 and a.initial_gate_scale != 1:
+        scale_residual_gates(student, a.initial_gate_scale)
     # DDP construction below broadcasts calibrated population statistics from
     # rank 0 to every rank before the first training forward.
     decay, no_decay = [], []
@@ -204,7 +212,12 @@ def main():
                 if world > 1:
                     dist.all_reduce(finite, op=dist.ReduceOp.MIN)
                 if not finite.item():
-                    raise FloatingPointError('non-finite teacher/student activations; stop without updating')
+                    diagnostic = {'rank': rank, 'completed_steps': step,
+                                  'teacher_nonfinite': int((~torch.isfinite(target).all(1)).sum()),
+                                  'student_nonfinite': int((~torch.isfinite(output).all(1)).sum()),
+                                  'nonfinite_blocks': [i for i, v in ranges.items() if not torch.isfinite(v)]}
+                    (a.output/f'failure_rank_{rank}.json').write_text(json.dumps(diagnostic, indent=2))
+                    raise FloatingPointError(f'non-finite activations: {diagnostic}')
                 cosine = (1-F.cosine_similarity(output, target, dim=1)).mean()
                 nmse = (output-target).square().mean()/target.square().mean().clamp_min(1e-8)
                 loss = cosine+a.nmse_weight*nmse
@@ -213,7 +226,7 @@ def main():
                 opt.step()
                 scheduler.step()
                 step += 1
-                if step % a.log_every == 0 or a.smoke:
+                if step % a.log_every == 0 or step == 1 or a.smoke:
                     metric = torch.stack([loss.detach(), cosine.detach(), nmse.detach(),
                                           grad_norm.detach(), torch.stack(list(ranges.values())).max()])
                     if world > 1:

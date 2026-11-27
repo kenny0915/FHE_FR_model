@@ -8,6 +8,18 @@ from torch.nn import functional as F
 
 
 @torch.no_grad()
+def scale_residual_gates(model, factor):
+    if not 0 < factor <= 1:
+        raise ValueError('residual gate factor must be in (0,1]')
+    if model.qat_enabled:
+        raise ValueError('gate initialization is for floating-point cyclic recovery')
+    if factor == 1:
+        return
+    for block in model.blocks:
+        block.gate.copy_(torch.logit(block.gate.sigmoid()*factor))
+
+
+@torch.no_grad()
 def calibrate_cyclic_bn(model, images):
     if model.qat_enabled:
         raise ValueError('calibrate the floating-point cyclic model before QAT')

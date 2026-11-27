@@ -182,6 +182,8 @@ optimizer steps）試跑；這不等於掃過資料兩遍。設定 `STEPS_PER_EP
 此初始化保留 trainable parameters，後續 BN statistics 仍固定且可 fold；不新增 clipping、
 spatial masks 或 encrypted activation。校正資料不包含 verification pairs。
 `recovery/student_calibrated.pt` 與 `bn_calibration.json` 保存校正後初始化及 block ranges。
+pipeline 再將現有明文 residual gate 的初始增益乘 `INITIAL_GATE_SCALE`（預設 0.5），
+作為較保守的初始化；gate 仍可學習，推論圖不增加運算。原始預訓練權重保持不變。
 
 ```bash
 mkdir -p logs
