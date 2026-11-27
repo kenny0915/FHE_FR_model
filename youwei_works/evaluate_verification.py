@@ -57,6 +57,23 @@ def score_pairs(embeddings, labels, folds=10):
             'fold_accuracy': accuracy, 'fold_threshold': selected, 'pairs': len(labels)}
 
 
+def load_evaluation_model(checkpoint, mode, qat='saved'):
+    if qat not in ('saved', 'on', 'off'):
+        raise ValueError('QAT mode must be saved, on or off')
+    if mode == 'original':
+        payload = torch.load(checkpoint, map_location='cpu', weights_only=True)
+        if (payload.get('input_order') != 'rgb' or payload.get('format') == 'youwei-cyclic-qat-v1'
+                or qat == 'on'):
+            raise ValueError('original mode requires the RGB 2D-DW checkpoint without QAT')
+        model = IResNetIso(arch_config=payload['arch_config'])
+        model.load_state_dict(payload['state_dict'], strict=True)
+        return model, payload
+    if mode != 'cyclic':
+        raise ValueError('evaluation mode must be original or cyclic')
+    enabled = None if qat == 'saved' else qat == 'on'
+    return load_checkpoint(checkpoint, qat_enabled=enabled)
+
+
 @torch.no_grad()
 def evaluate(model, dataset, *, device, batch_size, workers, flip=True):
     loader = DataLoader(dataset, batch_size=batch_size, num_workers=workers,
@@ -101,6 +118,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--mode', choices=['original', 'cyclic'], required=True)
+    parser.add_argument('--qat', choices=['saved', 'on', 'off'], default='saved',
+                        help='preserve checkpoint mode by default; on also measures direct PTQ of FP weights')
     parser.add_argument('--data', type=Path, required=True, help='directory of verification .bin files')
     parser.add_argument('--sets', nargs='+', default=['lfw', 'cfp_fp', 'agedb_30', 'cplfw', 'calfw'])
     parser.add_argument('--batch-size', type=int, default=128)
@@ -117,14 +136,7 @@ def main():
     # Keep baseline and cyclic GPU arithmetic consistent, without TF32/AMP.
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-    if args.mode == 'original':
-        payload = torch.load(args.checkpoint, map_location='cpu', weights_only=True)
-        if payload.get('input_order') != 'rgb' or payload.get('format') == 'youwei-cyclic-qat-v1':
-            raise ValueError('original mode requires the source RGB 2D-DW checkpoint')
-        model = IResNetIso(arch_config=payload['arch_config'])
-        model.load_state_dict(payload['state_dict'], strict=True)
-    else:
-        model, payload = load_checkpoint(args.checkpoint, qat_enabled=False)
+    model, payload = load_evaluation_model(args.checkpoint, args.mode, args.qat)
     device = torch.device(args.device)
     model.to(device).eval()
     report = {'checkpoint': str(args.checkpoint.resolve()),
@@ -132,7 +144,8 @@ def main():
               'mode': args.mode, 'arch_config': model.arch_config,
               'checkpoint_step': payload.get('step'), 'input_order': 'rgb',
               'protocol': 'ordered 10-fold; train-fold threshold [0,4), step .01; squared L2',
-              'flip': not args.no_flip, 'qat_enabled': False,
+              'flip': not args.no_flip, 'qat_enabled': bool(getattr(model, 'qat_enabled', False)),
+              'qat_requested': args.qat,
               'torch_version': str(torch.__version__), 'results': {}}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     for name in args.sets:

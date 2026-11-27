@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from youwei_works.record_index import scan_labels
-from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs
+from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs, load_evaluation_model
 from youwei_works.calibrate_bn import calibrate_cyclic_bn, scale_residual_gates
 from youwei_works.cyclic_model import CyclicQATNet
 
@@ -132,3 +132,23 @@ def test_residual_gate_scaling_only_changes_plaintext_parameter():
         torch.testing.assert_close(block.gate.sigmoid(), gain*.5)
     with pytest.raises(ValueError):
         scale_residual_gates(model, 0)
+
+
+def test_evaluator_preserves_saved_qat_and_supports_explicit_ptq(tmp_path):
+    model = CyclicQATNet(arch_config='c8d2p16k3bs', qat_enabled=True).eval()
+    path = tmp_path/'qat.pt'
+    torch.save({**model.export_metadata(), 'state_dict': model.state_dict()}, path)
+    restored, _ = load_evaluation_model(path, 'cyclic')
+    assert restored.qat_enabled
+    assert all(block.qat_enabled for block in restored.blocks)
+    restored.eval()
+    images = torch.randn(2, 3, 112, 112)
+    with torch.no_grad():
+        torch.testing.assert_close(restored(images), model(images), atol=0, rtol=0)
+    disabled, _ = load_evaluation_model(path, 'cyclic', 'off')
+    assert not disabled.qat_enabled
+    disabled.set_qat(False)
+    fp_path = tmp_path/'fp.pt'
+    torch.save({**disabled.export_metadata(), 'state_dict': disabled.state_dict()}, fp_path)
+    ptq, _ = load_evaluation_model(fp_path, 'cyclic', 'on')
+    assert ptq.qat_enabled
