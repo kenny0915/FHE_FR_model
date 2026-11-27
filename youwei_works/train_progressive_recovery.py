@@ -19,6 +19,7 @@ from youwei_works.cyclic_model import load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.evaluate_verification import BinPairs, evaluate
+from youwei_works.quant_equalization import optimizer_groups
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 
 
@@ -85,7 +86,7 @@ def main():
         teacher = IResNetIso(arch_config=source['arch_config']).to(device).eval()
         teacher.load_state_dict(source['state_dict'], strict=True)
     teacher.requires_grad_(False)
-    student, _ = load_checkpoint(a.init or a.teacher, qat_enabled=a.stage == 'qat')
+    student, init_payload = load_checkpoint(a.init or a.teacher, qat_enabled=a.stage == 'qat')
     if student.arch_config != teacher.arch_config:
         raise ValueError('teacher/student architecture mismatch')
     encoder_evidence = None
@@ -105,9 +106,10 @@ def main():
     sampler = DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=True, seed=a.seed)
     loader = DataLoader(dataset, batch_size=a.batch_size, sampler=sampler, num_workers=a.workers,
                         drop_last=True, pin_memory=True, persistent_workers=a.workers > 0)
-    optimizer = torch.optim.AdamW((p for p in recovery.parameters() if p.requires_grad),
-                                  lr=a.lr, weight_decay=1e-5)
+    equalization = init_payload.get('equalization') if a.stage == 'qat' else None
+    optimizer = torch.optim.AdamW(optimizer_groups(student, a.lr, equalization), lr=a.lr)
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()}
+    config['coordinate_scaled_optimizer'] = equalization is not None
     reference = json.loads(a.reference.read_text())
     names = list(reference['results'])
     validation = {}
@@ -130,6 +132,7 @@ def main():
                      'step': step, 'training_method': f'progressive-{a.stage}-block-distillation',
                      'encoder_verified': encoder_evidence is not None,
                      'encoder_evidence': encoder_evidence,
+                     'equalization': equalization,
                      'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
                      'pure_student_evaluation': evaluation, 'config': config}, path)
 
@@ -173,7 +176,7 @@ def main():
                 warmup = min(1., (step+1)/100)
                 decay = .1+.9*.5*(1+math.cos(math.pi*step/a.steps))
                 for group in optimizer.param_groups:
-                    group['lr'] = a.lr*warmup*decay
+                    group['lr'] = a.lr*warmup*decay*group['lr_multiplier']
                 optimizer.step()
                 step += 1
                 previous_mix = mix

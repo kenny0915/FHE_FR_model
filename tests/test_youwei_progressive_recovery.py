@@ -1,8 +1,9 @@
+import copy
 import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
-from youwei_works.quant_equalization import rescale_product_branch
+from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups
 
 
 torch.set_num_threads(1)
@@ -120,3 +121,22 @@ def test_product_branch_equalization_preserves_float_forward():
     with torch.no_grad():
         torch.testing.assert_close(model(images), expected, atol=2e-5, rtol=2e-5)
     assert model.qat_enabled is False
+
+
+def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
+    _, original = models()
+    original.double()
+    rescaled = copy.deepcopy(original)
+    info = {'blocks': []}
+    for i, block in enumerate(rescaled.blocks):
+        rescale_product_branch(block, .125, .25)
+        info['blocks'].append({'block': i, 'dw_gain': .125, 'gate_gain': .25})
+    opt_a = torch.optim.AdamW(original.parameters(), lr=1e-4, weight_decay=1e-5)
+    opt_b = torch.optim.AdamW(optimizer_groups(rescaled, 1e-4, info), lr=1e-4)
+    images = torch.randn(2, 3, 112, 112, dtype=torch.float64)
+    target = torch.randn(2, 512, dtype=torch.float64)
+    for model, optimizer in ((original, opt_a), (rescaled, opt_b)):
+        (model(images)-target).square().mean().backward()
+        optimizer.step()
+    with torch.no_grad():
+        torch.testing.assert_close(rescaled(images), original(images), atol=1e-10, rtol=1e-10)
