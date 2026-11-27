@@ -25,8 +25,12 @@ extra=()
 if [[ -n "${INIT:-}" ]]; then
     extra+=(--init "$INIT")
 fi
+if [[ -n "${ENCODER_EVIDENCE:-}" ]]; then
+    extra+=(--encoder-evidence "$ENCODER_EVIDENCE")
+fi
 "$PYTHON" -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=8 \
     -m youwei_works.train_progressive_recovery \
+    --stage "${STAGE:-cyclic}" \
     --teacher "$TEACHER" --adaface-repo "$ADAFACE_REPO" \
     --data-root "$DATA_ROOT" --dataset "${DATASET:-ms1m-retinaface-t1}" \
     --validation "$VAL_ROOT" --reference "$REFERENCE" --output "$OUT" \

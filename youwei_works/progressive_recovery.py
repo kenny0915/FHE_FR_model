@@ -9,10 +9,15 @@ def teacher_features(model, images):
     if model.bilinear != 's':
         raise ValueError('progressive recovery requires the original bs teacher')
     x = model.prelu(model.bn1(model.conv1(images)))
+    cyclic = hasattr(model, 'packed_side')
+    if cyclic:
+        x = F.pad(x, (0, model.packed_side-model.real_side, 0, model.packed_side-model.real_side))
     states, prev = [x], None
     for block in model.blocks:
         x, prev = block(x, prev), x
         states.append(x)
+    if cyclic:
+        x = x[:, :, :model.real_side, :model.real_side].contiguous()
     embedding = model.features(model.fc(model.dropout(model.bn2(x).flatten(1))))
     return embedding, states
 
@@ -24,10 +29,10 @@ def mixing_fraction(step, local_steps, ramp_steps):
 
 
 class ProgressiveStudent(nn.Module):
-    def __init__(self, student, freeze_endpoints=True):
+    def __init__(self, student, freeze_endpoints=True, allow_qat=False):
         super().__init__()
-        if student.qat_enabled:
-            raise ValueError('progressive recovery is floating point only')
+        if student.qat_enabled and not allow_qat:
+            raise ValueError('QAT requires an explicit allow_qat=True training wrapper')
         self.student = student
         if freeze_endpoints:
             for name in ('conv1', 'bn1', 'prelu', 'bn2', 'fc', 'features'):
@@ -38,16 +43,22 @@ class ProgressiveStudent(nn.Module):
             raise ValueError('invalid teacher mixing fraction or state count')
         student = self.student
         pad = (0, student.packed_side-student.real_side, 0, student.packed_side-student.real_side)
+        def pack(state):
+            if state.shape[-2:] == (student.packed_side, student.packed_side):
+                return state
+            if state.shape[-2:] == (student.real_side, student.real_side):
+                return F.pad(state, pad)
+            raise ValueError('teacher state must use the real or packed spatial grid')
         x = F.pad(student.prelu(student.bn1(student.conv1(images))), pad)
         prev = torch.zeros_like(x)
         losses, peaks = [], []
         for i, block in enumerate(student.blocks):
-            teacher_x = F.pad(states[i], pad)
-            teacher_prev = torch.zeros_like(x) if i == 0 else F.pad(states[i-1], pad)
+            teacher_x = pack(states[i])
+            teacher_prev = torch.zeros_like(x) if i == 0 else pack(states[i-1])
             inp = mix*x+(1-mix)*teacher_x
             previous = mix*prev+(1-mix)*teacher_prev
             out = block(inp, previous)
-            target = F.pad(states[i+1], pad)
+            target = pack(states[i+1])
             # Padding is a loss target only. Forward keeps all 64 positions live.
             loss = (out-target).square().mean()/target.square().mean().clamp_min(1e-6)
             losses.append(loss)

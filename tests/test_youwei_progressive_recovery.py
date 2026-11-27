@@ -73,3 +73,37 @@ def test_teacher_mixing_schedule_finishes_at_pure_student():
     assert mixing_fraction(3000, 1000, 4000) == .5
     assert mixing_fraction(5000, 1000, 4000) == 1
     assert mixing_fraction(10000, 1000, 4000) == 1
+
+
+def test_float_cyclic_teacher_capture_preserves_all_64_positions():
+    _, teacher = models()
+    images = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, images)
+    assert all(state.shape[-2:] == (8, 8) for state in states)
+    with torch.no_grad():
+        torch.testing.assert_close(target, teacher(images), rtol=0, atol=0)
+    # Trunk padding stays live; the cyclic teacher is never cropped to 7x7
+    # between blocks or padded a second time by the training wrapper.
+    assert states[-1][:, :, 7, :].abs().max() > 0
+
+
+def test_qat_block_distillation_has_finite_gradients_and_quantized_export(tmp_path):
+    _, teacher = models()
+    student = CyclicQATNet(arch_config=teacher.arch_config, qat_enabled=True)
+    student.load_state_dict(teacher.state_dict(), strict=True)
+    student.set_qat(True)
+    images = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, images)
+    wrapper = ProgressiveStudent(student, allow_qat=True).eval()
+    output, losses, _ = wrapper(images, states, 1.)
+    with torch.no_grad():
+        torch.testing.assert_close(output, student(images), atol=0, rtol=0)
+    (losses.mean()+(output-target).square().mean()).backward()
+    for name, value in student.named_parameters():
+        if value.requires_grad:
+            assert value.grad is not None and torch.isfinite(value.grad).all(), name
+    path = tmp_path/'qat.pt'
+    torch.save({**student.export_metadata(), 'state_dict': student.state_dict()}, path)
+    restored, _ = load_checkpoint(path)
+    assert restored.qat_enabled and all(block.qat_enabled for block in restored.blocks)
+    assert len(restored.integer_payload()['layers']) == 9

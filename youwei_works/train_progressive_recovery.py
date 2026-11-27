@@ -25,6 +25,8 @@ from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--teacher', type=Path, required=True)
+    p.add_argument('--stage', choices=['cyclic', 'qat'], default='cyclic')
+    p.add_argument('--encoder-evidence', type=Path)
     p.add_argument('--init', type=Path)
     p.add_argument('--adaface-repo', type=Path, required=True)
     p.add_argument('--data-root', type=Path, required=True)
@@ -50,6 +52,8 @@ def arguments():
         p.error('include a pure-student phase after local training and mixing ramp')
     if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.tolerance < 0:
         p.error('invalid learning rate, loss weights or tolerance')
+    if a.stage == 'qat' and a.encoder_evidence is None:
+        p.error('QAT requires --encoder-evidence from verify_encoder')
     if a.output.exists():
         p.error('choose a new output directory')
     return a
@@ -70,14 +74,30 @@ def main():
     np.random.seed(a.seed+rank)
     random.seed(a.seed+rank)
     source = torch.load(a.teacher, map_location='cpu', weights_only=True)
-    if source.get('input_order') != 'rgb' or source.get('format') == 'youwei-cyclic-qat-v1':
-        raise ValueError('teacher must be the original RGB 2D-DW checkpoint')
-    teacher = IResNetIso(arch_config=source['arch_config']).to(device).eval()
-    teacher.load_state_dict(source['state_dict'], strict=True)
+    if source.get('input_order') != 'rgb' or source.get('qat_enabled', False):
+        raise ValueError('teacher must be a floating-point RGB checkpoint')
+    if source.get('format') == 'youwei-cyclic-qat-v1':
+        teacher, _ = load_checkpoint(a.teacher, qat_enabled=False)
+        teacher.to(device).eval()
+    else:
+        if a.stage == 'qat':
+            raise ValueError('QAT teacher must be the recovered floating-point cyclic64 checkpoint')
+        teacher = IResNetIso(arch_config=source['arch_config']).to(device).eval()
+        teacher.load_state_dict(source['state_dict'], strict=True)
     teacher.requires_grad_(False)
-    student, _ = load_checkpoint(a.init or a.teacher, qat_enabled=False)
+    student, _ = load_checkpoint(a.init or a.teacher, qat_enabled=a.stage == 'qat')
+    if student.arch_config != teacher.arch_config:
+        raise ValueError('teacher/student architecture mismatch')
+    encoder_evidence = None
+    if a.stage == 'qat':
+        encoder_evidence = json.loads(a.encoder_evidence.read_text())
+        codec_hash = hashlib.sha256((Path(__file__).parent/'fft_qat.py').read_bytes()).hexdigest()
+        if (not encoder_evidence.get('passed') or encoder_evidence.get('coefficient_mismatches') != 0
+                or encoder_evidence.get('codec_name') != student.export_metadata()['codec']
+                or encoder_evidence.get('codec_source_sha256') != codec_hash):
+            raise ValueError('encoder evidence does not match this codec implementation')
     student.to(device).train()
-    recovery = ProgressiveStudent(student).to(device).train()
+    recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat').to(device).train()
     parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
     builder = load_author_dataset_builder(a.adaface_repo)
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
@@ -107,7 +127,9 @@ def main():
 
     def save_model(path, evaluation=None):
         atomic_save({**student.export_metadata(), 'state_dict': cpu_state(student),
-                     'step': step, 'training_method': 'block-distillation-and-teacher-input-mixing',
+                     'step': step, 'training_method': f'progressive-{a.stage}-block-distillation',
+                     'encoder_verified': encoder_evidence is not None,
+                     'encoder_evidence': encoder_evidence,
                      'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
                      'pure_student_evaluation': evaluation, 'config': config}, path)
 
@@ -186,6 +208,7 @@ def main():
                                     for name in names) if valid else -math.inf
                         evaluation = {'step': step, 'mix_at_training': mix,
                                       'pure_cyclic_forward': True, 'results': results,
+                                      'qat_enabled': student.qat_enabled,
                                       'worst_accuracy_gap': score if valid else None,
                                       'skipped_teacher_batches': skipped_teacher}
                         (a.output/f'verification_step_{step}.json').write_text(

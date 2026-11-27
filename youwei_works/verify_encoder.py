@@ -1,5 +1,6 @@
 """Check PyTorch's sparse canonical coefficients against real Lattigo Encode."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -39,6 +40,8 @@ def main():
         raise SystemExit(result.returncode)
     report = json.loads(result.stdout)
     report['scope'] = 'signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation'
+    report['codec_name'] = CKKSChannelCodec.name
+    report['codec_source_sha256'] = hashlib.sha256((Path(__file__).parent/'fft_qat.py').read_bytes()).hexdigest()
     a.output.write_text(json.dumps(report, indent=2), encoding='utf-8')
 
 

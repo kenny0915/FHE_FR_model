@@ -295,6 +295,31 @@ SHA256：`4de3ea026f6a972f92c3323e718d8f35ab35a6f2cecf8d38d7e8b9b767450502`。
 完整設定、各 fold 分數、range/gradient metrics 與驗證證據：
 [`validation/progressive_recovery_20261127.json`](validation/progressive_recovery_20261127.json)。
 
+## Recovered cyclic64 的 QAT
+
+以 recovered float cyclic64 作固定 teacher，`--stage qat` 對 CKKS 編碼取整後的 weights 做
+同樣的 block 蒸餾。teacher 的中間特徵是完整 8×8 live grid，不會再次 pad 或清零；stem/head
+保持浮點且固定。PW2/DW/PW1 scale bits 沿 checkpoint 的 11/11/10 配置，總和仍為 32。
+每次 validation 的 standalone forward 保持 QAT 開啟；`evaluate_verification` 預設保留 saved
+mode，可用 `--qat on` 測直接量化，或明確用 `--qat off` 作浮點診斷。
+
+啟動前需要本機 encoder conformance 證據；檢查會比對 codec 名稱與 `fft_qat.py` SHA256，
+不以舊報告默認新的 codec 已驗證。encoder 為 FP64、convolution 為 FP32，沒有 AMP/TF32。
+
+```bash
+PATH=/usr/local/go/bin:$PATH OMP_NUM_THREADS=2 "$PYTHON" -m youwei_works.verify_encoder --output outputs/youwei_encoder_check_linux.json
+export STAGE=qat
+export TEACHER=$PWD/work_dirs/youwei_progressive_recovery_001/student_best.pt
+export REFERENCE=$PWD/work_dirs/youwei_progressive_recovery_001/verification_reloaded.json
+export ENCODER_EVIDENCE=$PWD/outputs/youwei_encoder_check_linux.json
+export OUT=$PWD/work_dirs/youwei_progressive_qat_001
+export STEPS=5000 LOCAL_STEPS=1000 RAMP_STEPS=2000 EVAL_EVERY=500 LR=0.0001
+sbatch -A MST114196 scripts/slurm_progressive_youwei_recovery.sh
+```
+
+仍需設定 `PYTHON/ADAFACE_REPO/DATA_ROOT/VAL_ROOT`。輸出的 QAT checkpoint 保留 mode/bits，
+匯出整數 coefficients 前可用下方工具再次 strict load。
+
 ## 匯出整數 coefficients
 
 ```bash
