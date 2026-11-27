@@ -1,0 +1,11 @@
+{
+  "cases": 48,
+  "coefficient_mismatches": 0,
+  "coefficients_checked": 49152,
+  "library": "Lattigo v6.2.0",
+  "max_slot_roundtrip_error": 0.04856151642085984,
+  "nonzero_off_stride": 0,
+  "passed": true,
+  "ring_degree": 65536,
+  "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation"
+}

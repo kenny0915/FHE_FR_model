@@ -1,0 +1,169 @@
+# Youwei isotropic model：cyclic DW + CKKS weight QAT
+
+接手來源：[nthuyouwei/adaface-nano4](https://github.com/nthuyouwei/adaface-nano4)，查閱版本
+`5f3c7824f1b4581c3fc886124c5249e0ee3bc4da`。`iresnet_iso.py` 保留提供的原始碼；
+`student_final.pt` 是本機權重，不放進 Git。
+
+本次 checkpoint：
+
+- SHA256：`f70dd080c7cfa611ecfbd1891aedd9535fee8aa8eb7ac8899fa520c7588e6533`
+- `arch_config=c512d24p16k5bs`，24 blocks，512 channels，step 60696。
+- RGB、112×112、數值範圍 [-1,1]。原 metadata 的 `act=prelu` 不準確；
+  `bs` 實際是 `u * BN(PW1(u))`，stem 沒有 activation。
+
+## 模型與 packing
+
+`cyclic_model.py` 嚴格載入原 checkpoint，將每個 5×5 DW kernel 映射為 64 個循環 taps：
+
+```text
+stem → 7×7 → pad 到 8×8（左上 7×7 保留）
+block i:
+  inp = s0*x[i-1] + s1*x[i-2]
+  u = folded_DW_cyclic64(inp)
+  g = folded_PW1(u)
+  y = inp + folded_gate_PW2(u*g)
+24 blocks 後裁回左上 7×7 → 原 BN/FC/features → 512 embedding
+```
+
+`h[-(dr*8+dc) mod 64] += original_kernel[dr,dc]`；
+`y[t] = sum_j h[j] * x[(t-j) mod 64]`。初始是映射的 25 taps，之後全部 64 taps 都可學習。
+這是 flattened 1D cyclic，跨 row 的 wrap 是預期行為。trunk 的 padding 位置全程保留，
+包含 PW 量化 leakage；不在每層清零。這會改變原 zero-padding 模型，必須恢復訓練。
+
+CKKS `N=65536`、32768 slots，`slot = spatial*512 + channel`。
+每個 DW tap 的 channel vector，以及每個 PW signed diagonal，都沿 64 個 spatial slots 重複。
+PW 使用 `d=-511..511` 共 1023 條 signed diagonals，不能先對 512 取模。
+量化後零區域可能非零，`packed_pointwise` 用三個 pointwise matrix 表達同一 pixel、
+前一 pixel、後一 pixel 的貢獻，與完整 slot rotations 等價。
+
+與既有 research 對照：
+
+- `dw_pw_th_matched/he_check/pm_mask.go`：slot 與 channel-boundary 定義。
+- `dw_pw_th_matched/he_check/triple.go`：signed diagonals、G phase、periodic masks。
+- `periodic_pt512/go/compact.go`：periodic channel plaintext 的小環嵌入。
+- `w8_three_layer_rescale/go/screen.go`：IFFT → scale → integer rounding → FFT。
+
+這裡採用上述 **periodic** plaintext 形式。原 7×7 spatial-validity masks 已隨新 cyclic64
+架構移除；舊的 masked 2D compiler plan 不能直接套用新 checkpoint。
+
+## QAT 與三層 scale
+
+預設跨 block 分配：
+
+| layer | bits | scale |
+|---|---:|---:|
+| PW2[i] | 11 | 2048 |
+| DW[i+1] | 11 | 2048 |
+| PW1[i+1] | 10 | 1024 |
+| 乘積 | 32 | 2^32 |
+
+這是起始配置，尚未證明最佳；可改 `PW2_BITS/DW_BITS/PW1_BITS`，總和必須等於 32。
+首 block 的 DW/PW1、尾 block 的 PW2 另列於 `scale_ledger.json`。
+
+BN 使用固定 population statistics，但 affine parameters 可學習。
+每次 forward 先 fold BN，PW2 再 fold sigmoid(gate)，然後才量化 effective weights。
+sigmoid 只作用於明文參數；encrypted path 只有線性運算與原本的 degree-2 product，
+沒有新引入的非多項式 activation，也沒有新增 approximation target/interval。
+
+`CKKSChannelCodec` 的 canonical roots 是 `exp(i*pi*5^j/N)`，指數對 2N 取模。
+512-periodic slot vector 在大環只有每 64 個位置一個非零 coefficient：
+以 1024-point 小環計算，與 full-N canonical embedding 完全等價。
+FP64 encode 後乘 scale，採 **Lattigo math.Round 的 half-away-from-zero**，以 STE 反傳，
+再 decode 回模型。不是將 spatial weights 轉成 int8；FP master weights 保留供 optimizer 更新。
+實際用於 forward／匯出的 effective weights 在指定 encoder lattice 上。
+
+QAT 模擬 **權重編碼取整**，bias、s0/s1、stem/head 保持 floating point。
+此預算不代表整張密文圖已完成 scale alignment：residual、u/g 兩支、bias、
+密文乘法、實際模數鏈及 rescale 仍由 HE executor 處理。`q=2^32` 在這裡是使用者指定的
+weight-scale 乘積，並非宣稱 2^32 是 CKKS 的 prime modulus。
+
+## 本機輕量驗證
+
+需要 Python 3.10+、PyTorch 2.x、NumPy、pytest；真資料 reader 使用作者環境既有套件。
+以下命令在 repo root 執行；不在這台 PC 開完整訓練。
+
+```bash
+python -m pytest tests/test_youwei_cyclic_qat.py -q
+python -m youwei_works.verify_encoder --output outputs/youwei_encoder_check.json
+python -m youwei_works.smoke_ddp
+python -m youwei_works.probe_checkpoint --checkpoint youwei_works/student_final.pt
+python -m youwei_works.train_cyclic_qat --smoke --device cpu --stage cyclic --epochs 1 --output outputs/cyclic_smoke
+python -m youwei_works.train_cyclic_qat --smoke --device cpu --stage qat --epochs 1 --output outputs/qat_smoke
+```
+
+`verify_encoder` 需要 Go，使用 `encoder_check/` 的 Lattigo v6.2.0，直接比較真實
+`Encode` 後 inverse-NTT 的 signed coefficients。包含正負 signed masks、DW vectors、
+G phase rotations、10/11/32-bit scales 與正負半整數案例，不建立 keys 或 ciphertext。
+測試證據保存在 `validation/`。合成圖片僅驗證可執行與 finite，不能代表辨識率。
+
+## Nano4 訓練
+
+已觀察到 IDE 的工作目錄是 `/work/u8798807/FHE_FR_model`。
+本機 SSH 無法沿用 IDE 的 keyboard-interactive 登入，因此未透過本機提交 Slurm job。
+先在 nano4 已登入的 shell 同步 code；checkpoint 必須另外傳送，Git 不包含它。
+
+```bash
+cd /work/u8798807/FHE_FR_model
+git pull --ff-only
+mkdir -p logs
+# 啟用現有、可讀作者 RecordIO 的環境；PYTHON 可指定該環境的 python。
+export PYTHON=/path/to/adaface/environment/bin/python
+export ADAFACE_REPO=/path/to/adaface-nano4
+export DATA_ROOT=/path/to/data
+export TEACHER=/work/u8798807/FHE_FR_model/youwei_works/student_final.pt
+```
+
+資料 reader 沿用作者的 `distill.data.build_train_dataset`，BGR 輸出在 batch 上翻成 RGB。
+不要混用本 repo 其他 trainer 的 channel order。checkpoint 的 original model 作固定 teacher，
+以 cosine embedding loss + 0.1 normalized MSE 蒸餾；未建立隨機 AdaFace classifier。
+
+第一階段先恢復 cyclic64 模型。2 epochs、實際 LR 1e-4 是可調的初始值：
+
+```bash
+export STAGE=cyclic
+export OUT=/work/u8798807/experiments/youwei_cyclic64_recovery
+sbatch -A <你的Slurm-account> scripts/slurm_train_youwei_cyclic_qat.sh
+```
+
+先比較 original 與 cyclic recovery 的真實 face verification 指標、embedding loss 和
+每 block range，確認恢復後才開始 QAT。程式不會自動把低品質 recovery 當成功。
+
+第二階段：encoder conformance 檢查通過後啟用 QAT，輸出使用另一個目錄：
+
+```bash
+export STAGE=qat
+export INIT=/work/u8798807/experiments/youwei_cyclic64_recovery/student_final.pt
+export OUT=/work/u8798807/experiments/youwei_cyclic64_qat
+export EPOCHS=4
+export LR=0.00005
+sbatch -A <你的Slurm-account> scripts/slurm_train_youwei_cyclic_qat.sh
+```
+
+腳本使用單節點、8 GPUs、96 CPUs、torchrun；不使用登入節點訓練。
+`BATCH` 是每 GPU batch（預設 32），LR 不隨 GPU 數暗中調整。
+不使用 AMP：convolution 是 FP32、encoder 是 FP64。本版 encoder 已與 Lattigo 核對；修改 codec 後應重跑 conformance。
+沒有指定 account，以你的 Nano4 allocation 為準。
+
+`metrics.jsonl` 記錄 loss、grad norm、每 block 的 global max range；`student_final.pt` 保存可 strict reload 的
+模型、QAT mode、bits 與 packing metadata，`last.pt` 保存 optimizer/scheduler。
+以 `RESUME=$OUT/last.pt` 續跑同一 stage；epoch 數、world size、dataset length 等需相同。
+這是 epoch-boundary resume；不宣稱恢復 data-worker 的逐樣本 RNG。
+不同 stage 使用新 OUT；腳本拒絕無 RESUME 覆蓋已有 checkpoint 的 OUT。
+
+評估工具可使用 `youwei_works/cyclic_model.py` 的 `iresnet50` factory，必須在 repo root／
+設定 `PYTHONPATH`。mode 和 bits 保存在 state_dict，external strict load 不會默默換成預設值。
+IJB-C/LFW/CPLFW 等比較使用與 original 相同 preprocessing、pairs、FAR 與 non-finite 規則；
+本次沒有下載 evaluation datasets 或產生辨識率結論。
+
+## 匯出整數 coefficients
+
+```bash
+python -m youwei_works.export_ckks --checkpoint /path/to/qat/student_final.pt --output outputs/youwei_coefficients.pt
+python -m youwei_works.export_ckks --conformance-vector --output outputs/encoder_vector.npz
+```
+
+整數匯出含每層 1024-coefficient payload、stride=64、scale、DW offset／PW signed diagonal
+順序、FP bias、model state 與 encode rounding error 統計。full polynomial 在
+`coeff[k*64]` 放 compressed coefficient，其餘係數為零。
+匯出 PW masks 為 G=0；executor 依 triple-hoisting schedule 做 plaintext automorphism／預旋轉。
+這些 integer payload 不是已做 RNS/NTT 的 HE runtime 檔。

@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-27",
+  "focused_pytest": {"command": "python -m pytest tests/test_youwei_cyclic_qat.py -q", "passed": 16},
+  "encoder": {"oracle": "Lattigo v6.2.0 Encode + inverse NTT", "cases": 48, "compressed_coefficients_checked": 49152, "total_full_ring_positions_checked": 3145728, "mismatches": 0, "nonzero_off_stride": 0},
+  "smoke": {"model": "c8d2p16k3bs", "input": "seeded random RGB [-1,1], not accuracy evidence", "cyclic_cpu_steps": 2, "qat_cpu_steps": 2, "integer_export": "passed", "optimizer_scheduler_reload": "passed", "ddp": "two-process CPU Gloo file-rendezvous forward/backward/optimizer passed"},
+  "syntax": {"python_compileall": "passed", "slurm_bash_n": "passed"},
+  "limitations": ["Windows torchrun TCP rendezvous could not start because this PyTorch build lacks libuv; file-rendezvous DDP passed", "CUDA/NCCL and Nano4 scheduler execution not tested", "No full training, face-verification accuracy measurement or ciphertext evaluation was performed", "The cyclic64 topology changes pretrained outputs substantially and requires recovery training", "Weight encoding and shared weight-scale budget are implemented; whole-graph bias/residual/ciphertext scale alignment is an HE executor responsibility"]
+}

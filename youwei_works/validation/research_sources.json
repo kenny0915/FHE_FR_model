@@ -1,0 +1,26 @@
+{
+  "ring_degree": 65536,
+  "slots": 32768,
+  "padded_side": 8,
+  "research_root": "C:/Users/91091/Desktop/FHE/Model Estimator/research",
+  "packing": "slot=spatial*512+channel",
+  "library": "Lattigo v6.2.0",
+  "files": [
+    {
+      "sha256": "a67fcf3b037742437bdbecba77629b5221101a04a28e88791b28754ebbdcda06",
+      "path": "dw_pw_th_matched/he_check/pm_mask.go"
+    },
+    {
+      "sha256": "82cd1dce1864170133ae99efe849527c4d6e2047f12867bff58d2d044a17f6f6",
+      "path": "dw_pw_th_matched/he_check/triple.go"
+    },
+    {
+      "sha256": "c270ed9828d939d776c06b0971f972def8c3743a33e8cad4075b7e312de8df2c",
+      "path": "periodic_pt512/go/compact.go"
+    },
+    {
+      "sha256": "a4b2ddc7fa2470a16d02bef8c972dfcaed8924e0aaad4bdd242f5726958bd1ae",
+      "path": "w8_three_layer_rescale/go/screen.go"
+    }
+  ]
+}

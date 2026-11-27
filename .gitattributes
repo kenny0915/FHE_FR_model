@@ -1,0 +1,1 @@
+scripts/slurm_train_youwei_cyclic_qat.sh text eol=lf

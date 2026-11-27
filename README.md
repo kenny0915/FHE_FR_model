@@ -15,6 +15,7 @@
 | 工作 | 入口 |
 |---|---|
 | 安裝與資料準備 | [環境](environment.yml)、[安裝](docs/install.md)、[上游資料說明](docs/upstream/arcface.md) |
+| Youwei isotropic cyclic DW／CKKS weight QAT | [youwei_works/README.md](youwei_works/README.md) |
 | Baseline／舊方法訓練 | [完整操作說明](docs/training.md)、[configs 家族目錄](configs/README.md) |
 | Controlled degree-2 訓練 | [controlled_degree2/README.md](controlled_degree2/README.md) |
 | 評估 | [docs/eval.md](docs/eval.md)、`eval_ijbc.py` |

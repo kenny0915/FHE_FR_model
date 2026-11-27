@@ -1,0 +1,964 @@
+{
+  "checkpoint_sha256": "f70dd080c7cfa611ecfbd1891aedd9535fee8aa8eb7ac8899fa520c7588e6533",
+  "arch_config": "c512d24p16k5bs",
+  "step": 60696,
+  "input": "one seeded synthetic RGB image in [-1,1]; not face accuracy",
+  "strict_load": true,
+  "metadata": {
+    "format": "youwei-cyclic-qat-v1",
+    "arch_config": "c512d24p16k5bs",
+    "arch_module": "C:\\Users\\91091\\Desktop\\FHE\\FHE_FR_model\\youwei_works\\cyclic_model.py",
+    "arch_fn": "iresnet50",
+    "input_order": "rgb",
+    "act": "bilinear-s",
+    "qat_enabled": false,
+    "budget": {
+      "pw2_bits": 11,
+      "dw_bits": 11,
+      "pw1_bits": 10,
+      "total_bits": 32
+    },
+    "codec": "ckks-pow5-channel-fastest-v1",
+    "ring_degree": 65536,
+    "slots": 32768,
+    "packing": "slot=spatial*C+channel; channel vector repeated over spatial slots",
+    "slot_roots": "exp(i*pi*5^j/N), exponents modulo 2N",
+    "dw_definition": "row-major 8x8 padded grid, length 64; y[t]=sum_j h[j]*x[(t-j)%64]",
+    "quantized": "BN/gate-folded trunk weights; FP biases, skip, stem and head",
+    "scale_ledger": {
+      "definition": "weight scale budget; not ciphertext modulus or full graph scale",
+      "bits": {
+        "pw2_bits": 11,
+        "dw_bits": 11,
+        "pw1_bits": 10,
+        "total_bits": 32
+      },
+      "segments": [
+        {
+          "layers": [
+            "blocks.0.pw2",
+            "blocks.1.dw",
+            "blocks.1.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.1.pw2",
+            "blocks.2.dw",
+            "blocks.2.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.2.pw2",
+            "blocks.3.dw",
+            "blocks.3.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.3.pw2",
+            "blocks.4.dw",
+            "blocks.4.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.4.pw2",
+            "blocks.5.dw",
+            "blocks.5.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.5.pw2",
+            "blocks.6.dw",
+            "blocks.6.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.6.pw2",
+            "blocks.7.dw",
+            "blocks.7.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.7.pw2",
+            "blocks.8.dw",
+            "blocks.8.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.8.pw2",
+            "blocks.9.dw",
+            "blocks.9.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.9.pw2",
+            "blocks.10.dw",
+            "blocks.10.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.10.pw2",
+            "blocks.11.dw",
+            "blocks.11.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.11.pw2",
+            "blocks.12.dw",
+            "blocks.12.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.12.pw2",
+            "blocks.13.dw",
+            "blocks.13.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.13.pw2",
+            "blocks.14.dw",
+            "blocks.14.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.14.pw2",
+            "blocks.15.dw",
+            "blocks.15.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.15.pw2",
+            "blocks.16.dw",
+            "blocks.16.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.16.pw2",
+            "blocks.17.dw",
+            "blocks.17.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.17.pw2",
+            "blocks.18.dw",
+            "blocks.18.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.18.pw2",
+            "blocks.19.dw",
+            "blocks.19.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.19.pw2",
+            "blocks.20.dw",
+            "blocks.20.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.20.pw2",
+            "blocks.21.dw",
+            "blocks.21.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.21.pw2",
+            "blocks.22.dw",
+            "blocks.22.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        },
+        {
+          "layers": [
+            "blocks.22.pw2",
+            "blocks.23.dw",
+            "blocks.23.pw1"
+          ],
+          "scales": [
+            2048,
+            2048,
+            1024
+          ],
+          "scale_product": 4294967296
+        }
+      ],
+      "boundary_layers": [
+        "blocks.0.dw",
+        "blocks.0.pw1",
+        "blocks.23.pw2"
+      ],
+      "unbudgeted": [
+        "stem",
+        "head",
+        "s0/s1 skip affines",
+        "bias alignment",
+        "ciphertext products",
+        "residual additions",
+        "spatial validity masks (not used in the live 64-position trunk)",
+        "rescale schedule"
+      ]
+    }
+  },
+  "original": {
+    "shape": [
+      1,
+      512
+    ],
+    "nonfinite_values": 0,
+    "max_abs": 1.5786707401275635
+  },
+  "cyclic64": {
+    "shape": [
+      1,
+      512
+    ],
+    "nonfinite_values": 0,
+    "max_abs": 45.24886703491211,
+    "blocks": {
+      "0": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.791576623916626
+      },
+      "1": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.8624737858772278
+      },
+      "2": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.138286828994751
+      },
+      "3": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.4493682384490967
+      },
+      "4": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.6390331983566284
+      },
+      "5": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.7823306322097778
+      },
+      "6": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.973359227180481
+      },
+      "7": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 2.0757505893707275
+      },
+      "8": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 2.1392688751220703
+      },
+      "9": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 2.1102418899536133
+      },
+      "10": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 2.0954670906066895
+      },
+      "11": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 2.0452544689178467
+      },
+      "12": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.9635202884674072
+      },
+      "13": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.9629167318344116
+      },
+      "14": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.8660627603530884
+      },
+      "15": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.8153661489486694
+      },
+      "16": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.797682523727417
+      },
+      "17": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.6967108249664307
+      },
+      "18": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.7181540727615356
+      },
+      "19": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.7403292655944824
+      },
+      "20": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.7512942552566528
+      },
+      "21": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.944774866104126
+      },
+      "22": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 8.603191375732422
+      },
+      "23": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 45.467491149902344
+      }
+    },
+    "cosine_to_original": 0.07371030002832413,
+    "relative_l2_to_original": 29.86498260498047
+  },
+  "cyclic64_qat": {
+    "shape": [
+      1,
+      512
+    ],
+    "nonfinite_values": 0,
+    "max_abs": 40.14976119995117,
+    "blocks": {
+      "0": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.7894219756126404
+      },
+      "1": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.8031579852104187
+      },
+      "2": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.9262331128120422
+      },
+      "3": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 0.9865887761116028
+      },
+      "4": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.0051045417785645
+      },
+      "5": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.0216363668441772
+      },
+      "6": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.1168650388717651
+      },
+      "7": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.1564059257507324
+      },
+      "8": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.2815406322479248
+      },
+      "9": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.2956733703613281
+      },
+      "10": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3812025785446167
+      },
+      "11": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.366137146949768
+      },
+      "12": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3845576047897339
+      },
+      "13": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.4042195081710815
+      },
+      "14": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3640172481536865
+      },
+      "15": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3277329206466675
+      },
+      "16": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3317450284957886
+      },
+      "17": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.2889117002487183
+      },
+      "18": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3913257122039795
+      },
+      "19": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.4262971878051758
+      },
+      "20": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.451279640197754
+      },
+      "21": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 1.3777583837509155
+      },
+      "22": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 4.017895221710205
+      },
+      "23": {
+        "shape": [
+          1,
+          512,
+          8,
+          8
+        ],
+        "nonfinite_values": 0,
+        "max_abs": 21.558629989624023
+      }
+    },
+    "cosine_to_original": -0.09453362971544266,
+    "relative_l2_to_original": 27.928850173950195
+  },
+  "dw_shapes": [
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ],
+    [
+      512,
+      64
+    ]
+  ]
+}
