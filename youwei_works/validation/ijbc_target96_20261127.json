@@ -1,0 +1,2000 @@
+{
+  "format": "youwei-ijbc-target96-result-v1",
+  "recorded_at": "2026-11-27T23:10:52.363295+08:00",
+  "goal": {
+    "target_achieved": true,
+    "checks": {
+      "complete_full_ijbc": true,
+      "qat_enabled": true,
+      "invalid_sources_within_allowance": true,
+      "nonfinite_sources_within_allowance": true,
+      "no_zero_templates": true,
+      "tar_at_least_target": true,
+      "actual_far_within_target": true
+    },
+    "minimum_tar_percent": 96.0,
+    "requested_far": 0.0001,
+    "maximum_invalid_sources_inclusive": 49,
+    "tar_percent": 96.03722452318863,
+    "actual_far": 9.994288612547199e-05,
+    "invalid_sources": 7,
+    "nonfinite_augmented_embeddings": 7,
+    "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+    "checkpoint_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338"
+  },
+  "selected_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+  "checkpoint_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+  "training_code_commit": "e888bcb",
+  "calibration_code_commit": "d9b7c4f",
+  "training_job": 876373,
+  "independent_full_ijbc_job": 876378,
+  "training_config": {
+    "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+    "stage": "qat",
+    "encoder_evidence": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_budget_scan.json",
+    "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_equalization_budget_6_16_10_001/student_equalized.pt",
+    "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+    "data_root": "/work/u8798807/FHE_FR_model",
+    "dataset": "ms1m-retinaface-t1",
+    "validation": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+    "reference": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+    "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001",
+    "steps": 1000,
+    "local_steps": 0,
+    "ramp_steps": 1,
+    "batch_size": 32,
+    "workers": 8,
+    "lr": 5e-06,
+    "feature_weight": 0.25,
+    "embedding_weight": 1.0,
+    "nmse_weight": 0.1,
+    "eval_every": 500,
+    "tolerance": 0.005,
+    "no_early_stop": true,
+    "initial_mix": 1.0,
+    "screen_student_batches": true,
+    "train_head": false,
+    "coordinate_grad_clip": true,
+    "seed": 46,
+    "coordinate_scaled_optimizer": true
+  },
+  "training_status": {
+    "target_achieved": false,
+    "steps": 1000,
+    "skipped_teacher_batches": 1,
+    "skipped_student_batches": 0,
+    "best_worst_accuracy_gap": -0.0006666666666667043
+  },
+  "training_status_target_scope": "Five-small-set early stopping is disabled; target_achieved in trainer status is unrelated to the independent IJB-C target, which passed.",
+  "full_ijbc_report": {
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+    "checkpoint_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+    "checkpoint_step": 1000,
+    "mode": "cyclic",
+    "qat_requested": "saved",
+    "qat_enabled": true,
+    "world_size": 8,
+    "torch_version": "2.1.2+cu118",
+    "target": "IJBC",
+    "complete": true,
+    "counts": {
+      "source_images": 469375,
+      "augmented_embeddings": 938750,
+      "nonfinite_original_embeddings": 3,
+      "nonfinite_flip_embeddings": 4,
+      "nonfinite_augmented_embeddings": 7,
+      "sources_with_nonfinite_view": 7,
+      "nonfinite_fused_embeddings": 7,
+      "zero_fused_embeddings": 0,
+      "invalid_sources": 7
+    },
+    "templates": 23124,
+    "zero_templates": 0,
+    "pairs": 15658489,
+    "genuine_pairs": 19557,
+    "impostor_pairs": 15638932,
+    "templates_with_invalid_sources": 7,
+    "pairs_touching_templates_with_invalid_sources": 5591,
+    "valid_unmodified_embeddings": false,
+    "tar_at_far": null,
+    "zero_invalid_source_diagnostic_tar_at_far": {
+      "1e-06": {
+        "tar_percent": 86.33225954901059,
+        "actual_far": 9.591447804747792e-07
+      },
+      "1e-05": {
+        "tar_percent": 93.61865316766375,
+        "actual_far": 9.975105716937703e-06
+      },
+      "0.0001": {
+        "tar_percent": 96.03722452318863,
+        "actual_far": 9.994288612547199e-05
+      },
+      "0.001": {
+        "tar_percent": 97.46382369484073,
+        "actual_far": 0.0009999404051376397
+      },
+      "0.01": {
+        "tar_percent": 98.36375722247789,
+        "actual_far": 0.009999979538244684
+      }
+    },
+    "nonfinite_policy": "Count raw original, flip and fused embeddings before any replacement. If either view is non-finite, fused is non-finite or fused is zero, zero the entire source contribution for diagnostic scoring. Keep every template and every official pair; unmodified TAR is null when any source or template is invalid.",
+    "protocol": "five-point similarity alignment to ArcFace 112x112; RGB [-1,1]; FP32 without AMP/TF32; raw original+flip; retain feature norm; faceness weighting; mean within media, sum media, template L2 normalization; cosine; maximum empirical TAR at actual FAR <= requested FAR",
+    "metadata_sha256": {
+      "ijbc_face_tid_mid.txt": "e08875c5760bf82af5fcb31bca12e0a49a2ff0f9070671c526a88cf5dff0f5d8",
+      "ijbc_name_5pts_score.txt": "5a03bbb8676db5045c6ecd8afe240047e2ccf613ce0839ba420ae4ea95960c9b",
+      "ijbc_template_pair_label.txt": "9b9dbf1057d0df8b848ec922778c95f09eb8c731227eaf83ce08bc059c5fbfec"
+    },
+    "ciphertext_inference": false
+  },
+  "invalid_source_manifest": [
+    {
+      "source_index": "210428",
+      "image_name": "210429.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210437",
+      "image_name": "210438.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210443",
+      "image_name": "210444.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "210448",
+      "image_name": "210449.jpg",
+      "nonfinite_original": "False",
+      "nonfinite_flip": "True",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268393",
+      "image_name": "268394.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268438",
+      "image_name": "268439.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    },
+    {
+      "source_index": "268484",
+      "image_name": "268485.jpg",
+      "nonfinite_original": "True",
+      "nonfinite_flip": "False",
+      "nonfinite_fused": "True",
+      "zero_fused": "False"
+    }
+  ],
+  "baseline_tar_at_far_1e4_percent": 95.10149818479317,
+  "gain_over_baseline_percentage_points": 0.9357263383954546,
+  "baseline_nonfinite_source_images": 15,
+  "baseline_nonfinite_augmented_embeddings": 18,
+  "scale_bits": {
+    "pw2_bits": 6,
+    "dw_bits": 16,
+    "pw1_bits": 10,
+    "total_bits": 32
+  },
+  "scale_ledger": {
+    "definition": "weight scale budget; not ciphertext modulus or full graph scale",
+    "bits": {
+      "pw2_bits": 6,
+      "dw_bits": 16,
+      "pw1_bits": 10,
+      "total_bits": 32
+    },
+    "segments": [
+      {
+        "layers": [
+          "blocks.0.pw2",
+          "blocks.1.dw",
+          "blocks.1.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.1.pw2",
+          "blocks.2.dw",
+          "blocks.2.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.2.pw2",
+          "blocks.3.dw",
+          "blocks.3.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.3.pw2",
+          "blocks.4.dw",
+          "blocks.4.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.4.pw2",
+          "blocks.5.dw",
+          "blocks.5.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.5.pw2",
+          "blocks.6.dw",
+          "blocks.6.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.6.pw2",
+          "blocks.7.dw",
+          "blocks.7.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.7.pw2",
+          "blocks.8.dw",
+          "blocks.8.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.8.pw2",
+          "blocks.9.dw",
+          "blocks.9.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.9.pw2",
+          "blocks.10.dw",
+          "blocks.10.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.10.pw2",
+          "blocks.11.dw",
+          "blocks.11.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.11.pw2",
+          "blocks.12.dw",
+          "blocks.12.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.12.pw2",
+          "blocks.13.dw",
+          "blocks.13.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.13.pw2",
+          "blocks.14.dw",
+          "blocks.14.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.14.pw2",
+          "blocks.15.dw",
+          "blocks.15.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.15.pw2",
+          "blocks.16.dw",
+          "blocks.16.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.16.pw2",
+          "blocks.17.dw",
+          "blocks.17.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.17.pw2",
+          "blocks.18.dw",
+          "blocks.18.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.18.pw2",
+          "blocks.19.dw",
+          "blocks.19.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.19.pw2",
+          "blocks.20.dw",
+          "blocks.20.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.20.pw2",
+          "blocks.21.dw",
+          "blocks.21.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.21.pw2",
+          "blocks.22.dw",
+          "blocks.22.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      },
+      {
+        "layers": [
+          "blocks.22.pw2",
+          "blocks.23.dw",
+          "blocks.23.pw1"
+        ],
+        "scales": [
+          64,
+          65536,
+          1024
+        ],
+        "scale_product": 4294967296
+      }
+    ],
+    "boundary_layers": [
+      "blocks.0.dw",
+      "blocks.0.pw1",
+      "blocks.23.pw2"
+    ],
+    "unbudgeted": [
+      "stem",
+      "head",
+      "s0/s1 skip affines",
+      "bias alignment",
+      "ciphertext products",
+      "residual additions",
+      "spatial validity masks (not used in the live 64-position trunk)",
+      "rescale schedule"
+    ]
+  },
+  "equalization": {
+    "source_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_screened_002/student_final.pt",
+    "source_sha256": "5d2f6ca862ac7da426af0cee36a1dd537108a0c3df3ebdc0e53e8b3d77d29d72",
+    "calibration_source": "64 seeded training faces, not validation data",
+    "images": 64,
+    "floating_max_abs_difference": 0.0,
+    "bits": {
+      "pw2_bits": 6,
+      "dw_bits": 16,
+      "pw1_bits": 10,
+      "total_bits": 32
+    },
+    "blocks": [
+      {
+        "block": 0,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 9.943899203790352e-05,
+        "initial_error": 0.05047774687409401
+      },
+      {
+        "block": 1,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 6.707656575599685e-05,
+        "initial_error": 0.04120591655373573
+      },
+      {
+        "block": 2,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 9.556987060932443e-05,
+        "initial_error": 0.0759275034070015
+      },
+      {
+        "block": 3,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.0001468490663683042,
+        "initial_error": 0.10475229471921921
+      },
+      {
+        "block": 4,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.0001272279187105596,
+        "initial_error": 0.10861536115407944
+      },
+      {
+        "block": 5,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00020709117234218866,
+        "initial_error": 0.11136221140623093
+      },
+      {
+        "block": 6,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00010140862286789343,
+        "initial_error": 0.09025923907756805
+      },
+      {
+        "block": 7,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 8.810658619040623e-05,
+        "initial_error": 0.06471782922744751
+      },
+      {
+        "block": 8,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00012145563232479617,
+        "initial_error": 0.06975731253623962
+      },
+      {
+        "block": 9,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00013521083747036755,
+        "initial_error": 0.06538128107786179
+      },
+      {
+        "block": 10,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.000153554676217027,
+        "initial_error": 0.0653683990240097
+      },
+      {
+        "block": 11,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00016618153313174844,
+        "initial_error": 0.07633914798498154
+      },
+      {
+        "block": 12,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.03125,
+        "product_range_gain": 0.000244140625,
+        "error": 0.00026244050241075456,
+        "initial_error": 0.08330309391021729
+      },
+      {
+        "block": 13,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.0001994183548958972,
+        "initial_error": 0.08320534229278564
+      },
+      {
+        "block": 14,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.0002367065317230299,
+        "initial_error": 0.1169898509979248
+      },
+      {
+        "block": 15,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.00025813287356868386,
+        "initial_error": 0.11454064399003983
+      },
+      {
+        "block": 16,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.00024285237304866314,
+        "initial_error": 0.12774205207824707
+      },
+      {
+        "block": 17,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.00041077067726291716,
+        "initial_error": 0.1924029439687729
+      },
+      {
+        "block": 18,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.00035565669531933963,
+        "initial_error": 0.2105763852596283
+      },
+      {
+        "block": 19,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.0003727896837517619,
+        "initial_error": 0.24819809198379517
+      },
+      {
+        "block": 20,
+        "dw_gain": 0.015625,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.0009765625,
+        "error": 0.00045394888729788363,
+        "initial_error": 0.24229642748832703
+      },
+      {
+        "block": 21,
+        "dw_gain": 0.0078125,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.00048828125,
+        "error": 0.00044300922309048474,
+        "initial_error": 0.2658767104148865
+      },
+      {
+        "block": 22,
+        "dw_gain": 0.015625,
+        "gate_gain": 0.0625,
+        "product_range_gain": 0.0009765625,
+        "error": 0.0005284134531393647,
+        "initial_error": 0.3113587200641632
+      },
+      {
+        "block": 23,
+        "dw_gain": 0.015625,
+        "gate_gain": 0.125,
+        "product_range_gain": 0.001953125,
+        "error": 0.0009710290469229221,
+        "initial_error": 0.622207522392273
+      }
+    ],
+    "source_bits": {
+      "pw2_bits": 11,
+      "dw_bits": 11,
+      "pw1_bits": 10,
+      "total_bits": 32
+    },
+    "max_product_range_gain": 0.001953125,
+    "max_pw2_weight_gain": 4096.0,
+    "search_max_pw2_gain": 8192.0,
+    "search_gain_candidates": [
+      [
+        0.0009765625,
+        0.125
+      ],
+      [
+        0.0009765625,
+        0.25
+      ],
+      [
+        0.0009765625,
+        0.5
+      ],
+      [
+        0.0009765625,
+        1.0
+      ],
+      [
+        0.0009765625,
+        2.0
+      ],
+      [
+        0.0009765625,
+        4.0
+      ],
+      [
+        0.001953125,
+        0.0625
+      ],
+      [
+        0.001953125,
+        0.125
+      ],
+      [
+        0.001953125,
+        0.25
+      ],
+      [
+        0.001953125,
+        0.5
+      ],
+      [
+        0.001953125,
+        1.0
+      ],
+      [
+        0.001953125,
+        2.0
+      ],
+      [
+        0.001953125,
+        4.0
+      ],
+      [
+        0.00390625,
+        0.03125
+      ],
+      [
+        0.00390625,
+        0.0625
+      ],
+      [
+        0.00390625,
+        0.125
+      ],
+      [
+        0.00390625,
+        0.25
+      ],
+      [
+        0.00390625,
+        0.5
+      ],
+      [
+        0.00390625,
+        1.0
+      ],
+      [
+        0.00390625,
+        2.0
+      ],
+      [
+        0.00390625,
+        4.0
+      ],
+      [
+        0.0078125,
+        0.015625
+      ],
+      [
+        0.0078125,
+        0.03125
+      ],
+      [
+        0.0078125,
+        0.0625
+      ],
+      [
+        0.0078125,
+        0.125
+      ],
+      [
+        0.0078125,
+        0.25
+      ],
+      [
+        0.0078125,
+        0.5
+      ],
+      [
+        0.0078125,
+        1.0
+      ],
+      [
+        0.0078125,
+        2.0
+      ],
+      [
+        0.0078125,
+        4.0
+      ],
+      [
+        0.015625,
+        0.0078125
+      ],
+      [
+        0.015625,
+        0.015625
+      ],
+      [
+        0.015625,
+        0.03125
+      ],
+      [
+        0.015625,
+        0.0625
+      ],
+      [
+        0.015625,
+        0.125
+      ],
+      [
+        0.015625,
+        0.25
+      ],
+      [
+        0.015625,
+        0.5
+      ],
+      [
+        0.015625,
+        1.0
+      ],
+      [
+        0.015625,
+        2.0
+      ],
+      [
+        0.015625,
+        4.0
+      ],
+      [
+        0.03125,
+        0.00390625
+      ],
+      [
+        0.03125,
+        0.0078125
+      ],
+      [
+        0.03125,
+        0.015625
+      ],
+      [
+        0.03125,
+        0.03125
+      ],
+      [
+        0.03125,
+        0.0625
+      ],
+      [
+        0.03125,
+        0.125
+      ],
+      [
+        0.03125,
+        0.25
+      ],
+      [
+        0.03125,
+        0.5
+      ],
+      [
+        0.03125,
+        1.0
+      ],
+      [
+        0.03125,
+        2.0
+      ],
+      [
+        0.03125,
+        4.0
+      ],
+      [
+        0.0625,
+        0.00390625
+      ],
+      [
+        0.0625,
+        0.0078125
+      ],
+      [
+        0.0625,
+        0.015625
+      ],
+      [
+        0.0625,
+        0.03125
+      ],
+      [
+        0.0625,
+        0.0625
+      ],
+      [
+        0.0625,
+        0.125
+      ],
+      [
+        0.0625,
+        0.25
+      ],
+      [
+        0.0625,
+        0.5
+      ],
+      [
+        0.0625,
+        1.0
+      ],
+      [
+        0.0625,
+        2.0
+      ],
+      [
+        0.0625,
+        4.0
+      ],
+      [
+        0.125,
+        0.00390625
+      ],
+      [
+        0.125,
+        0.0078125
+      ],
+      [
+        0.125,
+        0.015625
+      ],
+      [
+        0.125,
+        0.03125
+      ],
+      [
+        0.125,
+        0.0625
+      ],
+      [
+        0.125,
+        0.125
+      ],
+      [
+        0.125,
+        0.25
+      ],
+      [
+        0.125,
+        0.5
+      ],
+      [
+        0.125,
+        1.0
+      ],
+      [
+        0.125,
+        2.0
+      ],
+      [
+        0.125,
+        4.0
+      ],
+      [
+        0.25,
+        0.00390625
+      ],
+      [
+        0.25,
+        0.0078125
+      ],
+      [
+        0.25,
+        0.015625
+      ],
+      [
+        0.25,
+        0.03125
+      ],
+      [
+        0.25,
+        0.0625
+      ],
+      [
+        0.25,
+        0.125
+      ],
+      [
+        0.25,
+        0.25
+      ],
+      [
+        0.25,
+        0.5
+      ],
+      [
+        0.25,
+        1.0
+      ],
+      [
+        0.25,
+        2.0
+      ],
+      [
+        0.25,
+        4.0
+      ],
+      [
+        0.5,
+        0.00390625
+      ],
+      [
+        0.5,
+        0.0078125
+      ],
+      [
+        0.5,
+        0.015625
+      ],
+      [
+        0.5,
+        0.03125
+      ],
+      [
+        0.5,
+        0.0625
+      ],
+      [
+        0.5,
+        0.125
+      ],
+      [
+        0.5,
+        0.25
+      ],
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        1.0
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        0.5,
+        4.0
+      ],
+      [
+        1.0,
+        0.00390625
+      ],
+      [
+        1.0,
+        0.0078125
+      ],
+      [
+        1.0,
+        0.015625
+      ],
+      [
+        1.0,
+        0.03125
+      ],
+      [
+        1.0,
+        0.0625
+      ],
+      [
+        1.0,
+        0.125
+      ],
+      [
+        1.0,
+        0.25
+      ],
+      [
+        1.0,
+        0.5
+      ],
+      [
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        2.0
+      ],
+      [
+        1.0,
+        4.0
+      ],
+      [
+        2.0,
+        0.00390625
+      ],
+      [
+        2.0,
+        0.0078125
+      ],
+      [
+        2.0,
+        0.015625
+      ],
+      [
+        2.0,
+        0.03125
+      ],
+      [
+        2.0,
+        0.0625
+      ],
+      [
+        2.0,
+        0.125
+      ],
+      [
+        2.0,
+        0.25
+      ],
+      [
+        2.0,
+        0.5
+      ],
+      [
+        2.0,
+        1.0
+      ],
+      [
+        2.0,
+        2.0
+      ],
+      [
+        4.0,
+        0.00390625
+      ],
+      [
+        4.0,
+        0.0078125
+      ],
+      [
+        4.0,
+        0.015625
+      ],
+      [
+        4.0,
+        0.03125
+      ],
+      [
+        4.0,
+        0.0625
+      ],
+      [
+        4.0,
+        0.125
+      ],
+      [
+        4.0,
+        0.25
+      ],
+      [
+        4.0,
+        0.5
+      ],
+      [
+        4.0,
+        1.0
+      ]
+    ]
+  },
+  "mean_local_nmse_previous_budget": 0.0013869327085558325,
+  "mean_local_nmse_selected_budget": 0.00026018082401909243,
+  "encoder_conformance": {
+    "cases": 240,
+    "coefficient_mismatches": 0,
+    "coefficients_checked": 245760,
+    "library": "Lattigo v6.2.0",
+    "max_slot_roundtrip_error": 1.9149379523243941,
+    "nonzero_off_stride": 0,
+    "passed": true,
+    "ring_degree": 65536,
+    "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+    "codec_name": "ckks-pow5-channel-fastest-v1",
+    "codec_source_sha256": "dee3e097750513692f18b7bcb137ac8f9987df4e6a219c1cba8d0a7ddeca8345",
+    "tested_scale_bits": [
+      6,
+      10,
+      11,
+      16,
+      32
+    ],
+    "tested_slot_gains": [
+      1.0,
+      128.0,
+      8192.0
+    ]
+  },
+  "integer_payload": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/coefficients_cuda.pt",
+  "integer_export_verification": {
+    "passed": true,
+    "coefficients_checked": 51855360,
+    "runtime_device": "cuda:0",
+    "payload_folding_device": "cuda:0",
+    "checkpoint_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+    "coefficients_sha256": "406ccbdecabf9218d93be629f13b181ed46d9c5e0babb05eec1223712c7c96b7"
+  },
+  "integer_layers_checked": 72,
+  "integer_max_abs_coefficient": 631,
+  "integer_max_imaginary_roundoff": 5.6501525707451585e-14,
+  "integer_runtime_weight_max_difference": 0.0,
+  "strict_reload_passed": true,
+  "all24_dw_shape": [
+    512,
+    64
+  ],
+  "stem_head_bitwise_equal_to_original": true,
+  "all_population_bn_statistics_bitwise_equal_to_original": true,
+  "inference_requires_teacher": false,
+  "inference_spatial_masks_added": false,
+  "inference_polynomial_degree_changed": false,
+  "cumulative_optimizer_updates_in_selected_lineage": 5000,
+  "lineage": [
+    {
+      "directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_progressive_recovery_001",
+      "job": 874736,
+      "optimizer_updates_in_selected_lineage": 1000,
+      "config": {
+        "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "init": null,
+        "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "data_root": "/work/u8798807/FHE_FR_model",
+        "dataset": "ms1m-retinaface-t1",
+        "validation": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "reference": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_progressive_recovery_001",
+        "steps": 10000,
+        "local_steps": 1000,
+        "ramp_steps": 4000,
+        "batch_size": 32,
+        "workers": 8,
+        "lr": 0.0001,
+        "feature_weight": 1.0,
+        "embedding_weight": 0.1,
+        "eval_every": 1000,
+        "tolerance": 0.005,
+        "seed": 42
+      },
+      "status": {
+        "target_achieved": true,
+        "steps": 1000,
+        "skipped_teacher_batches": 1,
+        "best_worst_accuracy_gap": -0.004285714285714226
+      }
+    },
+    {
+      "directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_pure_001",
+      "job": 876061,
+      "optimizer_updates_in_selected_lineage": 1000,
+      "config": {
+        "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "stage": "cyclic",
+        "encoder_evidence": null,
+        "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_progressive_recovery_001/student_best.pt",
+        "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "data_root": "/work/u8798807/FHE_FR_model",
+        "dataset": "ms1m-retinaface-t1",
+        "validation": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "reference": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_pure_001",
+        "steps": 3000,
+        "local_steps": 0,
+        "ramp_steps": 1,
+        "batch_size": 32,
+        "workers": 8,
+        "lr": 3e-05,
+        "feature_weight": 1.0,
+        "embedding_weight": 1.0,
+        "eval_every": 1000,
+        "tolerance": 0.005,
+        "no_early_stop": true,
+        "initial_mix": 1.0,
+        "seed": 42,
+        "coordinate_scaled_optimizer": false
+      },
+      "status": "Job stopped at1126 after unsafe student; selected step1000 checkpoint retained"
+    },
+    {
+      "directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_screened_002",
+      "job": 876111,
+      "optimizer_updates_in_selected_lineage": 2000,
+      "config": {
+        "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "stage": "cyclic",
+        "encoder_evidence": null,
+        "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_pure_001/student_step_1000.pt",
+        "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "data_root": "/work/u8798807/FHE_FR_model",
+        "dataset": "ms1m-retinaface-t1",
+        "validation": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "reference": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_screened_002",
+        "steps": 2000,
+        "local_steps": 0,
+        "ramp_steps": 1,
+        "batch_size": 32,
+        "workers": 8,
+        "lr": 2e-05,
+        "feature_weight": 1.0,
+        "embedding_weight": 1.0,
+        "eval_every": 1000,
+        "tolerance": 0.005,
+        "no_early_stop": true,
+        "initial_mix": 1.0,
+        "screen_student_batches": true,
+        "seed": 43,
+        "coordinate_scaled_optimizer": false
+      },
+      "status": {
+        "target_achieved": false,
+        "steps": 2000,
+        "skipped_teacher_batches": 7,
+        "skipped_student_batches": 2,
+        "best_worst_accuracy_gap": -0.0005714285714286671
+      }
+    },
+    {
+      "directory": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001",
+      "job": 876373,
+      "optimizer_updates_in_selected_lineage": 1000,
+      "config": {
+        "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "stage": "qat",
+        "encoder_evidence": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_budget_scan.json",
+        "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_equalization_budget_6_16_10_001/student_equalized.pt",
+        "adaface_repo": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "data_root": "/work/u8798807/FHE_FR_model",
+        "dataset": "ms1m-retinaface-t1",
+        "validation": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "reference": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001",
+        "steps": 1000,
+        "local_steps": 0,
+        "ramp_steps": 1,
+        "batch_size": 32,
+        "workers": 8,
+        "lr": 5e-06,
+        "feature_weight": 0.25,
+        "embedding_weight": 1.0,
+        "nmse_weight": 0.1,
+        "eval_every": 500,
+        "tolerance": 0.005,
+        "no_early_stop": true,
+        "initial_mix": 1.0,
+        "screen_student_batches": true,
+        "train_head": false,
+        "coordinate_grad_clip": true,
+        "seed": 46,
+        "coordinate_scaled_optimizer": true
+      },
+      "status": {
+        "target_achieved": false,
+        "steps": 1000,
+        "skipped_teacher_batches": 1,
+        "skipped_student_batches": 0,
+        "best_worst_accuracy_gap": -0.0006666666666667043
+      }
+    }
+  ],
+  "trials": [
+    {
+      "description": "Accepted baseline QAT 11/11/10",
+      "job": 875713,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_001/report.json",
+      "checkpoint_sha256": "47e7846e824cfa234f02111573bf2bf35a09ffaf05e8abbbda83792c753d9cdb",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 82.24676586388505,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 91.61425576519916,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.10149818479317,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.16214143273508,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.34841744643862,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 11,
+        "nonfinite_augmented_embeddings": 18,
+        "sources_with_nonfinite_view": 15,
+        "nonfinite_fused_embeddings": 15,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 15
+      }
+    },
+    {
+      "description": "Original spatial float control",
+      "job": 876031,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_original_001/report.json",
+      "checkpoint_sha256": "f70dd080c7cfa611ecfbd1891aedd9535fee8aa8eb7ac8899fa520c7588e6533",
+      "qat_enabled": false,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.6953009152733,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.61865316766375,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 96.06790407526717,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.50984302295853,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.38421025719691,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 7,
+        "nonfinite_augmented_embeddings": 14,
+        "sources_with_nonfinite_view": 11,
+        "nonfinite_fused_embeddings": 11,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 11
+      }
+    },
+    {
+      "description": "Recovered cyclic float control",
+      "job": 876025,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_float_001/report.json",
+      "checkpoint_sha256": "4de3ea026f6a972f92c3323e718d8f35ab35a6f2cecf8d38d7e8b9b767450502",
+      "qat_enabled": false,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 84.9976990335941,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.11244055836785,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.79690136524007,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.3615585212456,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.38932351587667,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 11,
+        "nonfinite_flip_embeddings": 8,
+        "nonfinite_augmented_embeddings": 19,
+        "sources_with_nonfinite_view": 19,
+        "nonfinite_fused_embeddings": 19,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 19
+      }
+    },
+    {
+      "description": "Initial equalized PTQ control",
+      "job": 876026,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_equalized_ptq_001/report.json",
+      "checkpoint_sha256": "cd1f558da961d8bc8f0dfd82fa6c5fe9ba0812c4213be420ee600fb440e7725c",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 80.38042644577389,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 91.86480544050724,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.29580201462392,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.14680165669581,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.29728485964105,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 8,
+        "nonfinite_augmented_embeddings": 15,
+        "sources_with_nonfinite_view": 15,
+        "nonfinite_fused_embeddings": 15,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 15
+      }
+    },
+    {
+      "description": "Pure cyclic continuation checkpoint1000",
+      "job": 876089,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_pure_001_step1000/report.json",
+      "checkpoint_sha256": "772b0ae0deb2a0892ee09a25deeb7488c74de87158c2b20320e2643499d19ff5",
+      "qat_enabled": false,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.53167663752109,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.44480237255203,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.91450631487447,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.42803088408243,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.34330418775886,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 4,
+        "nonfinite_flip_embeddings": 8,
+        "nonfinite_augmented_embeddings": 12,
+        "sources_with_nonfinite_view": 12,
+        "nonfinite_fused_embeddings": 12,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 12
+      }
+    },
+    {
+      "description": "Screened cyclic continuation final2000",
+      "job": 876114,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_recovery_screened_002_final/report.json",
+      "checkpoint_sha256": "5d2f6ca862ac7da426af0cee36a1dd537108a0c3df3ebdc0e53e8b3d77d29d72",
+      "qat_enabled": false,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 85.9998977348264,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.52661451142814,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 96.02188474714936,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.46893695352048,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.37909699851716,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 3,
+        "nonfinite_flip_embeddings": 8,
+        "nonfinite_augmented_embeddings": 11,
+        "sources_with_nonfinite_view": 11,
+        "nonfinite_fused_embeddings": 11,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 11
+      }
+    },
+    {
+      "description": "Direct spatial teacher QAT checkpoint1000,11/11/10",
+      "job": 876140,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_spatial_teacher_screened_001_step1000/report.json",
+      "checkpoint_sha256": "761deb72d8850be22e735b9c8cfe226db63e36b6d33ec7cd966999632d49c094",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.12772920182033,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 92.9897223500537,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.65373012220688,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.21327401953265,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.35864396379813,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 11,
+        "sources_with_nonfinite_view": 11,
+        "nonfinite_fused_embeddings": 11,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 11
+      }
+    },
+    {
+      "description": "Direct spatial teacher QAT final3000,11/11/10",
+      "job": 876113,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_spatial_teacher_screened_001_final/report.json",
+      "checkpoint_sha256": "bf9be373048f4be34f55b8fab1ee8297757a91a2299380bbade1d6b522696bb7",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.02546402822519,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.26583831876054,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.86848698675666,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.38201155596462,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.35353070511837,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 11,
+        "sources_with_nonfinite_view": 11,
+        "nonfinite_fused_embeddings": 11,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 11
+      }
+    },
+    {
+      "description": "Joint readout QAT checkpoint1000,11/11/10",
+      "job": 876181,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_joint_head_001_step1000/report.json",
+      "checkpoint_sha256": "a49ab29a31fc4387fe1adda3be9efcb5afeb1ea433a437161581e7b1411b3169",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 87.64636702970803,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.35787697499617,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.81224114127934,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.37689829728487,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.42000306795521,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 10,
+        "nonfinite_flip_embeddings": 10,
+        "nonfinite_augmented_embeddings": 20,
+        "sources_with_nonfinite_view": 20,
+        "nonfinite_fused_embeddings": 20,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 20
+      }
+    },
+    {
+      "description": "Joint readout QAT final3000,11/11/10",
+      "job": 876150,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_joint_head_001_final/report.json",
+      "checkpoint_sha256": "72ce262840614778df26ca99ac05073f764172ab81b590b520651a7ddeb01b57",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 87.16572071381091,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.41923607915325,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.88382676279593,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.40246459068365,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.34841744643862,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 14,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 18,
+        "sources_with_nonfinite_view": 14,
+        "nonfinite_fused_embeddings": 14,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 14
+      }
+    },
+    {
+      "description": "Stronger raw embedding MSE QAT final2000,11/11/10",
+      "job": 876274,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_normmatch_001_final/report.json",
+      "checkpoint_sha256": "c11cce949a8dc6bde981ccbf0b37d57300c7cbe9f3c8c0220357c365ffbbf9e9",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.51122360280206,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.58286035690546,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.95029912563277,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.45871043616097,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.3739837398374,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 7,
+        "nonfinite_flip_embeddings": 8,
+        "nonfinite_augmented_embeddings": 15,
+        "sources_with_nonfinite_view": 15,
+        "nonfinite_fused_embeddings": 15,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 15
+      }
+    },
+    {
+      "description": "New scale allocation calibration PTQ6/16/10",
+      "job": 876346,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_budget_6_16_10_ptq_001/report.json",
+      "checkpoint_sha256": "062f433c88de4d705c2edf0c32cd5e570b0fd4e061be822b143ed47a35b2b459",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 85.06928465511069,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.26583831876054,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.9809786777113,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.46893695352048,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.39955003323618,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 11,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 15,
+        "sources_with_nonfinite_view": 15,
+        "nonfinite_fused_embeddings": 15,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 15
+      }
+    },
+    {
+      "description": "Selected QAT6/16/10 final1000",
+      "job": 876378,
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001_final/report.json",
+      "checkpoint_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+      "qat_enabled": true,
+      "tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.33225954901059,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.61865316766375,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 96.03722452318863,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.46382369484073,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.36375722247789,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 3,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 7,
+        "sources_with_nonfinite_view": 7,
+        "nonfinite_fused_embeddings": 7,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 7
+      }
+    }
+  ],
+  "checks": {
+    "progressive_training_tests_passed": 16,
+    "ijbc_evaluator_and_goal_tests_passed": 7,
+    "lattigo_cases_passed": 240,
+    "lattigo_coefficients_checked": 245760,
+    "integer_export_coefficients_checked": 51855360,
+    "reported_failure_orientations_rechecked_from_raw_shards": true,
+    "all_saved_pair_scores_finite": true,
+    "all_official_pairs_scored": true,
+    "same_metadata_hashes_as_baseline": true,
+    "cuda_runtime_integer_coefficients_match_delivered_payload": true,
+    "cuda_effective_weights_and_fp_biases_match_delivered_payload_exactly": true
+  },
+  "stopped_extra_evaluation": {
+    "job": 876438,
+    "reason": "Canceled after selected1000-step checkpoint independently met the target;500-step score not needed"
+  },
+  "infrastructure_failure": {
+    "job": 876416,
+    "node": "25a-hgpn145",
+    "reason": "NCCL initialization before model inference; retry canceled only after another candidate met goal"
+  },
+  "limitations": [
+    "Reported TAR uses the baseline policy: zero the entire contribution of each invalid source, keep all official templates and pairs. Unmodified-embedding TAR remains null.",
+    "IJB-C and the five verification sets were used for model and hyperparameter selection, not an untouched held-out test.",
+    "Only CKKS weight-encoding rounding is simulated. Biases,skip coefficients,stem/head are floating; full ciphertext noise,modulus chain,branch alignment and rescale are not evaluated.",
+    "The PW2/DW/PW1 scale allocation changed from11/11/10 to6/16/10 while keeping the cross-block scale product2^32. Function-preserving calibration increases maximum raw PW2 weight gain to4096; this requires explicit HE noise/scale validation before deployment.",
+    "One non-finite teacher global batch was skipped during the final1000 QAT updates; no student batch was skipped in that stage. Earlier phases and failed attempts are listed in lineage and experiment records."
+  ],
+  "cuda_integer_export_job": 876477,
+  "cpu_cuda_fold_audit": {
+    "audit_job": 876474,
+    "cpu_payload_coefficient_mismatches_vs_cuda_runtime": 68,
+    "coefficients_checked": 51855360,
+    "maximum_fp_bias_difference": 4.470348358154297e-08,
+    "resolution": "Deliver coefficients_cuda.pt, folded and encoded on the evaluated CUDA backend, verified exactly against CUDA QAT weights and FP biases."
+  },
+  "integer_export_code_commit": "e23169b"
+}

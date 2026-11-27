@@ -434,13 +434,97 @@ orientation 計數，全部 pair scores 為 finite，所有報告的 actual FAR 
 [`validation/ijbc_qat_20261127.json`](validation/ijbc_qat_20261127.json)。
 這是明文 QAT 模擬評估，並非 ciphertext inference。
 
+### IJB-C 96% 目標的續訓
+
+後續目標為 **TAR ≥96% @ FAR=1e-4，non-finite 來源影像少於 50 張**；沿用 baseline
+的整個異常來源貢獻歸零政策、保留全部官方 pairs。原圖與翻轉 embeddings 的失敗數另報，
+不將它們與來源張數混用。`ijbc_target.py` 會核對完整資料覆蓋、QAT 開啟、TAR、實際 FAR、
+零 template 數及至多 49 張異常來源，不以五組小型 verification sets 取代完整 IJB-C。
+
+```bash
+python -m youwei_works.ijbc_target --report /path/to/ijbc/report.json --output outputs/ijbc_target.json
+```
+
+`train_progressive_recovery.py` 也支援 original spatial float teacher 直接指導 QAT student。
+teacher 的 7×7 block targets 僅在 loss 中 pad，student trunk 的 64 個位置始終保留。
+續訓可用 `INITIAL_MIX=1 NO_EARLY_STOP=1` 從完整 student forward 開始，避免達到五組
+verification tolerance 就提早結束；trainer 的 `status.json/target_achieved` 只表示這個
+五組 early-stop 條件，IJB-C 是否達標須另用上述工具判定。
+
+`SCREEN_STUDENT_BATCHES=1` 在進入 DDP forward/backward 前，以 no-grad 預檢實際 loss，
+遇到不安全 batch 時所有 ranks 同步略過、明確計數，不修補壞 target/output，也不做
+optimizer update；超過 100 個不安全 student batches 則停止。此流程只影響訓練，IJB-C
+評估仍完整計入每張影像。`SEED`、`FEATURE_WEIGHT`、`EMBEDDING_WEIGHT` 可由 Slurm 環境指定。
+
+`TRAIN_HEAD=1` 可聯合訓練既有 `bn2/fc/features` readout affine parameters，適應量化後
+的 trunk features。stem 與所有 population BN statistics 保持固定，readout 仍是原本的
+浮點線性 head，未增加推論運算、mask 或 polynomial degree。預設 `TRAIN_HEAD=0`，
+保留原先固定 stem/head 的行為。每個新試跑均使用新的 `OUT`。
+
+### 2026-11-27：已達到 IJB-C 96% 目標
+
+選出的 cyclic64 QAT checkpoint（第 1000 步）在新的 GPU process、完整 IJB-C 上得到
+**TAR 96.0372% @ FAR=1e-4**，實際 FAR 為 `9.9942886125e-5`，non-finite 來源
+**7 張**（原圖 3、翻轉 4，合計 7 個 augmented embeddings），符合少於 50 張的條件。
+零 fused embeddings 與零 templates 都是 0。沿用 baseline 的整個異常來源貢獻歸零政策，
+保留全部 469,375 張來源、23,124 templates、15,658,489 官方 pairs。
+
+| 模型 | TAR @ FAR=1e-4 | Non-finite 來源 | Non-finite augmented embeddings |
+|---|---:|---:|---:|
+| 原始 spatial float control | 96.0679% | 11 | 14 |
+| 已接受的 QAT baseline，11/11/10 | 95.1015% | 15 | 18 |
+| 達標 QAT，6/16/10 | **96.0372%** | **7** | **7** |
+
+相較 QAT baseline 提升 **0.9357 個百分點**。其他 FAR 的 TAR 為：1e-6：86.3323%、
+1e-5：93.6187%、1e-3：97.4638%、1e-2：98.3638%。以上是允許異常來源歸零的診斷
+TAR；原始未修改 embeddings 仍有 7 張異常，因此報告的 unmodified `tar_at_far` 為 null。
+
+選出模型的訓練鏈為：初始 progressive recovery 1000 步、pure-student recovery
+1000 步、另一個 seed 的 recovery 2000 步，再做新的尺度校正及 QAT 1000 步。
+最終 QAT 使用 original spatial float teacher、8×H200、global batch 256、LR 5e-6、
+feature loss weight 0.25、embedding loss weight 1、NMSE weight 0.1、seed 46，始終為
+完整 student forward。採用等價尺度座標的 AdamW 與 gradient clipping；後者以
+`grad(theta)=c*grad(theta')` 衡量，避免不同參數尺度改變 clipping 的意義。
+最後 1000 QAT updates 中同步略過 1 個 non-finite teacher batch，student batch 未略過。
+
+主要改動是將 **PW2/DW/PW1 的 encoder scale bits 從 11/11/10 改為 6/16/10**：
+scales 為 64、65536、1024，跨 block 的三層乘積仍為 `2^32`。這是 encoder scales，
+不是 int6/int16/int10 的 weight storage。64 張 seeded training faces（無 IJB-C 影像）
+的等價尺度校正保持浮點 embedding 差為 0，平均 block quantization NMSE 從
+0.00138693 降至 0.00026018。最大 raw PW2 weight gain 為 4096。
+選出模型的 stem、head、所有 population BN statistics 與 original 完全相同；
+24 個 DW kernels 維持 `[512,64]`，推論無 teacher、額外 masks 或新增 polynomial degree。
+
+- 模型：`work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt`。
+  SHA256：`72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338`。
+- 與評估 CUDA backend 一致的整數 payload：同目錄的 `coefficients_cuda.pt`。
+- 獨立完整評估：`work_dirs/youwei_ijbc_qat_budget_6_16_10_001_final/report.json`。
+- 目標判定與完整試跑紀錄：
+  [`validation/ijbc_target96_20261127.json`](validation/ijbc_target96_20261127.json)。
+
+Training job `876373`、獨立 IJB-C job `876378`、CUDA integer export/check job `876477`
+都完成。Lattigo 檢查涵蓋 6/10/11/16/32-bit scales 與 1/128/8192 slot gains：
+240 cases、245,760 coefficients 零 mismatches。CUDA 匯出的 72 層、51,855,360 個係數、
+effective weights 及 FP biases，與 CUDA QAT runtime 逐一完全一致。相關 progressive
+訓練測試 16 項、IJB-C／目標測試 7 項通過。
+
+這個配置的 raw PW2 weights 較大；完整 ciphertext noise、modulus chain、branch scale
+alignment 與 rescale 尚未驗證。仍是 CKKS weight-encoding rounding 模擬，bias、skip、
+stem/head 為浮點。IJB-C 用於調參與選模，不是未接觸的 held-out test。
+
 ## 匯出整數 coefficients
 
 ```bash
-python -m youwei_works.export_ckks --checkpoint /path/to/qat/student_final.pt --output outputs/youwei_coefficients.pt
-python -m youwei_works.verify_integer_export --checkpoint /path/to/qat/student_final.pt --coefficients outputs/youwei_coefficients.pt --output outputs/youwei_integer_check.json
+# 在 GPU 計算節點，使用與本次 accuracy evaluation 相同的 CUDA folding backend。
+python -m youwei_works.export_ckks --device cuda --checkpoint /path/to/qat/student_final.pt --output outputs/youwei_coefficients_cuda.pt
+python -m youwei_works.verify_integer_export --checkpoint /path/to/qat/student_final.pt --coefficients outputs/youwei_coefficients_cuda.pt --output outputs/youwei_integer_check.json
 python -m youwei_works.export_ckks --conformance-vector --output outputs/encoder_vector.npz
 ```
+
+CPU 評估的模型可使用預設 `--device cpu`；verifier 預設跟隨 payload 的 `folding_device`。
+BN/gate folding 的浮點 backend 必須與 accuracy evaluation 一致。本次 CPU/CUDA audit
+發現 68 個係數位於不同的 rounding 邊界、FP bias 最大差為 4.47e-8，因此達標版本交付
+CUDA payload；不要以 CPU 重算的 coefficients 代替它來宣稱完全重現 CUDA 分數。
 
 整數匯出含每層 1024-coefficient payload、stride=64、scale、DW offset／PW signed diagonal
 順序、FP bias、model state 與 encode rounding error 統計。full polynomial 在
