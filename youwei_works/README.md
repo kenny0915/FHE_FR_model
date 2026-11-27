@@ -193,7 +193,7 @@ export DATA_ROOT=$PWD
 export VAL_ROOT=$PWD/faces_webface_112x112
 export TEACHER=$PWD/youwei_works/student_final.pt
 export OUT=$PWD/work_dirs/youwei_cyclic_recovery_pilot_001
-export EPOCHS=2 STEPS_PER_EPOCH=500 BATCH=32 LR=0.0001
+export EPOCHS=2 STEPS_PER_EPOCH=500 BATCH=32 LR=0.00001
 sbatch -A MST114196 scripts/slurm_recover_eval_youwei.sh
 ```
 
@@ -206,6 +206,11 @@ accuracy 為 null，不把替換後的值當成有效辨識率。這五組是 ve
 
 輸出 `original.json`、`cyclic_init.json`、`recovered.json` 包含 checkpoint／資料 SHA256、
 fold 分數、non-finite 計數與各 block range；`recovery/` 保存訓練 loss、設定與 checkpoint。
+預設只做水平翻轉，`CROP_PROB=0` 關閉作者 reader 預設的隨機裁切；曾觀察到隨機裁切的
+training face 使 original teacher 產生 NaN。teacher 或 student 非有限時都停止更新並保存
+各 rank 的 `failure_rank_*.json`，不略過影像。如果後續 epoch 中止，pipeline 仍評估上一個
+完整 epoch 的 checkpoint；請檢查 `training_status.json` 與 report 的 `checkpoint_step`，
+不能把這種情況當成完成全部計畫更新。
 也可單獨執行：
 
 ```bash

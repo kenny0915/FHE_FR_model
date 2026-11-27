@@ -38,6 +38,7 @@ export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
     -m youwei_works.train_cyclic_qat --init "$INIT" --teacher "$TEACHER" \
     --stage "$STAGE" --output "$OUT" --adaface-repo "$ADAFACE_REPO" \
     --data-root "$DATA_ROOT" --dataset "${DATASET:-ms1m-retinaface-t1}" \
+    --crop-prob "${CROP_PROB:-0}" \
     --epochs "${EPOCHS:-2}" --batch-size "${BATCH:-32}" --workers "${WORKERS:-8}" \
     --steps-per-epoch "${STEPS_PER_EPOCH:-0}" \
     --bn-calibration-images "${BN_CALIBRATION_IMAGES:-0}" \

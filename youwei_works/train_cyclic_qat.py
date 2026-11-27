@@ -36,6 +36,8 @@ def get_args():
     p.add_argument('--adaface-repo', type=Path)
     p.add_argument('--data-root', type=Path)
     p.add_argument('--dataset', default='ms1m-retinaface-t1')
+    p.add_argument('--crop-prob', type=float, default=0.,
+                   help='training random crop probability; default preserves aligned faces')
     p.add_argument('--epochs', type=int, default=2)
     p.add_argument('--steps-per-epoch', type=int, default=0,
                    help='cap batches per epoch for a bounded pilot; 0 means full dataset')
@@ -68,6 +70,8 @@ def get_args():
         p.error('BN calibration is only supported before cyclic recovery')
     if not 0 < a.initial_gate_scale <= 1 or (a.stage != 'cyclic' and a.initial_gate_scale != 1):
         p.error('initial gate scale must be in (0,1], and 1 for QAT')
+    if not 0 <= a.crop_prob <= 1:
+        p.error('crop probability must be in [0,1]')
     if not a.smoke:
         if not all((a.init, a.teacher, a.adaface_repo, a.data_root)):
             p.error('real training requires --init, --teacher, --adaface-repo and --data-root')
@@ -125,7 +129,7 @@ def main():
         if teacher.arch_config != student.arch_config:
             raise ValueError('teacher/student architecture mismatch')
         build_train_dataset = load_author_dataset_builder(a.adaface_repo)
-        dataset = build_train_dataset(str(a.data_root), a.dataset, augment=True,
+        dataset = build_train_dataset(str(a.data_root), a.dataset, augment=True, crop_prob=a.crop_prob,
                                       output_dir=str(a.output/'samples'))
     teacher.requires_grad_(False).to(device)
     student.to(device).train()
@@ -175,6 +179,9 @@ def main():
         for key in ('epochs', 'batch_size', 'lr', 'weight_decay', 'nmse_weight', 'seed'):
             if resumed['config'][key] != getattr(a, key):
                 raise ValueError(f'resume configuration mismatch: {key}')
+        # Older checkpoints used the author's default crop probability of 0.1.
+        if resumed['config'].get('crop_prob', .1) != a.crop_prob:
+            raise ValueError('resume configuration mismatch: crop_prob')
         if (resumed['world_size'] != world or resumed['steps_per_epoch'] != steps_per_epoch
                 or resumed.get('dataset_size', len(dataset)) != len(dataset)
                 or resumed['config'].get('steps_per_epoch', 0) != a.steps_per_epoch):

@@ -39,13 +39,19 @@ export STAGE=cyclic
 export INIT="$TEACHER"
 export EPOCHS="${EPOCHS:-2}"
 export STEPS_PER_EPOCH="${STEPS_PER_EPOCH:-500}"
-export LR="${LR:-0.0001}"
+export LR="${LR:-0.00001}"
 export BN_CALIBRATION_IMAGES="${BN_CALIBRATION_IMAGES:-512}"
 export INITIAL_GATE_SCALE="${INITIAL_GATE_SCALE:-0.5}"
 experiment_out="$OUT"
 export OUT="$experiment_out/recovery"
-bash scripts/slurm_train_youwei_cyclic_qat.sh
+training_status=0
+bash scripts/slurm_train_youwei_cyclic_qat.sh || training_status=$?
+# A failed later epoch may still have a complete earlier-epoch checkpoint.
+# Evaluate it, preserving both its saved step and the nonzero training status.
+"$PYTHON" -c 'import json,sys; from pathlib import Path; Path(sys.argv[1]).write_text(json.dumps({"training_exit_code":int(sys.argv[2])},indent=2))' "$experiment_out/training_status.json" "$training_status"
+[[ -f "$OUT/student_final.pt" ]] || exit "$training_status"
 CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
     --checkpoint "$OUT/student_final.pt" --mode cyclic --data "$VAL_ROOT" \
     --output "$experiment_out/recovered.json" > "$experiment_out/recovered.log" 2>&1
 echo "Completed recovery and verification: $experiment_out"
+exit "$training_status"
