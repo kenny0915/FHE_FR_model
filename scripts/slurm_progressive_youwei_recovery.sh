@@ -28,6 +28,11 @@ fi
 if [[ -n "${ENCODER_EVIDENCE:-}" ]]; then
     extra+=(--encoder-evidence "$ENCODER_EVIDENCE")
 fi
+if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
+    CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
+        --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \
+        --data "$VAL_ROOT" --output "${OUT}_ptq.json"
+fi
 "$PYTHON" -m torch.distributed.run --standalone --nnodes=1 --nproc-per-node=8 \
     -m youwei_works.train_progressive_recovery \
     --stage "${STAGE:-cyclic}" \
