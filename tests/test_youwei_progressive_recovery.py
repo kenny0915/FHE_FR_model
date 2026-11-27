@@ -5,7 +5,9 @@ import torch
 from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
-from youwei_works.quant_equalization import rescale_product_branch, optimizer_groups, set_float_scale_budget
+from youwei_works.quant_equalization import (
+    rescale_product_branch, optimizer_groups, set_float_scale_budget, clip_coordinate_grad_norm_,
+)
 from youwei_works.fft_qat import ScaleBudget
 from youwei_works.verify_integer_export import verify
 from youwei_works.train_progressive_recovery import arguments, distillation_loss
@@ -252,13 +254,17 @@ def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
     for i, block in enumerate(rescaled.blocks):
         rescale_product_branch(block, .125, .25)
         info['blocks'].append({'block': i, 'dw_gain': .125, 'gate_gain': .25})
-    opt_a = torch.optim.AdamW(original.parameters(), lr=1e-4, weight_decay=1e-5)
+    opt_a = torch.optim.AdamW(optimizer_groups(original, 1e-4), lr=1e-4)
     opt_b = torch.optim.AdamW(optimizer_groups(rescaled, 1e-4, info), lr=1e-4)
     images = torch.randn(2, 3, 112, 112, dtype=torch.float64)
     target = torch.randn(2, 512, dtype=torch.float64)
+    norms = []
     for model, optimizer in ((original, opt_a), (rescaled, opt_b)):
         (model(images)-target).square().mean().backward()
+        norms.append(clip_coordinate_grad_norm_(optimizer.param_groups, .01))
         optimizer.step()
+    assert norms[0] > .01
+    torch.testing.assert_close(norms[0], norms[1], atol=1e-10, rtol=1e-10)
     with torch.no_grad():
         torch.testing.assert_close(rescaled(images), original(images), atol=1e-10, rtol=1e-10)
 

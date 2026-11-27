@@ -19,7 +19,7 @@ from youwei_works.cyclic_model import load_checkpoint
 from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.evaluate_verification import BinPairs, evaluate
-from youwei_works.quant_equalization import optimizer_groups
+from youwei_works.quant_equalization import optimizer_groups, clip_coordinate_grad_norm_
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 
 
@@ -61,6 +61,8 @@ def arguments():
                    help='preflight the actual loss without gradients before DDP; count and skip unsafe batches')
     p.add_argument('--train-head', action='store_true',
                    help='jointly adapt existing BN/FC/features readout affines; stem and BN statistics stay fixed')
+    p.add_argument('--coordinate-grad-clip', action='store_true',
+                   help='measure gradient clipping in the parameter coordinates before equalization')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -207,7 +209,8 @@ def main():
                     # an explicit diagnostic rather than corrupt optimizer state.
                     raise FloatingPointError(f'non-finite student at step {step}, mix={mix}')
                 loss.backward()
-                grad = torch.nn.utils.clip_grad_norm_(recovery.parameters(), 5., error_if_nonfinite=True)
+                grad = (clip_coordinate_grad_norm_(optimizer.param_groups) if a.coordinate_grad_clip else
+                        torch.nn.utils.clip_grad_norm_(recovery.parameters(), 5., error_if_nonfinite=True))
                 warmup = min(1., (step+1)/100)
                 decay = .1+.9*.5*(1+math.cos(math.pi*step/a.steps))
                 for group in optimizer.param_groups:

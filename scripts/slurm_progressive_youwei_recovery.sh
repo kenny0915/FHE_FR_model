@@ -37,6 +37,9 @@ fi
 if [[ "${TRAIN_HEAD:-0}" == 1 ]]; then
     extra+=(--train-head)
 fi
+if [[ "${COORDINATE_GRAD_CLIP:-0}" == 1 ]]; then
+    extra+=(--coordinate-grad-clip)
+fi
 if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
     CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
         --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \

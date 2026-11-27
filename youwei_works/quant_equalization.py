@@ -61,3 +61,24 @@ def optimizer_groups(model, lr, equalization=None, weight_decay=1e-5):
     return [{'params': parameters, 'lr': lr*factor, 'lr_multiplier': factor,
              'eps': 1e-8/factor, 'weight_decay': weight_decay/factor}
             for factor, parameters in grouped.items()]
+
+
+@torch.no_grad()
+def clip_coordinate_grad_norm_(groups, max_norm=5.):
+    """Clip using original parameter coordinates: grad(theta)=c*grad(theta')."""
+    gradients, norms = [], []
+    for group in groups:
+        factor = group.get('lr_multiplier', 1.)
+        for parameter in group['params']:
+            if parameter.grad is not None:
+                gradients.append(parameter.grad)
+                norms.append(parameter.grad.norm(2)*factor)
+    if not norms:
+        return torch.tensor(0.)
+    norm = torch.stack(norms).norm(2)
+    if not torch.isfinite(norm):
+        raise FloatingPointError('non-finite gradient in original parameter coordinates')
+    coefficient = (max_norm/(norm+1e-6)).clamp(max=1.)
+    for gradient in gradients:
+        gradient.mul_(coefficient)
+    return norm
