@@ -1,0 +1,1093 @@
+{
+  "date": "2026-12-01",
+  "objective": {
+    "conv": "1D cyclic length64",
+    "weight_scale_product": 268435456,
+    "minimum_tar_percent": 96,
+    "requested_far": 0.0001,
+    "maximum_nonfinite_source_images_inclusive": 49
+  },
+  "target_achieved": true,
+  "assessment": {
+    "target_achieved": true,
+    "checks": {
+      "complete_full_ijbc": true,
+      "qat_enabled": true,
+      "invalid_sources_within_allowance": true,
+      "nonfinite_sources_within_allowance": true,
+      "no_zero_templates": true,
+      "tar_at_least_target": true,
+      "actual_far_within_target": true
+    },
+    "minimum_tar_percent": 96.0,
+    "requested_far": 0.0001,
+    "maximum_invalid_sources_inclusive": 49,
+    "tar_percent": 96.03722452318863,
+    "actual_far": 9.994288612547199e-05,
+    "invalid_sources": 7,
+    "nonfinite_augmented_embeddings": 7,
+    "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+    "checkpoint_sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9"
+  },
+  "model": {
+    "path": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget28_2_20_6_001/student_final.pt",
+    "sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9",
+    "architecture": "c512d24p16k5bs",
+    "qat_enabled": true,
+    "budget": {
+      "pw2_bits": 2,
+      "dw_bits": 20,
+      "pw1_bits": 6,
+      "total_bits": 28
+    },
+    "scales": {
+      "pw2": 4,
+      "dw": 1048576,
+      "pw1": 64
+    },
+    "scale_product": 268435456,
+    "additional_optimizer_updates": 0,
+    "original_source_qat_optimizer_updates": 1000,
+    "method": "Exact power-of-two reparameterization of the trained 32-bit-budget bilinear QAT model; encoding rounding remains enabled."
+  },
+  "integer_payload": {
+    "path": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget28_2_20_6_001/coefficients_cuda.pt",
+    "sha256": "c3dd96f0f4cf09ffec104340fb53e88f9aba4d7a4db781245a78d0c7e29c5517",
+    "folding_device": "cuda:0",
+    "codec": "ckks-pow5-channel-fastest-v1",
+    "ring_degree": 65536,
+    "slots": 32768,
+    "coefficient_stride": 64
+  },
+  "scale_rebase": {
+    "source_budget": {
+      "pw2_bits": 6,
+      "dw_bits": 16,
+      "pw1_bits": 10,
+      "total_bits": 32
+    },
+    "destination_budget": {
+      "pw2_bits": 2,
+      "dw_bits": 20,
+      "pw1_bits": 6,
+      "total_bits": 28
+    },
+    "dw_gain": 0.0625,
+    "gate_gain": 1.0,
+    "pw1_weight_gain": 16.0,
+    "pw2_weight_gain": 16.0,
+    "bilinear_weight_scale_bits": 48,
+    "additional_training_steps": 0,
+    "scope": "weight-encoding lattice identity; no ciphertext execution",
+    "source_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+    "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+    "device": "cuda",
+    "coefficients_checked": 51855360,
+    "coefficient_mismatches": 0,
+    "training_faces_checked": 64,
+    "embedding_max_abs_difference": 0.0,
+    "finite_sources_checked": 64,
+    "calibration_indices": [
+      2735112,
+      1029971,
+      1415708,
+      1543628,
+      572456,
+      4650987,
+      845564,
+      1743276,
+      3112515,
+      1282856,
+      4403421,
+      4237378,
+      1418304,
+      3877754,
+      4547094,
+      3610464,
+      4148218,
+      262780,
+      797031,
+      2766287,
+      2963210,
+      971757,
+      2833925,
+      4115004,
+      3500065,
+      4977157,
+      2519931,
+      568575,
+      358008,
+      2486753,
+      5003866,
+      4658579,
+      1694877,
+      381107,
+      2535568,
+      2218776,
+      4027227,
+      3545785,
+      34986,
+      4127000,
+      330204,
+      4808168,
+      1936346,
+      265514,
+      3832357,
+      4536771,
+      3517274,
+      3313011,
+      373018,
+      4989082,
+      4182183,
+      4739886,
+      33106,
+      5012766,
+      1466001,
+      2410907,
+      2884927,
+      1435486,
+      1168462,
+      976229,
+      1949550,
+      1643550,
+      3310582,
+      1054361
+    ],
+    "strict_reload_embedding_max_abs_difference": 0.0
+  },
+  "full_ijbc_evaluation": {
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget28_2_20_6_001/student_final.pt",
+    "checkpoint_sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9",
+    "checkpoint_step": 1000,
+    "mode": "cyclic",
+    "qat_requested": "saved",
+    "qat_enabled": true,
+    "world_size": 8,
+    "torch_version": "2.1.2+cu118",
+    "target": "IJBC",
+    "complete": true,
+    "counts": {
+      "source_images": 469375,
+      "augmented_embeddings": 938750,
+      "nonfinite_original_embeddings": 3,
+      "nonfinite_flip_embeddings": 4,
+      "nonfinite_augmented_embeddings": 7,
+      "sources_with_nonfinite_view": 7,
+      "nonfinite_fused_embeddings": 7,
+      "zero_fused_embeddings": 0,
+      "invalid_sources": 7
+    },
+    "templates": 23124,
+    "zero_templates": 0,
+    "pairs": 15658489,
+    "genuine_pairs": 19557,
+    "impostor_pairs": 15638932,
+    "templates_with_invalid_sources": 7,
+    "pairs_touching_templates_with_invalid_sources": 5591,
+    "valid_unmodified_embeddings": false,
+    "tar_at_far": null,
+    "zero_invalid_source_diagnostic_tar_at_far": {
+      "1e-06": {
+        "tar_percent": 86.33225954901059,
+        "actual_far": 9.591447804747792e-07
+      },
+      "1e-05": {
+        "tar_percent": 93.61865316766375,
+        "actual_far": 9.975105716937703e-06
+      },
+      "0.0001": {
+        "tar_percent": 96.03722452318863,
+        "actual_far": 9.994288612547199e-05
+      },
+      "0.001": {
+        "tar_percent": 97.46382369484073,
+        "actual_far": 0.0009999404051376397
+      },
+      "0.01": {
+        "tar_percent": 98.36375722247789,
+        "actual_far": 0.009999979538244684
+      }
+    },
+    "nonfinite_policy": "Count raw original, flip and fused embeddings before any replacement. If either view is non-finite, fused is non-finite or fused is zero, zero the entire source contribution for diagnostic scoring. Keep every template and every official pair; unmodified TAR is null when any source or template is invalid.",
+    "protocol": "five-point similarity alignment to ArcFace 112x112; RGB [-1,1]; FP32 without AMP/TF32; raw original+flip; retain feature norm; faceness weighting; mean within media, sum media, template L2 normalization; cosine; maximum empirical TAR at actual FAR <= requested FAR",
+    "metadata_sha256": {
+      "ijbc_face_tid_mid.txt": "e08875c5760bf82af5fcb31bca12e0a49a2ff0f9070671c526a88cf5dff0f5d8",
+      "ijbc_name_5pts_score.txt": "5a03bbb8676db5045c6ecd8afe240047e2ccf613ce0839ba420ae4ea95960c9b",
+      "ijbc_template_pair_label.txt": "9b9dbf1057d0df8b848ec922778c95f09eb8c731227eaf83ce08bc059c5fbfec"
+    },
+    "ciphertext_inference": false
+  },
+  "baseline_full_dataset_comparison": {
+    "template_features.npy": {
+      "shape": [
+        23124,
+        512
+      ],
+      "exact_equal_to_32bit_baseline": true
+    },
+    "template_ids.npy": {
+      "shape": [
+        23124
+      ],
+      "exact_equal_to_32bit_baseline": true
+    },
+    "pair_scores.npy": {
+      "shape": [
+        15658489
+      ],
+      "exact_equal_to_32bit_baseline": true
+    }
+  },
+  "integer_export_verification": {
+    "passed": true,
+    "layers": {
+      "blocks.0.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 341,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.846783257049526e-18
+      },
+      "blocks.0.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 82,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.500761751001833e-14
+      },
+      "blocks.0.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 42,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.964368443051456e-13
+      },
+      "blocks.1.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 429,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.1129762836175374e-18
+      },
+      "blocks.1.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 50,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.4347122447879607e-14
+      },
+      "blocks.1.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 122,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.2994921589141183e-13
+      },
+      "blocks.2.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 506,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.3860150420588e-18
+      },
+      "blocks.2.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 90,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.5554310774222595e-14
+      },
+      "blocks.2.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 162,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.9650213520210293e-13
+      },
+      "blocks.3.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 631,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.608500838318503e-18
+      },
+      "blocks.3.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 95,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.716982500702702e-14
+      },
+      "blocks.3.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 194,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.8428434501987445e-13
+      },
+      "blocks.4.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 471,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.4574294068865015e-18
+      },
+      "blocks.4.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 134,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.9013133036407456e-14
+      },
+      "blocks.4.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 167,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.568303126203418e-13
+      },
+      "blocks.5.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 446,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.051514452357808e-18
+      },
+      "blocks.5.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 142,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.8772629904398532e-14
+      },
+      "blocks.5.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 244,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.829885125997924e-13
+      },
+      "blocks.6.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 426,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.2206298422082974e-18
+      },
+      "blocks.6.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 157,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.994647833860389e-14
+      },
+      "blocks.6.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 250,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 5.844400338347452e-13
+      },
+      "blocks.7.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 432,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.8612513075953994e-18
+      },
+      "blocks.7.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 151,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.5402803766819726e-14
+      },
+      "blocks.7.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 244,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.481634165076492e-13
+      },
+      "blocks.8.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 357,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.0580554527439505e-18
+      },
+      "blocks.8.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 83,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.2560278443666499e-14
+      },
+      "blocks.8.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 339,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 7.798336445974314e-13
+      },
+      "blocks.9.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 365,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.8901797722593996e-18
+      },
+      "blocks.9.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 70,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.4254761022990014e-14
+      },
+      "blocks.9.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 351,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 5.579229833172965e-13
+      },
+      "blocks.10.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 322,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.304490238436323e-18
+      },
+      "blocks.10.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 68,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.8565013487626744e-14
+      },
+      "blocks.10.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 305,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 6.150688778405605e-13
+      },
+      "blocks.11.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 412,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.7350440282958746e-18
+      },
+      "blocks.11.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 65,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.220418390256499e-14
+      },
+      "blocks.11.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 362,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 8.665549433855748e-13
+      },
+      "blocks.12.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 380,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.2000858935973613e-18
+      },
+      "blocks.12.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 70,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.2393355612104455e-14
+      },
+      "blocks.12.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 334,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 6.090099086750786e-13
+      },
+      "blocks.13.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 455,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.3480409957287386e-18
+      },
+      "blocks.13.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 134,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.866598250993528e-14
+      },
+      "blocks.13.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 183,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.6060410258973977e-13
+      },
+      "blocks.14.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 407,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.111642896779191e-18
+      },
+      "blocks.14.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 152,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.9346768387709038e-14
+      },
+      "blocks.14.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 185,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.740618564800166e-13
+      },
+      "blocks.15.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 294,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.971034435138149e-18
+      },
+      "blocks.15.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 119,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.9706056941853254e-14
+      },
+      "blocks.15.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 152,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 4.3547831780741115e-13
+      },
+      "blocks.16.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 289,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.0268915228923204e-18
+      },
+      "blocks.16.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 120,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.4256509273504696e-14
+      },
+      "blocks.16.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 174,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.4566775104971375e-13
+      },
+      "blocks.17.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 297,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.9751740773281777e-18
+      },
+      "blocks.17.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 95,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.847245325187549e-14
+      },
+      "blocks.17.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 197,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 6.01306270845499e-13
+      },
+      "blocks.18.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 233,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.7507091831996795e-18
+      },
+      "blocks.18.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 94,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.820650064331702e-14
+      },
+      "blocks.18.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 248,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 5.509633321821682e-13
+      },
+      "blocks.19.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 198,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.4331828702307932e-18
+      },
+      "blocks.19.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 104,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.5869057983621523e-14
+      },
+      "blocks.19.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 391,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 9.040244113192254e-13
+      },
+      "blocks.20.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 313,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.7031388469270962e-18
+      },
+      "blocks.20.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 85,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.0063364592332845e-14
+      },
+      "blocks.20.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 149,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 3.5737752901570007e-13
+      },
+      "blocks.21.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 113,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 8.865306866378908e-19
+      },
+      "blocks.21.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 116,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 2.6314595250098988e-14
+      },
+      "blocks.21.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 314,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 7.678387130834095e-13
+      },
+      "blocks.22.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 199,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.1382399576306043e-18
+      },
+      "blocks.22.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 49,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.053806510003626e-14
+      },
+      "blocks.22.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 214,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 5.168844967085685e-13
+      },
+      "blocks.23.dw": {
+        "scale": 1048576,
+        "shape": [
+          64,
+          1024
+        ],
+        "max_abs_integer": 141,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.0932862309073256e-18
+      },
+      "blocks.23.pw1": {
+        "scale": 64,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 92,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.24923160438907e-14
+      },
+      "blocks.23.pw2": {
+        "scale": 4,
+        "shape": [
+          1023,
+          1024
+        ],
+        "max_abs_integer": 121,
+        "runtime_weight_difference": 0.0,
+        "max_imaginary_error": 1.8935547492809943e-13
+      }
+    },
+    "coefficients_checked": 51855360,
+    "runtime_device": "cuda:0",
+    "payload_folding_device": "cuda:0",
+    "checkpoint_sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9",
+    "coefficients_sha256": "c3dd96f0f4cf09ffec104340fb53e88f9aba4d7a4db781245a78d0c7e29c5517"
+  },
+  "encoder_conformance": {
+    "cases": 192,
+    "coefficient_mismatches": 0,
+    "coefficients_checked": 196608,
+    "library": "Lattigo v6.2.0",
+    "max_slot_roundtrip_error": 45.49112587307454,
+    "nonzero_off_stride": 0,
+    "passed": true,
+    "ring_degree": 65536,
+    "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+    "codec_name": "ckks-pow5-channel-fastest-v1",
+    "codec_source_sha256": "b38bff2e1d69552929b62e4a3289aefa6e8ff39952595c8ff3980dc232a7128f",
+    "tested_scale_bits": [
+      2,
+      6,
+      20,
+      28
+    ],
+    "tested_slot_gains": [
+      1.0,
+      128.0,
+      8192.0
+    ]
+  },
+  "preliminary_encoder_conformance": {
+    "cases": 480,
+    "coefficient_mismatches": 0,
+    "coefficients_checked": 491520,
+    "library": "Lattigo v6.2.0",
+    "max_slot_roundtrip_error": 10.740108288322402,
+    "nonzero_off_stride": 0,
+    "passed": true,
+    "ring_degree": 65536,
+    "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+    "codec_name": "ckks-pow5-channel-fastest-v1",
+    "codec_source_sha256": "b38bff2e1d69552929b62e4a3289aefa6e8ff39952595c8ff3980dc232a7128f",
+    "tested_scale_bits": [
+      3,
+      4,
+      5,
+      8,
+      9,
+      10,
+      14,
+      15,
+      16,
+      28
+    ],
+    "tested_slot_gains": [
+      1.0,
+      128.0,
+      8192.0
+    ]
+  },
+  "tests": {
+    "cyclic_qat_and_progressive_recovery_passed": 36,
+    "ijbc_passed": 7,
+    "shell_syntax": "bash -n scripts/slurm_rebase_youwei.sh scripts/slurm_equalize_youwei.sh scripts/slurm_train_youwei_cyclic_qat.sh",
+    "coverage": [
+      "28-bit strict checkpoint/factory reload",
+      "cross-block scale product 2^28",
+      "bitwise QAT forward and input-gradient equivalence after rebasing",
+      "all integer coefficients unchanged after rebasing",
+      "quantization remains enabled",
+      "incompatible bilinear budget rejected",
+      "existing 32-bit models retain original behavior"
+    ]
+  },
+  "jobs": [
+    {
+      "id": 898655,
+      "task": "preliminary 4/15/9-bit training-data calibration",
+      "status": "COMPLETED",
+      "elapsed": "00:00:23",
+      "selected": false,
+      "output": "work_dirs/youwei_equalization_budget28_4_15_9_001",
+      "reason": "Exact rebase candidate met full IJB-C target; this candidate was not trained with QAT or evaluated on IJB-C."
+    },
+    {
+      "id": 898656,
+      "task": "alternative float cyclic recovery,4000 updates",
+      "status": "COMPLETED",
+      "elapsed": "00:06:14",
+      "selected": false,
+      "output": "work_dirs/youwei_ijbc_recovery_budget28_source_001",
+      "status_report": {
+        "target_achieved": false,
+        "steps": 4000,
+        "skipped_teacher_batches": 4,
+        "skipped_student_batches": 1,
+        "best_worst_accuracy_gap": -0.0011666666666666492
+      },
+      "reason": "Fallback source was not used in the selected model and was not evaluated on IJB-C; trainer target_achieved refers to disabled five-set early stopping."
+    },
+    {
+      "id": 898711,
+      "task": "CUDA exact budget rebase,strict reload,integer export and verification",
+      "status": "COMPLETED",
+      "elapsed": "00:00:25",
+      "selected": true
+    },
+    {
+      "id": 898718,
+      "task": "independent strict-reload full IJB-C evaluation",
+      "status": "COMPLETED",
+      "elapsed": "00:02:53",
+      "selected": true
+    }
+  ],
+  "code_commits": [
+    "3b137b0",
+    "89507ab"
+  ],
+  "limitations": [
+    "TAR follows the accepted baseline policy: zero whole invalid source contributions; retain all official images,media denominators,templates and pairs. Unmodified raw-embedding TAR is null because seven source images are nonfinite.",
+    "The sum of three encoder scale bits is 28,but the bilinear weighted invariant 2*DW_bits+PW1_bits+PW2_bits remains48. This does not establish a 28-bit ciphertext modulus/rescale schedule or reduce overall HE depth,cost or noise.",
+    "Original master weights still incur the same encode rounding error; integer coefficients are preserved,not made lossless relative to floating master weights.",
+    "Only trunk DW/PW weights are quantized. Biases,skip,stem/head remain floating; no encrypted execution,RNS/NTT payload,modulus chain or branch/bias scale alignment has been validated.",
+    "DW encoder scale is2^20. Apply the saved per-layer scales exactly and use the CUDA export backend. Do not silently substitute equal scales or the old 32-bit budget.",
+    "No new nonlinear operation,spatial mask or polynomial approximation was added. The existing degree2 bilinear product is preserved.",
+    "IJB-C has been used for model selection and is not an untouched held-out benchmark."
+  ]
+}

@@ -44,4 +44,5 @@ export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
     --bn-calibration-images "${BN_CALIBRATION_IMAGES:-0}" \
     --initial-gate-scale "${INITIAL_GATE_SCALE:-1}" --log-every "${LOG_EVERY:-20}" \
     --lr "${LR:-0.0001}" --pw2-bits "${PW2_BITS:-11}" --dw-bits "${DW_BITS:-11}" \
+    --total-bits "${TOTAL_BITS:-32}" \
     --pw1-bits "${PW1_BITS:-10}" --device cuda "${EXTRA[@]}"

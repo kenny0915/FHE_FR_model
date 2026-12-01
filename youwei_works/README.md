@@ -531,3 +531,76 @@ CUDA payload；不要以 CPU 重算的 coefficients 代替它來宣稱完全重�
 `coeff[k*64]` 放 compressed coefficient，其餘係數為零。
 匯出 PW masks 為 G=0；executor 依 triple-hoisting schedule 做 plaintext automorphism／預旋轉。
 這些 integer payload 不是已做 RNS/NTT 的 HE runtime 檔。
+
+## 28-bit weight-scale 版本：1D cyclic 與雙線性 QAT 等價轉換
+
+`ScaleBudget` 現在接受明確的 `total_bits`，預設仍為 32；checkpoint 的三個
+`_scale_bits` 在 strict reload 時決定其總和。Calibration 可傳
+`--pw2-bits 4 --dw-bits 15 --pw1-bits 9 --total-bits 28`，不會默默覆寫已儲存的 QAT 預算。
+
+對現有 `u * PW1(u)` block，另有不需新增訓練的精確等價轉換：
+
+| 權重 encoder | 原版 bits / scale | 新版 bits / scale | folded weight 變化 |
+|---|---|---|---|
+| PW2 | 6 / 64 | 2 / 4 | ×16 |
+| DW | 16 / 65536 | 20 / 1048576 | ÷16 |
+| PW1 | 10 / 1024 | 6 / 64 | ×16 |
+| 三層 scale 乘積 | 2^32 | 2^28 | |
+
+以 `u'=u/16`、`PW1'=16*PW1`、`PW2'=16*PW2`，保留 PW1/PW2 的 folded bias，
+DW folded bias 同除以 16，則 `g'=g`，整個 residual branch 不變。
+各層 `effective_weight * encoder_scale` 相同，因此 round 前係數、整數係數也相同；
+QAT forward 仍實際執行 encode/round/decode，沒有關閉量化。原本 master weights 到
+encoder lattice 的量化誤差保留，並非原始 weights 可以無損編碼。
+
+這個等價式要求 `2*DW_bits + PW1_bits + PW2_bits` 不變；這裡前後都是 48，
+因為 DW 結果在雙線性乘積中用到兩次。**三層 weight-scale 乘積改為 2^28，不代表
+完整 ciphertext graph 的模數、rescale 或實際計算成本降低 4 bits**。Bias、skip、
+stem/head 仍為浮點，ciphertext noise／branch alignment／modulus chain 尚未驗證。
+沒有新增 inference 運算、mask 或多項式近似；原本 degree-2 product 不變。
+
+GPU 節點可重現轉換、64 張訓練影像逐位比較、全整數係數比較與 CUDA export：
+
+```bash
+PYTHON=/home/u8798807/.conda/envs/face_recog/bin/python \
+ADAFACE_REPO=$PWD/poly_run10/code DATA_ROOT=$PWD \
+CHECKPOINT=$PWD/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt \
+OUT=$PWD/work_dirs/youwei_ijbc_qat_budget28_2_20_6_001 \
+PW2_BITS=2 DW_BITS=20 PW1_BITS=6 TOTAL_BITS=28 \
+sbatch -A MST114196 scripts/slurm_rebase_youwei.sh
+```
+
+`OUT` 必須是新目錄。`rebase_qat_budget.py` 保留來源 QAT 訓練 provenance，
+`scale_rebase.additional_training_steps=0` 明確記錄此版未新增 optimizer updates。
+已存在的 equalization gains 會合成新 gains，供日後以正確參數座標繼續 QAT。
+
+### 完整 IJB-C 結果（2026-12-01）
+
+Job `898711` 完成 CUDA 轉換、strict reload 與整數匯出比對；job `898718` 獨立載入
+新 checkpoint 並完成全量 IJB-C。**TAR=96.03722452318863% @ requested FAR=1e-4**，
+actual FAR=`9.994288612547199e-5`，與舊版相同；原圖 non-finite 3、flip 4、
+unique non-finite source images **7**，zero templates=0，達到少於 50 張的條件。
+
+仍採 baseline 的整張 invalid source contribution 歸零規則，保留全部 469,375 sources、
+23,124 templates 與 15,658,489 official pairs。Raw unmodified TAR 因有 7 張異常而為 null；
+上述數值記錄於 `zero_invalid_source_diagnostic_tar_at_far`。所有 template embeddings、
+template IDs 及完整 pair scores 與 32-bit-budget baseline 逐項完全一致。
+
+- 新版模型：`work_dirs/youwei_ijbc_qat_budget28_2_20_6_001/student_final.pt`。
+  SHA256：`40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9`。
+- CUDA 整數 payload：同目錄的 `coefficients_cuda.pt`。
+  SHA256：`c3dd96f0f4cf09ffec104340fb53e88f9aba4d7a4db781245a78d0c7e29c5517`。
+- Full IJB-C：`work_dirs/youwei_ijbc_qat_budget28_2_20_6_001_final/report.json`，
+  同目錄 `target_96.json` 的 `target_achieved=true`。
+- 版本化完整報告：
+  [`validation/ijbc_target96_budget28_20261201.json`](validation/ijbc_target96_budget28_20261201.json)。
+
+CUDA 驗證覆蓋 72 層、51,855,360 個整數係數，匯出整數 decode 後與新版 QAT runtime
+完全一致，並與來源模型的整數係數完全相同。64 張 seeded training faces 的 embeddings
+在轉換及 strict reload 後逐位一致。Lattigo v6.2.0 的 2/6/20/28-bit encoder 檢查共
+192 cases、196,608 coefficients，零 mismatches。Cyclic/QAT/progressive 測試 36 項、
+IJB-C 測試 7 項通過；Slurm scripts 通過 shell syntax 檢查。
+
+這是原版 QAT 模型的等價 28-bit weight-scale 配置，**未新增 QAT optimizer updates**。
+初步 4/15/9-bit calibration（job `898655`）與額外 float recovery（job `898656`）
+均完成，但未用於此交付模型，也未宣稱其 IJB-C 成績。
