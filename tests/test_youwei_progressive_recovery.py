@@ -226,12 +226,13 @@ def test_expanded_equalization_grid_retains_old_candidates_and_bounds_weight_gai
     assert (2**-8, 2**-5) in gain_candidates(8192, -10, -8)
 
 
-def test_explicit_float_budget_calibration_preserves_function_and_persists_all_layer_bits(tmp_path):
+@pytest.mark.parametrize('budget', [ScaleBudget(pw2_bits=6, dw_bits=16, pw1_bits=10),
+                                  ScaleBudget(pw2_bits=4, dw_bits=15, pw1_bits=9, total_bits=28)])
+def test_explicit_float_budget_calibration_preserves_function_and_persists_all_layer_bits(tmp_path, budget):
     _, model = models()
     images = torch.randn(2, 3, 112, 112)
     with torch.no_grad():
         expected = model(images)
-    budget = ScaleBudget(pw2_bits=6, dw_bits=16, pw1_bits=10)
     set_float_scale_budget(model, budget)
     assert all(block.budget == budget for block in model.blocks)
     with torch.no_grad():
@@ -240,7 +241,7 @@ def test_explicit_float_budget_calibration_preserves_function_and_persists_all_l
     torch.save({**model.export_metadata(), 'state_dict': model.state_dict()}, path)
     restored, _ = load_checkpoint(path)
     assert restored.budget == budget
-    assert restored.export_metadata()['scale_ledger']['segments'][0]['scale_product'] == 2**32
+    assert restored.export_metadata()['scale_ledger']['segments'][0]['scale_product'] == 2**budget.total_bits
     restored.set_qat(True)
     with pytest.raises(ValueError, match='floating model'):
         set_float_scale_budget(restored, budget)

@@ -26,8 +26,8 @@ class ScaleBudget:
             raise ValueError('scale bits must be integers in [0, 40]')
         if self.pw2_bits + self.dw_bits + self.pw1_bits != self.total_bits:
             raise ValueError('PW2 + next DW + next PW1 scale bits must sum to total_bits')
-        if self.total_bits != 32:
-            raise ValueError('this experiment requires the shared q = 2^32')
+        if self.total_bits < 1:
+            raise ValueError('the total weight-scale budget must be positive')
 
     def scale(self, name):
         return 2 ** getattr(self, name + '_bits')

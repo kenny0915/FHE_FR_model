@@ -56,6 +56,7 @@ def get_args():
     p.add_argument('--pw2-bits', type=int, default=11)
     p.add_argument('--dw-bits', type=int, default=11)
     p.add_argument('--pw1-bits', type=int, default=10)
+    p.add_argument('--total-bits', type=int, default=32)
     p.add_argument('--smoke', action='store_true', help='tiny random model/data, not an accuracy test')
     p.add_argument('--smoke-steps', type=int, default=2)
     p.add_argument('--device', choices=['cpu', 'cuda'], default='cuda')
@@ -108,7 +109,8 @@ def main():
     torch.manual_seed(a.seed)
     random.seed(a.seed+rank)
     np.random.seed(a.seed+rank)
-    budget = ScaleBudget(pw2_bits=a.pw2_bits, dw_bits=a.dw_bits, pw1_bits=a.pw1_bits)
+    budget = ScaleBudget(pw2_bits=a.pw2_bits, dw_bits=a.dw_bits, pw1_bits=a.pw1_bits,
+                         total_bits=a.total_bits)
     if a.smoke:
         teacher = IResNetIso(arch_config='c8d2p16k3bs').eval()
         student = CyclicQATNet(arch_config=teacher.arch_config, budget=budget,

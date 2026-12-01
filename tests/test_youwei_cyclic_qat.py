@@ -211,9 +211,10 @@ def test_lattigo_rounding_half_integers_away_from_zero():
                                    torch.full_like(slots, sign/2048))
 
 
-def test_external_factory_state_load_preserves_mode_and_nondefault_budget():
+@pytest.mark.parametrize('custom', [ScaleBudget(pw2_bits=12, dw_bits=11, pw1_bits=9),
+                                  ScaleBudget(pw2_bits=4, dw_bits=15, pw1_bits=9, total_bits=28)])
+def test_external_factory_state_load_preserves_mode_and_nondefault_budget(custom):
     from youwei_works.cyclic_model import iresnet50
-    custom = ScaleBudget(pw2_bits=12, dw_bits=11, pw1_bits=9)
     original = CyclicQATNet(arch_config='c8d2p16k3bs', budget=custom, qat_enabled=False).eval()
     external = iresnet50(arch_config=original.arch_config).eval()
     external.load_state_dict(original.state_dict(), strict=True)
@@ -222,6 +223,22 @@ def test_external_factory_state_load_preserves_mode_and_nondefault_budget():
     x = torch.randn(2, 3, 112, 112)
     torch.testing.assert_close(external(x), original(x), atol=0, rtol=0)
     assert all(b.budget == custom for b in external.blocks)
+
+
+def test_28_bit_qat_checkpoint_reload_and_integer_export(tmp_path):
+    from youwei_works.verify_integer_export import verify
+    budget = ScaleBudget(pw2_bits=4, dw_bits=15, pw1_bits=9, total_bits=28)
+    model = CyclicQATNet(arch_config='c8d2p16k3bs', budget=budget, qat_enabled=True).eval()
+    images = torch.randn(2, 3, 112, 112)
+    path = tmp_path/'qat28.pt'
+    torch.save({**model.export_metadata(), 'state_dict': model.state_dict()}, path)
+    restored, _ = load_checkpoint(path)
+    assert restored.budget == budget and restored.qat_enabled
+    assert all(row['scale_product'] == 2**28 for row in restored.budget.ledger(2)['segments'])
+    torch.testing.assert_close(restored(images), model(images), atol=0, rtol=0)
+    assert verify(restored, restored.integer_payload())['passed']
+    with pytest.raises(ValueError, match='silently'):
+        load_checkpoint(path, budget=ScaleBudget())
 
 
 

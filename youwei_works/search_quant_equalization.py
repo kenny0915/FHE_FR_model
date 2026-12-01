@@ -43,12 +43,17 @@ def main():
     p.add_argument('--min-gate-power', type=int, default=-4)
     for name in ('pw2', 'dw', 'pw1'):
         p.add_argument('--'+name+'-bits', type=int)
+    p.add_argument('--total-bits', type=int, default=32,
+                   help='sum of the three weight encoder scale bits; not ciphertext modulus')
     a = p.parse_args()
     candidates = gain_candidates(a.max_pw2_gain, a.min_dw_power, a.min_gate_power)
     requested_bits = (a.pw2_bits, a.dw_bits, a.pw1_bits)
     if any(value is not None for value in requested_bits) and any(value is None for value in requested_bits):
         p.error('explicit budget changes require all three layer bits')
-    requested_budget = (ScaleBudget(pw2_bits=a.pw2_bits, dw_bits=a.dw_bits, pw1_bits=a.pw1_bits)
+    if a.total_bits != 32 and a.dw_bits is None:
+        p.error('a nondefault total requires all three layer bits')
+    requested_budget = (ScaleBudget(pw2_bits=a.pw2_bits, dw_bits=a.dw_bits, pw1_bits=a.pw1_bits,
+                                   total_bits=a.total_bits)
                         if a.dw_bits is not None else None)
     rank, local, world = (int(os.environ.get(k, d)) for k, d in
                           (('RANK', '0'), ('LOCAL_RANK', '0'), ('WORLD_SIZE', '1')))

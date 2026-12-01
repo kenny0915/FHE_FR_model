@@ -146,7 +146,8 @@ class CyclicQATNet(IResNetIso):
             state_dict.setdefault('_qat_flag', self._qat_flag.clone())
         result = super().load_state_dict(state_dict, strict=strict, assign=assign)
         bits = self._scale_bits.detach().cpu().tolist()
-        self.budget = ScaleBudget(pw2_bits=bits[0], dw_bits=bits[1], pw1_bits=bits[2])
+        self.budget = ScaleBudget(pw2_bits=bits[0], dw_bits=bits[1], pw1_bits=bits[2],
+                                 total_bits=sum(bits))
         for block in self.blocks:
             block.budget = self.budget
         self.set_qat(bool(self._qat_flag))
