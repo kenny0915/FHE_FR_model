@@ -32,6 +32,36 @@ def rescale_product_branch(block, dw_gain, gate_gain):
     block.pw2.weight.div_(dw_gain*gate_gain)
 
 
+@torch.no_grad()
+def rebase_qat_scale_budget(model, budget):
+    """Reparameterize the existing bilinear QAT graph without changing its lattice.
+
+    DW occurs twice in u*PW1(u). Consequently 2*DW_bits+PW1_bits+PW2_bits,
+    rather than the sum of three bits, is invariant under this exact rescaling.
+    This is a weight-encoding identity, not a ciphertext scale/rescale proof.
+    """
+    if not model.qat_enabled or not isinstance(budget, ScaleBudget):
+        raise ValueError('rebasing requires an enabled QAT model and validated budget')
+    old = model.budget
+    if 2*old.dw_bits+old.pw1_bits+old.pw2_bits != 2*budget.dw_bits+budget.pw1_bits+budget.pw2_bits:
+        raise ValueError('the bilinear weight-scale invariant must be preserved')
+    dw_gain = 2.**(old.dw_bits-budget.dw_bits)
+    gate_gain = dw_gain*2.**(old.pw1_bits-budget.pw1_bits)
+    for block in model.blocks:
+        rescale_product_branch(block, dw_gain, gate_gain)
+    model.set_qat(False)
+    set_float_scale_budget(model, budget)
+    model.set_qat(True)
+    return {'source_budget': old.ledger(len(model.blocks))['bits'],
+            'destination_budget': budget.ledger(len(model.blocks))['bits'],
+            'dw_gain': dw_gain, 'gate_gain': gate_gain,
+            'pw1_weight_gain': gate_gain/dw_gain,
+            'pw2_weight_gain': 1/(dw_gain*gate_gain),
+            'bilinear_weight_scale_bits': old.total_bits+old.dw_bits,
+            'additional_training_steps': 0,
+            'scope': 'weight-encoding lattice identity; no ciphertext execution'}
+
+
 def optimizer_groups(model, lr, equalization=None, weight_decay=1e-5):
     """Keep AdamW updates consistent with the rescaled parameter coordinates.
 

@@ -7,6 +7,7 @@ from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features, mixing_fraction
 from youwei_works.quant_equalization import (
     rescale_product_branch, optimizer_groups, set_float_scale_budget, clip_coordinate_grad_norm_,
+    rebase_qat_scale_budget,
 )
 from youwei_works.fft_qat import ScaleBudget
 from youwei_works.verify_integer_export import verify
@@ -245,6 +246,41 @@ def test_explicit_float_budget_calibration_preserves_function_and_persists_all_l
     restored.set_qat(True)
     with pytest.raises(ValueError, match='floating model'):
         set_float_scale_budget(restored, budget)
+
+
+def test_bilinear_qat_rebase_preserves_integer_coefficients_outputs_and_gradients(tmp_path):
+    torch.manual_seed(51)
+    old_budget = ScaleBudget(pw2_bits=6, dw_bits=16, pw1_bits=10)
+    model = CyclicQATNet(arch_config='c8d2p16k3bs', budget=old_budget, qat_enabled=True).eval()
+    # Nontrivial affine parameters ensure folded biases and gates are covered.
+    with torch.no_grad():
+        for block in model.blocks:
+            for bn in (block.bn1, block.bn2, block.bn3):
+                bn.bias.uniform_(-.1, .1)
+                bn.weight.uniform_(.5, 1.5)
+                bn.running_mean.uniform_(-.1, .1)
+                bn.running_var.uniform_(.5, 1.5)
+    images = torch.randn(2, 3, 112, 112, requires_grad=True)
+    before = model(images)
+    grad_before = torch.autograd.grad(before.square().sum(), images)[0]
+    previous = model.integer_payload()
+    new_budget = ScaleBudget(pw2_bits=2, dw_bits=20, pw1_bits=6, total_bits=28)
+    report = rebase_qat_scale_budget(model, new_budget)
+    after = model(images)
+    grad_after = torch.autograd.grad(after.square().sum(), images)[0]
+    torch.testing.assert_close(after, before, atol=0, rtol=0)
+    torch.testing.assert_close(grad_after, grad_before, atol=0, rtol=0)
+    current = model.integer_payload()
+    for key, layer in current['layers'].items():
+        assert torch.equal(layer['coefficients'], previous['layers'][key]['coefficients'])
+    assert verify(model, current)['passed']
+    assert report['dw_gain'] == 1/16 and report['gate_gain'] == 1
+    path = tmp_path/'rebased.pt'
+    torch.save({**model.export_metadata(), 'state_dict': model.state_dict()}, path)
+    restored, _ = load_checkpoint(path)
+    torch.testing.assert_close(restored(images), before, atol=0, rtol=0)
+    with pytest.raises(ValueError, match='invariant'):
+        rebase_qat_scale_budget(model, ScaleBudget(pw2_bits=4, dw_bits=15, pw1_bits=9, total_bits=28))
 
 
 def test_coordinate_scaled_adamw_step_preserves_function_equivalence():
