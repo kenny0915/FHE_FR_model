@@ -14,6 +14,10 @@ def verify(model, payload):
     if payload.get('format') == 'youwei-cyclic-folded-qat-v1':
         from youwei_works.folded_qat import verify_folded_export
         return verify_folded_export(model, payload)
+    if payload.get('format') == 'youwei-cyclic-weighted-sum-qat-v1':
+        from youwei_works.folded_qat import verify_encoded_export
+        return verify_encoded_export(model, payload, ('weighted_sum_policy', 'weighted_scale_budget', 'scheme3'),
+                                     label='weighted-sum')
     if not model.qat_enabled or not payload.get('qat_enabled'):
         raise ValueError('integer verification requires QAT-enabled model and payload')
     metadata = model.export_metadata()

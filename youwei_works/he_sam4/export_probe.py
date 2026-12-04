@@ -48,6 +48,8 @@ def export(checkpoint, image_path, output):
     model, saved = load_checkpoint(checkpoint)
     if saved.get('format') == 'youwei-cyclic-folded-qat-v1':
         raise ValueError('this legacy probe exporter builds unfolded goldens; use folded integer payloads instead')
+    if saved.get('format') == 'youwei-cyclic-weighted-sum-qat-v1':
+        raise ValueError('this probe does not execute quantized weighted sums followed by a single DW')
     model.eval()
     budget = saved["budget"]
     if not model.qat_enabled or len(model.blocks) != 24 or budget["total_bits"] != 28:

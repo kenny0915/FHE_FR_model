@@ -57,6 +57,19 @@ def _assess_weighted_budget(report, checks, required_weight_scale_bits):
     policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
     checks['four_factor_shared_scale_budget'] = (valid_bits
         and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
+    if report.get('skip_mode') == 'weighted_sum_then_dw':
+        policy = report.get('weighted_sum_policy') or {}
+        schedule = report.get('scheme3') or {}
+        checks['serial_weighted_sum_dw_scales_match_budget'] = (valid_bits
+            and report.get('skip_parameters') is True
+            and policy.get('skip_bits') == bits[0] and budget.get('dw_bits') == bits[0]+bits[1]
+            and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3]
+            and budget.get('total_bits') == required_weight_scale_bits)
+        checks['scheme3_residual_cutpoints'] = (
+            schedule.get('cut_after_residual_blocks') == list(range(1, 24, 3))
+            and schedule.get('bts_operands') == ['current_residual', 'previous_residual']
+            and schedule.get('s2c_input_level') == 3 and schedule.get('post_bts_compute_level') == 9)
+        return
     checks['folded_scales_match_four_factor_budget'] = (valid_bits
         and policy.get('dw_bits') == bits[0]+bits[1] and policy.get('skip_bits') == bits[0]
         and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3])

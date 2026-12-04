@@ -609,6 +609,10 @@ IJB-C 測試 7 項通過；Slurm scripts 通過 shell syntax 檢查。
 
 見 [SAM4 HE 評估與實驗](he_sam4/README.md)，包含小樣本 A/B、執行器與 rescale 重現指令。
 
+### 方案③的 weighted-sum → 單一 DW QAT
+
+見 [GPU 訓練交接與部署要求](scheme3_weighted_sum_qat.md)。
+
 ### Folded-mask QAT 訓練與四項共用預算
 
 `FoldedQATNet` 保留 1D cyclic DW 與 learned weighted skip。四項預算為

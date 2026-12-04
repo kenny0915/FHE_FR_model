@@ -73,6 +73,14 @@ def arguments():
     p.add_argument('--rescale-proxy-bits', type=int, default=0,
                    help='optional constant-scale message rounding surrogate; not true RNS rescale')
     p.add_argument('--folded-raw-dw', action='store_true', help='fold raw DW rather than the source QAT DW')
+    p.add_argument('--weighted-sum-dw', action='store_true', help='scheme 3: quantized weighted sum, then one DW')
+    p.add_argument('--weighted-sum-skip-bits', type=int, default=8, help='split the skip/DW 20-bit subtotal')
+    p.add_argument('--weighted-sum-warm-steps', type=int, default=1000,
+                   help='anneal the temporary extra skip/DW bits to zero during training')
+    p.add_argument('--weighted-sum-extra-bits', type=int, default=8,
+                   help='starting extra bits for each of skip and DW, used only during warm training')
+    p.add_argument('--weighted-sum-rescale-proxy', action='store_true',
+                   help='message-roundtrip proxy at scheme 3 rescale positions after precision warmup')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -89,6 +97,12 @@ def arguments():
         p.error('folded masks require the QAT stage')
     if a.folded_masks and a.unweighted_skip:
         p.error('unweighted skips do not use folded skip masks')
+    if a.weighted_sum_dw:
+        if a.stage != 'qat' or a.folded_masks or a.unweighted_skip:
+            p.error('weighted-sum DW requires --stage qat and its own weighted skip mode')
+        if not (0 <= a.weighted_sum_warm_steps < a.steps
+                and 0 <= a.weighted_sum_extra_bits <= 16 and 0 < a.weighted_sum_skip_bits < 20):
+            p.error('include updates at the final weighted-sum scales and keep legal bit allocations')
     if a.skip_transition_steps < 0 or (a.skip_transition_steps and
                                      (a.stage != 'cyclic' or a.skip_transition_steps >= a.steps)):
         p.error('skip transition requires floating recovery followed by a pure direct-skip phase')
@@ -112,10 +126,12 @@ def main():
     np.random.seed(a.seed+rank)
     random.seed(a.seed+rank)
     source = torch.load(a.teacher, map_location='cpu', weights_only=True)
-    if source.get('input_order') != 'rgb' or source.get('qat_enabled', False):
-        raise ValueError('teacher must be a floating-point RGB checkpoint')
+    folded_teacher = (a.weighted_sum_dw and source.get('format') == 'youwei-cyclic-folded-qat-v1'
+                      and source.get('qat_enabled') is True)
+    if source.get('input_order') != 'rgb' or (source.get('qat_enabled', False) and not folded_teacher):
+        raise ValueError('teacher must be floating-point RGB, or a folded QAT teacher for weighted-sum DW')
     if source.get('format', '').startswith('youwei-cyclic-'):
-        teacher, _ = load_checkpoint(a.teacher, qat_enabled=False)
+        teacher, _ = load_checkpoint(a.teacher, qat_enabled=folded_teacher)
         teacher.to(device).eval()
     else:
         # A spatial floating teacher can supervise QAT directly: the wrapper
@@ -138,6 +154,10 @@ def main():
             rescale_proxy_bits=a.rescale_proxy_bits))
         if student.export_metadata()['folded_linear_scale_product'] != 2**student.budget.total_bits:
             raise ValueError('folded mask scale product differs from the requested total budget')
+    if a.weighted_sum_dw:
+        from youwei_works.weighted_sum_qat import WeightedSumPolicy, WeightedSumQATNet
+        student = WeightedSumQATNet.from_model(student, WeightedSumPolicy(
+            skip_bits=a.weighted_sum_skip_bits, rescale_proxy=a.weighted_sum_rescale_proxy))
     if student.arch_config != teacher.arch_config:
         raise ValueError('teacher/student architecture mismatch')
     encoder_evidence = None
@@ -148,6 +168,11 @@ def main():
                 or encoder_evidence.get('codec_name') != student.export_metadata()['codec']
                 or encoder_evidence.get('codec_source_sha256') != codec_hash):
             raise ValueError('encoder evidence does not match this codec implementation')
+        if a.weighted_sum_dw:
+            policy = student.weighted_sum_policy
+            required_scales = {policy.skip_bits, policy.dw_bits, 6, 2}
+            if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
+                raise ValueError(f'encoder evidence must cover the deployed scale bits {sorted(required_scales)}')
     student.to(device).train()
     skip_anchors = None
     if a.skip_transition_steps:
@@ -201,6 +226,12 @@ def main():
         while step < a.steps and not completed:
             sampler.set_epoch(epoch)
             for images, _ in loader:
+                extra_bits = 0
+                if a.weighted_sum_dw:
+                    warm_steps = a.weighted_sum_warm_steps
+                    if warm_steps and step < warm_steps:
+                        extra_bits = math.ceil(a.weighted_sum_extra_bits*(warm_steps-step)/warm_steps)
+                    student.set_training_extra_bits(extra_bits)
                 images = images.to(device, non_blocking=True).flip(1)
                 target, states = teacher_features(teacher, images)
                 teacher_ok = torch.stack([torch.isfinite(target).all(),
@@ -285,6 +316,8 @@ def main():
                         row.update(step=step, mix=mix, lr=optimizer.param_groups[0]['lr'])
                         row.update(skip_transition=skip_mix, skip_transition_holds=skip_transition_holds)
                         row['block_relative_error'] = metrics[6:].cpu().tolist()
+                        if a.weighted_sum_dw:
+                            row['training_extra_skip_dw_bits'] = extra_bits
                         print(json.dumps(row), flush=True)
                         with (a.output/'metrics.jsonl').open('a') as stream:
                             stream.write(json.dumps(row)+'\n')
@@ -321,7 +354,9 @@ def main():
                                      'mix': mix, 'skipped_teacher_batches': skipped_teacher,
                                      'skip_transition': previous_skip_mix,
                                      'skipped_student_batches': skipped_student}, a.output/'last.pt')
-                        achieved.fill_(not a.no_early_stop and valid and score >= -a.tolerance)
+                        final_schedule = (not a.weighted_sum_dw
+                                          or (step > a.weighted_sum_warm_steps and previous_mix == 1))
+                        achieved.fill_(not a.no_early_stop and final_schedule and valid and score >= -a.tolerance)
                         print(json.dumps({'verification_step': step, 'mix': mix,
                                           'accuracy': {name: row['accuracy'] for name, row in results.items()},
                                           'worst_gap': score if valid else None,

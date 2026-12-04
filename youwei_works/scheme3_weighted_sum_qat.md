@@ -1,0 +1,94 @@
+# 方案③的 weighted-sum → 單一 DW QAT
+
+## 目標與 forward
+
+以既有 folded QAT `student_final.pt` 作初始化與凍結的蒸餾 teacher。來源
+`work_dirs/youwei_folded28_encoding_001/student_final.pt` 的 SHA256 為
+`093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a`。
+24 個 blocks 都改成這個 student forward，保留 learned per-channel `s0/s1`。
+
+1. 兩套 skip masks 各自用 CKKS channel encoder 量化，先得到
+   \(m_t=Q_{s}(s_{0,t})\odot x_{t-1}+Q_{s}(s_{1,t})\odot x_{t-2}\)。
+2. 一套 BN-folded DW mask 對 \(m_t\) 做一次 cyclic64 DW，DW bias 只加一次。
+   PW1 gate 與 DW 結果做逐點乘積。PW2 的 bias 與權重包含 BN 及 sigmoid scalar gate。
+3. PW2 結果與同一份 \(m_t\) 相加得到 \(x_t\)。第一個 block 的第二份狀態是零。
+
+首組部署 scale **skip/DW/PW1/PW2 = 8/12/6/2**，四項乘積為 \(2^{28}\)。
+兩個 skip masks 平行使用相同的 scale，帳本只計一次。Checkpoint 的 `budget.dw_bits=20`
+是 skip 和 DW 的小計，實際 DW mask 用 `weighted_scale_budget.dw_bits=12`。
+來源配置的 `17/3/6/2` 是兩套 folded masks 各自以 \(2^{20}\) 編碼，不能直接當成
+先 weighted sum 的獨立 mask 設定。
+
+單張影像的未訓練敏感度測試中，只有切點改成單一 \(2^{20}\) DW、skip \(2^{17}\)
+已使相對 embedding L2 偏移 4.31%。全 24 blocks 直接換成 8/12/6/2 時出現非有限
+embedding，10/10/6/2 則有約 96% DW channels 的整套 mask 為零。因此首輪從
+skip/DW 暫時各加 8 bits 開始，用前 1000 個 update 的 local distillation 降回
+8/12，再做 1600 個 update 的 mixing ramp 與 1000 個 update 的完整 student forward。
+暖身額外 bits 只作用於 training forward。評估與整數匯出直接用部署 scale。
+8/12 是起始試驗組，保留 7/13 供同預算對照，兩組都以實測收斂與驗證分數選擇。
+
+預設量化 skip/DW/PW1/PW2 權重，使用 STE。選用 `--weighted-sum-rescale-proxy` 後，
+在精度暖身完成才對 PW1、平行 DW 及乘積 rescale 位置做明文 message rounding。
+Proxy 使用既有方案③實測排程的名義 scale，保留 PW1 bias 在 rounding 之後。
+RNS rescale、key switching、BTS 與兩路 Ct scale 對齊由 HE executor 驗證。
+
+## GPU 啟動
+
+先沿用伺服器既有的 `PYTHON`、`ADAFACE_REPO`、`DATA_ROOT`、`VAL_ROOT`、
+`REFERENCE` 和 `IJBC_ROOT`。`REFERENCE` 是五組 verification 的來源報告，
+`IJBC_ROOT` 是含 `meta/` 和 `loose_crop/` 的完整 IJB-C 目錄。在已取得 GPU 配置的
+repo 根目錄執行，將 `NGPU` 設成該配置提供的 GPU 數量。
+
+```bash
+INIT=$PWD/work_dirs/youwei_folded28_encoding_001/student_final.pt
+OUT=$PWD/work_dirs/youwei_scheme3_weighted_sum_8_12_6_2_001
+ENCODER=$PWD/outputs/youwei_encoder_check_weighted_sum_8_12_6_2.json
+
+sha256sum "$INIT"
+"$PYTHON" -m youwei_works.verify_encoder --scale-bits 2 6 8 12 --output "$ENCODER"
+
+"$PYTHON" -m torch.distributed.run --standalone --nproc-per-node "$NGPU" \
+  -m youwei_works.train_progressive_recovery --stage qat --weighted-sum-dw \
+  --weighted-sum-skip-bits 8 --weighted-sum-extra-bits 8 --weighted-sum-warm-steps 1000 \
+  --init "$INIT" --teacher "$INIT" --encoder-evidence "$ENCODER" \
+  --adaface-repo "$ADAFACE_REPO" --data-root "$DATA_ROOT" --dataset ms1m-retinaface-t1 \
+  --validation "$VAL_ROOT" --reference "$REFERENCE" --output "$OUT" \
+  --steps 3600 --local-steps 1000 --ramp-steps 1600 --initial-mix 0 \
+  --batch-size 32 --lr 1e-5 --feature-weight 0.25 --embedding-weight 1 --nmse-weight 0.1 \
+  --eval-every 1800 --no-early-stop --screen-student-batches
+```
+
+這組把 stem/head 與 BN population statistics 固定，更新 trunk 包含兩套 skip 權重。
+使用 Slurm 既有的 `scripts/slurm_progressive_youwei_recovery.sh` 時，另有
+`WEIGHTED_SUM_DW=1`、`WEIGHTED_SUM_SKIP_BITS`、`WEIGHTED_SUM_EXTRA_BITS`、
+`WEIGHTED_SUM_WARM_STEPS`、`WEIGHTED_SUM_RESCALE_PROXY` 對應旗標。
+若小樣本仍出現非有限 student，先查 `metrics.jsonl`、被跳過的 batches 和各層誤差，
+再確認第一批 pure student 的結果。對照 7/13 時，使用新輸出目錄且 encoder evidence
+改覆蓋 2、6、7、13。保留 warmup 與最終部署設定的 checkpoint provenance。
+
+## 驗證與交付
+
+```bash
+CKPT=$OUT/student_final.pt
+"$PYTHON" -m youwei_works.export_ckks \
+  --checkpoint "$CKPT" --device cuda --output "$OUT/coefficients_cuda.pt"
+"$PYTHON" -m youwei_works.verify_integer_export --checkpoint "$CKPT" \
+  --coefficients "$OUT/coefficients_cuda.pt" --output "$OUT/integer_verification.json"
+"$PYTHON" -m torch.distributed.run --standalone --nproc-per-node "$NGPU" \
+  -m youwei_works.evaluate_ijbc --checkpoint "$CKPT" --mode cyclic --qat saved \
+  --data "$IJBC_ROOT" --output "${OUT}_ijbc"
+"$PYTHON" -m youwei_works.ijbc_target --report "${OUT}_ijbc/report.json" \
+  --weight-scale-bits 28 --require-pass --output "${OUT}_ijbc/target_96.json"
+```
+
+- 新 format 為 `youwei-cyclic-weighted-sum-qat-v1`。保留 24 blocks、120 組整數 masks
+  與完整 standalone verification，檢查每層 DW 的 `max_abs_integer`，留意整層零 mask。
+- 比較和 folded teacher 的明文 embedding、完整 IJB-C TAR，以及 non-finite 來源數量。
+  沿用既有驗收標準 TAR ≥ 96% @ FAR \(10^{-4}\)、invalid source ≤49，另保留原始
+  embedding 結果與 zero-invalid-source diagnostic 的區別。
+- 新 checkpoint 的 HE 驗收以 **同一份新 QAT checkpoint 的明文 embedding** 作參考，
+  目標相對 L2 約 0.5%。使用同一 SAM4 Q27/P5，八個切點仍為 0-based
+  1/4/7/10/13/16/19/22，在 PW2＋residual add 後刷新 \(x_t,x_{t-1}\)。
+  兩路在 L3 進 S2C，refresh 後進 L9。切點之間只在 PW1 後共用一顆 28-bit q，
+  點乘後立即 rescale。Skip 對齊只能用既有平行 rescale／BTS，獨立 normalization 為零。
+  現有 folded DW executor 要改成採用這五種 masks 的單一 DW forward 才能執行新 checkpoint。

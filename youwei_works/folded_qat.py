@@ -139,31 +139,41 @@ class FoldedQATNet(CyclicQATNet):
 
     @torch.no_grad()
     def integer_payload(self):
-        layers = {}
-        for i, block in enumerate(self.blocks):
-            for name, (slots, scale, bias) in block.encoded_slots().items():
-                item = CKKSChannelCodec.integer_payload(slots, scale)
-                if bias is not None:
-                    item['bias_fp'] = bias.detach().cpu()
-                item['layout'] = ('signed_diagonal,channel' if name in ('pw1', 'pw2')
-                                  else 'offset,channel' if name.startswith('dw') else '1,channel')
-                layers[f'blocks.{i}.{name}'] = item
-        return {**self.export_metadata(), 'layers': layers,
+        return {**self.export_metadata(), 'layers': encoded_integer_layers(self),
                 'deployment_status': 'folded weight masks only; executor dynamic scales and true RNS/BTS need validation'}
 
 
 @torch.no_grad()
+def encoded_integer_layers(model):
+    layers = {}
+    for i, block in enumerate(model.blocks):
+        for name, (slots, scale, bias) in block.encoded_slots().items():
+            item = CKKSChannelCodec.integer_payload(slots, scale)
+            if bias is not None:
+                item['bias_fp'] = bias.detach().cpu()
+            item['layout'] = ('signed_diagonal,channel' if name in ('pw1', 'pw2')
+                              else 'offset,channel' if name.startswith('dw') else '1,channel')
+            layers[f'blocks.{i}.{name}'] = item
+    return layers
+
+
 def verify_folded_export(model, payload):
+    return verify_encoded_export(model, payload, ('folded_policy',), label='folded')
+
+
+@torch.no_grad()
+def verify_encoded_export(model, payload, policy_keys, *, label):
     if not model.qat_enabled or not payload.get('qat_enabled'):
         raise ValueError('integer verification requires QAT')
-    for key in ('codec', 'budget', 'arch_config', 'folded_policy', 'format'):
-        if payload[key] != model.export_metadata()[key]:
+    metadata = model.export_metadata()
+    for key in ('codec', 'budget', 'arch_config', 'format', *policy_keys):
+        if payload.get(key) != metadata.get(key):
             raise ValueError(f'export metadata mismatch: {key}')
     expected = {f'blocks.{i}.{name}': (slots, scale, bias)
                 for i, block in enumerate(model.blocks)
                 for name, (slots, scale, bias) in block.encoded_slots().items()}
     if set(expected) != set(payload['layers']):
-        raise ValueError('export layer set does not match folded model')
+        raise ValueError(f'export layer set does not match {label} model')
     report = {'passed': True, 'coefficients_checked': 0, 'layers': {}}
     for key, (slots, scale, bias) in expected.items():
         item = payload['layers'][key]
@@ -172,7 +182,7 @@ def verify_folded_export(model, payload):
         if (integers.dtype != torch.int64 or not torch.equal(integers, reference)
                 or item['scale'] != scale or item['ring_degree'] != 65536
                 or item['coefficient_stride'] != 65536//(2*slots.shape[-1])):
-            raise ValueError(f'folded integer mismatch: {key}')
+            raise ValueError(f'{label} integer mismatch: {key}')
         runtime = CKKSChannelCodec.quantize(slots, scale)
         decoded = CKKSChannelCodec.decode(integers.to(slots.device).double()/scale).to(slots.dtype)
         torch.testing.assert_close(decoded, runtime, atol=0, rtol=0)

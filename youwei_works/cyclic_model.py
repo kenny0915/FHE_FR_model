@@ -187,7 +187,8 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
         raise ValueError('checkpoint must declare RGB input order')
     folded = checkpoint.get('format') == 'youwei-cyclic-folded-qat-v1'
     unweighted = checkpoint.get('format') == 'youwei-cyclic-unweighted-qat-v1'
-    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded or unweighted
+    weighted_sum = checkpoint.get('format') == 'youwei-cyclic-weighted-sum-qat-v1'
+    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded or unweighted or weighted_sum
     if is_qat and checkpoint.get('codec') != CKKSChannelCodec.name:
         raise ValueError('checkpoint encoder differs from this QAT implementation')
     if is_qat and budget is not None and asdict(budget) != checkpoint['budget']:
@@ -201,6 +202,9 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
         if checkpoint.get('skip_mode') != 'current_plus_previous' or checkpoint.get('skip_parameters') is not False:
             raise ValueError('invalid unweighted skip metadata')
         model_class = UnweightedQATNet
+    if weighted_sum:
+        from youwei_works.weighted_sum_qat import WeightedSumQATNet
+        model_class, extra = WeightedSumQATNet, {'weighted_sum_policy': checkpoint['weighted_sum_policy']}
     model = model_class(arch_config=checkpoint['arch_config'], **extra,
                          budget=checkpoint.get('budget', budget),
                          qat_enabled=checkpoint.get('qat_enabled', False)
@@ -211,6 +215,11 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
         raise ValueError('checkpoint metadata disagrees with persistent scale/mode buffers')
     if folded and model.export_metadata()['folded_policy'] != checkpoint['folded_policy']:
         raise ValueError('checkpoint folded metadata disagrees with persistent buffers')
+    if weighted_sum:
+        metadata = model.export_metadata()
+        for key in ('weighted_sum_policy', 'weighted_scale_budget', 'skip_mode', 'skip_parameters', 'scheme3'):
+            if metadata[key] != checkpoint.get(key):
+                raise ValueError(f'checkpoint weighted-sum metadata disagrees with model: {key}')
     if qat_enabled is not None:
         model.set_qat(qat_enabled)
     return model, checkpoint

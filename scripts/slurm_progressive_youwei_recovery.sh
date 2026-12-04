@@ -60,6 +60,14 @@ if [[ "${FOLDED_MASKS:-0}" == 1 ]]; then
         extra+=(--folded-raw-dw)
     fi
 fi
+if [[ "${WEIGHTED_SUM_DW:-0}" == 1 ]]; then
+    extra+=(--weighted-sum-dw --weighted-sum-skip-bits "${WEIGHTED_SUM_SKIP_BITS:-8}"
+            --weighted-sum-warm-steps "${WEIGHTED_SUM_WARM_STEPS:-1000}"
+            --weighted-sum-extra-bits "${WEIGHTED_SUM_EXTRA_BITS:-8}")
+    if [[ "${WEIGHTED_SUM_RESCALE_PROXY:-0}" == 1 ]]; then
+        extra+=(--weighted-sum-rescale-proxy)
+    fi
+fi
 if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
     CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
         --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \
