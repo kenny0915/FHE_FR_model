@@ -65,6 +65,9 @@ def arguments():
                    help='measure gradient clipping in the parameter coordinates before equalization')
     p.add_argument('--folded-masks', action='store_true', help='quantize both DW*skip masks and residual skip masks')
     p.add_argument('--unweighted-skip', action='store_true', help='remove s0/s1; fixed current+previous, then recover')
+    p.add_argument('--skip-transition-steps', type=int, default=0,
+                   help='training-only ramp from fixed source skip weights to direct additions')
+    p.add_argument('--skip-anchor', type=Path, help='weighted checkpoint supplying fixed training-only skip anchors')
     p.add_argument('--folded-dw-bits', type=int, help='default: saved DW bits; actual folded mask scale')
     p.add_argument('--folded-skip-bits', type=int, default=17)
     p.add_argument('--rescale-proxy-bits', type=int, default=0,
@@ -86,6 +89,9 @@ def arguments():
         p.error('folded masks require the QAT stage')
     if a.folded_masks and a.unweighted_skip:
         p.error('unweighted skips do not use folded skip masks')
+    if a.skip_transition_steps < 0 or (a.skip_transition_steps and
+                                     (a.stage != 'cyclic' or a.skip_transition_steps >= a.steps)):
+        p.error('skip transition requires floating recovery followed by a pure direct-skip phase')
     if a.output.exists():
         p.error('choose a new output directory')
     return a
@@ -143,7 +149,14 @@ def main():
                 or encoder_evidence.get('codec_source_sha256') != codec_hash):
             raise ValueError('encoder evidence does not match this codec implementation')
     student.to(device).train()
-    recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat', train_head=a.train_head).to(device).train()
+    skip_anchors = None
+    if a.skip_transition_steps:
+        anchor_path = a.skip_anchor or a.init or a.teacher
+        anchor = torch.load(anchor_path, map_location='cpu', weights_only=True)
+        skip_anchors = [(anchor['state_dict'][f'blocks.{i}.s0'], anchor['state_dict'][f'blocks.{i}.s1'])
+                        for i in range(len(student.blocks))]
+    recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat', train_head=a.train_head,
+                                  skip_anchors=skip_anchors).to(device).train()
     parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
     builder = load_author_dataset_builder(a.adaface_repo)
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
@@ -170,6 +183,8 @@ def main():
         dist.barrier()
     step, epoch, skipped_teacher, skipped_student = 0, 0, 0, 0
     best_score, previous_mix = -math.inf, a.initial_mix
+    previous_skip_mix = 0. if a.skip_transition_steps else 1.
+    skip_transition_holds = 0
     completed = False
 
     def save_model(path, evaluation=None):
@@ -179,6 +194,7 @@ def main():
                      'encoder_evidence': encoder_evidence,
                      'equalization': equalization,
                      'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
+                     'skip_transition_at_training': previous_skip_mix,
                      'pure_student_evaluation': evaluation, 'config': config}, path)
 
     try:
@@ -203,14 +219,26 @@ def main():
                     continue
                 intended = max(a.initial_mix, mixing_fraction(step, a.local_steps, a.ramp_steps))
                 mix = min(intended, previous_mix+1/max(1, a.ramp_steps))
+                skip_mix = (min((step+1)/a.skip_transition_steps, 1.,
+                                previous_skip_mix+1/a.skip_transition_steps) if a.skip_transition_steps else 1.)
                 if a.screen_student_batches:
                     with torch.no_grad():
-                        probe_output, probe_layers, probe_peaks = recovery(images, states, mix)
+                        probe_output, probe_layers, probe_peaks = recovery(images, states, mix, skip_mix)
                         probe_loss = distillation_loss(probe_output, target, probe_layers,
                                                        a.feature_weight, a.embedding_weight, a.nmse_weight)[0]
                         probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
                     if world > 1:
                         dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
+                    if not probe_ok.item() and skip_mix > previous_skip_mix:
+                        skip_mix = previous_skip_mix
+                        with torch.no_grad():
+                            probe_output, probe_layers, probe_peaks = recovery(images, states, mix, skip_mix)
+                            probe_loss = distillation_loss(probe_output, target, probe_layers,
+                                                           a.feature_weight, a.embedding_weight, a.nmse_weight)[0]
+                            probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
+                        if world > 1:
+                            dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
+                        skip_transition_holds += 1
                     if not probe_ok.item():
                         # No DDP forward/backward has started and BN statistics
                         # are fixed. Do not repair invalid outputs or use their gradients.
@@ -222,7 +250,7 @@ def main():
                             raise FloatingPointError('too many unsafe student batches')
                         continue
                 optimizer.zero_grad(set_to_none=True)
-                output, layer_losses, peaks = parallel(images, states, mix)
+                output, layer_losses, peaks = parallel(images, states, mix, skip_mix)
                 loss, cosine, nmse = distillation_loss(output, target, layer_losses,
                                                       a.feature_weight, a.embedding_weight, a.nmse_weight)
                 finite = torch.stack([torch.isfinite(loss), torch.isfinite(peaks).all()]).all().int()
@@ -243,6 +271,7 @@ def main():
                 optimizer.step()
                 step += 1
                 previous_mix = mix
+                previous_skip_mix = skip_mix
                 if step == 1 or step % 50 == 0:
                     metrics = torch.cat([torch.stack([loss.detach(), layer_losses.mean().detach(), cosine.detach(),
                                                      nmse.detach(), grad.detach(), peaks.max()]),
@@ -254,6 +283,7 @@ def main():
                         row = dict(zip(('loss', 'feature_loss', 'cosine_loss', 'nmse', 'grad_norm', 'peak'),
                                        metrics[:6].cpu().tolist()))
                         row.update(step=step, mix=mix, lr=optimizer.param_groups[0]['lr'])
+                        row.update(skip_transition=skip_mix, skip_transition_holds=skip_transition_holds)
                         row['block_relative_error'] = metrics[6:].cpu().tolist()
                         print(json.dumps(row), flush=True)
                         with (a.output/'metrics.jsonl').open('a') as stream:
@@ -273,6 +303,7 @@ def main():
                         score = min(results[name]['accuracy']-reference['results'][name]['accuracy']
                                     for name in names) if valid else -math.inf
                         evaluation = {'step': step, 'mix_at_training': mix,
+                                      'skip_transition_at_training': previous_skip_mix,
                                       'pure_cyclic_forward': True, 'results': results,
                                       'qat_enabled': student.qat_enabled,
                                       'worst_accuracy_gap': score if valid else None,
@@ -288,6 +319,7 @@ def main():
                         atomic_save({'state_dict': cpu_state(student), 'optimizer': optimizer.state_dict(),
                                      'step': step, 'config': config, 'best_score': best_score,
                                      'mix': mix, 'skipped_teacher_batches': skipped_teacher,
+                                     'skip_transition': previous_skip_mix,
                                      'skipped_student_batches': skipped_student}, a.output/'last.pt')
                         achieved.fill_(not a.no_early_stop and valid and score >= -a.tolerance)
                         print(json.dumps({'verification_step': step, 'mix': mix,
@@ -304,6 +336,7 @@ def main():
         if rank == 0:
             (a.output/'status.json').write_text(json.dumps(
                 {'target_achieved': completed, 'steps': step, 'skipped_teacher_batches': skipped_teacher,
+                 'skip_transition': previous_skip_mix, 'skip_transition_holds': skip_transition_holds,
                  'skipped_student_batches': skipped_student,
                  'best_worst_accuracy_gap': best_score if math.isfinite(best_score) else None}, indent=2))
     finally:

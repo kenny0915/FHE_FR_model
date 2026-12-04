@@ -97,3 +97,29 @@ def test_teacher_forcing_is_training_only_and_pure_endpoint_matches_model():
     loss.backward()
     assert all(value.grad is not None and torch.isfinite(value.grad).all()
                for name, value in student.named_parameters() if name.startswith('blocks.'))
+
+
+def test_training_only_skip_transition_starts_at_teacher_and_ends_at_direct_add():
+    teacher, student = models()
+    with torch.no_grad():
+        for i, block in enumerate(teacher.blocks):
+            block.s0.uniform_(.7, .9)
+            block.s1.uniform_(-.1, .2)
+            block.bn3.weight.fill_(.2)
+            student.blocks[i].bn3.weight.fill_(.2)
+    anchors = [(block.s0.detach(), block.s1.detach()) for block in teacher.blocks]
+    wrapper = ProgressiveStudent(student, skip_anchors=anchors)
+    x = torch.randn(2, 3, 112, 112)
+    target, states = teacher_features(teacher, x)
+    weighted, _, _ = wrapper(x, states, 1., 0.)
+    torch.testing.assert_close(weighted, target, atol=0, rtol=0)
+    direct, _, _ = wrapper(x, states, 1., 1.)
+    torch.testing.assert_close(direct, student(x), atol=0, rtol=0)
+    assert not any('anchor' in key or key.endswith(('.s0', '.s1')) for key in student.state_dict())
+    assert '_skip_anchors' in wrapper.state_dict()
+    output, losses, _ = wrapper(x, states, 1., .5)
+    (output.square().mean()+losses.mean()).backward()
+    assert all(torch.isfinite(parameter.grad).all() for parameter in student.parameters()
+               if parameter.grad is not None)
+    with pytest.raises(ValueError, match='transition'):
+        ProgressiveStudent(student)(x, states, 1., .5)

@@ -29,11 +29,18 @@ def mixing_fraction(step, local_steps, ramp_steps):
 
 
 class ProgressiveStudent(nn.Module):
-    def __init__(self, student, freeze_endpoints=True, allow_qat=False, train_head=False):
+    def __init__(self, student, freeze_endpoints=True, allow_qat=False, train_head=False,
+                 skip_anchors=None):
         super().__init__()
         if student.qat_enabled and not allow_qat:
             raise ValueError('QAT requires an explicit allow_qat=True training wrapper')
         self.student = student
+        if skip_anchors is not None:
+            if len(skip_anchors) != len(student.blocks) or student.export_metadata().get('skip_parameters') is not False:
+                raise ValueError('skip transition requires one fixed anchor pair per unweighted block')
+            self.register_buffer('_skip_anchors', torch.stack([torch.stack(pair) for pair in skip_anchors]))
+        else:
+            self.register_buffer('_skip_anchors', None)
         if freeze_endpoints:
             for name in ('conv1', 'bn1', 'prelu', 'bn2', 'fc', 'features'):
                 getattr(student, name).requires_grad_(False)
@@ -43,9 +50,11 @@ class ProgressiveStudent(nn.Module):
             for name in ('bn2', 'fc', 'features'):
                 getattr(student, name).requires_grad_(True)
 
-    def forward(self, images, states, mix):
+    def forward(self, images, states, mix, skip_mix=1.):
         if not 0 <= mix <= 1 or len(states) != len(self.student.blocks)+1:
             raise ValueError('invalid teacher mixing fraction or state count')
+        if not 0 <= skip_mix <= 1 or (skip_mix != 1 and self._skip_anchors is None):
+            raise ValueError('skip transition requires fixed training anchors and a fraction in [0,1]')
         student = self.student
         pad = (0, student.packed_side-student.real_side, 0, student.packed_side-student.real_side)
         def pack(state):
@@ -62,7 +71,13 @@ class ProgressiveStudent(nn.Module):
             teacher_prev = torch.zeros_like(x) if i == 0 else pack(states[i-1])
             inp = mix*x+(1-mix)*teacher_x
             previous = mix*prev+(1-mix)*teacher_prev
-            out = block(inp, previous)
+            if skip_mix < 1:
+                weights = self._skip_anchors[i]
+                weighted = weights[0][None, :, None, None]*inp+weights[1][None, :, None, None]*previous
+                block_input = (1-skip_mix)*weighted+skip_mix*(inp+previous)
+                out = block.forward_input(block_input)
+            else:
+                out = block(inp, previous)
             target = pack(states[i+1])
             # Padding is a loss target only. Forward keeps all 64 positions live.
             loss = (out-target).square().mean()/target.square().mean().clamp_min(1e-6)

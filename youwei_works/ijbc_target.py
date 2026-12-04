@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
-           required_weight_scale_bits=None):
+           required_weight_scale_bits=None, require_qat=True, require_unweighted_skip=False):
     counts = report['counts']
     invalid = counts['invalid_sources']
     points = (report['tar_at_far'] if report['valid_unmodified_embeddings'] else
@@ -23,6 +23,12 @@ def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
         'tar_at_least_target': tar is not None and minimum_tar <= tar <= 100,
         'actual_far_within_target': actual_far is not None and 0 <= actual_far <= far,
     }
+    if not require_qat:
+        checks.pop('qat_enabled')
+        checks['floating_recovery'] = report.get('qat_enabled') is False
+    if require_unweighted_skip:
+        checks['unweighted_skip'] = (report.get('skip_mode') == 'current_plus_previous'
+                                     and report.get('skip_parameters') is False)
     if required_weight_scale_bits is not None:
         if report.get('skip_mode') == 'current_plus_previous':
             ledger = report.get('budget') or {}
@@ -36,6 +42,7 @@ def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
     return {'target_achieved': all(checks.values()), 'checks': checks,
             'minimum_tar_percent': minimum_tar, 'requested_far': far,
             'required_weight_scale_bits': required_weight_scale_bits,
+            'require_qat': require_qat, 'require_unweighted_skip': require_unweighted_skip,
             'maximum_invalid_sources_inclusive': maximum_invalid_sources,
             'tar_percent': tar, 'actual_far': actual_far, 'invalid_sources': invalid,
             'nonfinite_augmented_embeddings': counts['nonfinite_augmented_embeddings'],
@@ -60,11 +67,17 @@ def main():
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--weight-scale-bits', type=int)
+    parser.add_argument('--floating-recovery', action='store_true')
+    parser.add_argument('--require-unweighted-skip', action='store_true')
+    parser.add_argument('--require-pass', action='store_true', help='exit3 after writing a failed target report')
     args = parser.parse_args()
-    result = assess(json.loads(args.report.read_text()), required_weight_scale_bits=args.weight_scale_bits)
+    result = assess(json.loads(args.report.read_text()), required_weight_scale_bits=args.weight_scale_bits,
+                    require_qat=not args.floating_recovery, require_unweighted_skip=args.require_unweighted_skip)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     print(json.dumps(result, allow_nan=False))
+    if args.require_pass and not result['target_achieved']:
+        raise SystemExit(3)
 
 
 if __name__ == '__main__':

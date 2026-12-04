@@ -699,3 +699,23 @@ PW1常數1、PW2與BN affine參數實現初始線性分支，沒有新增inferen
 non-finite source images<50。FP/QAT與teacher-forcing比例會保存在各checkpoint及
 報告，不能將teacher-forced的training loss當作純推論的辨識率。
 三層encoder scale乘積為2^28，尚不代表已驗證完整HE RNS/rescale/BTS排程。
+
+第一個直接替換／teacher-forcing恢復試跑 `968904` 在step4631附近達到100個
+unsafe student batches後停止；step2500的五組純推論皆為非有限輸出，不能報accuracy。
+256張訓練影像的affine初始化在純推論沒有non-finite，但mean embedding cosine僅約0.0073，
+因此也不能當作已保留辨識率。兩者作為恢復困難的實驗證據保留，不取代weighted baseline。
+
+另加入 **training-only skip transition**：固定來源s0/s1作為training wrapper的buffers，
+以alpha從0逐步變成1：`(1-alpha)*(s0*current+s1*previous)+alpha*(current+previous)`。
+它不在student模型的state中，不能匯出為inference skip。alpha=0與原weighted模型相同，
+alpha=1與純直接相加模型相同，兩端均有測試。若增加alpha的preflight不安全，先在
+前一個安全alpha繼續訓練；不以修補非有限值進行backprop。實際alpha及hold次數寫入metrics、
+checkpoint及status。驗證始終跑純直接相加圖，並不使用當下training alpha。
+
+`scripts/slurm_unweighted_youwei_pipeline.sh` 可依序執行20k FP updates（12k skip
+transition，其餘為純直接skip）、完整IJB-C、三層28-bit calibration、2k QAT、完整IJB-C
+與CUDA integer export/check。**只有FP的純直接skip在完整IJB-C達到TAR>=96%、
+invalid source images<50，才自動開始QAT**；未達標會保存float assessment並停止該流程。
+FAR與來源歸零政策同baseline。QAT初始PW2/DW/PW1 bits=2/20/6，沒有skip scale。
+此流程的stage checkpoints分別在`RUN_ROOT/float`、`RUN_ROOT/qat`；最終score在
+`float_ijbc/report.json`、`qat_ijbc/report.json`，不把FP與QAT分數混為一談。

@@ -44,6 +44,12 @@ fi
 if [[ "${UNWEIGHTED_SKIP:-0}" == 1 ]]; then
     extra+=(--unweighted-skip)
 fi
+if [[ "${SKIP_TRANSITION_STEPS:-0}" != 0 ]]; then
+    extra+=(--skip-transition-steps "$SKIP_TRANSITION_STEPS")
+    if [[ -n "${SKIP_ANCHOR:-}" ]]; then
+        extra+=(--skip-anchor "$SKIP_ANCHOR")
+    fi
+fi
 if [[ "${FOLDED_MASKS:-0}" == 1 ]]; then
     extra+=(--folded-masks --folded-skip-bits "${FOLDED_SKIP_BITS:-17}"
             --rescale-proxy-bits "${RESCALE_PROXY_BITS:-0}")

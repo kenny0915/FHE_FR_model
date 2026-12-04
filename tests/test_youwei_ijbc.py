@@ -172,3 +172,30 @@ def test_unweighted_target_requires_three_factor_budget_and_fixed_skip():
     report['skip_parameters'] = False
     report['budget']['dw_bits'] = 21
     assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+
+
+def test_float_recovery_gate_does_not_silently_accept_qat_weighted_or_partial_results():
+    report = target_report(tar=96.1)
+    report.update(qat_enabled=False, skip_mode='current_plus_previous', skip_parameters=False)
+    assert assess(report, require_qat=False, require_unweighted_skip=True)['target_achieved']
+    assert not assess(report)['target_achieved']
+    for key, value in (('qat_enabled', True), ('skip_parameters', True), ('complete', False)):
+        changed = {**report, key: value}
+        assert not assess(changed, require_qat=False, require_unweighted_skip=True)['target_achieved']
+
+
+def test_float_recovery_cli_records_failure_and_exits_before_qat(tmp_path):
+    import subprocess
+    import sys
+    report = target_report(tar=95.)
+    report.update(qat_enabled=False, skip_mode='current_plus_previous', skip_parameters=False)
+    source, output = tmp_path/'report.json', tmp_path/'assessment.json'
+    source.write_text(json.dumps(report))
+    command = [sys.executable, '-m', 'youwei_works.ijbc_target', '--report', str(source),
+               '--output', str(output), '--floating-recovery', '--require-unweighted-skip', '--require-pass']
+    failed = subprocess.run(command, capture_output=True, text=True)
+    assert failed.returncode == 3 and json.loads(output.read_text())['target_achieved'] is False
+    report['zero_invalid_source_diagnostic_tar_at_far']['0.0001']['tar_percent'] = 96.1
+    source.write_text(json.dumps(report))
+    passed = subprocess.run(command, capture_output=True, text=True)
+    assert passed.returncode == 0 and json.loads(output.read_text())['target_achieved'] is True

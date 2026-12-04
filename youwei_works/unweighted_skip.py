@@ -16,6 +16,10 @@ class UnweightedBlock(CyclicQATBlock):
 
     def forward(self, x, prev=None):
         inp = x if prev is None else x+prev
+        return self.forward_input(inp)
+
+    def forward_input(self, inp):
+        """Existing branch; training-only skip homotopy may supply its input."""
         params = self.effective_parameters()
         dw, bias = params['dw']
         dw = CKKSChannelCodec.quantize(dw.T, self.budget.scale('dw'), self.qat_enabled).T
