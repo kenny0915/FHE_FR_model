@@ -1,0 +1,59 @@
+{
+  "objective": {
+    "minimum_tar_percent_exclusive": 96,
+    "requested_far": 0.0001,
+    "maximum_nonfinite_source_images_inclusive": 49,
+    "conv": "1D cyclic64",
+    "shared_scale_bits": [
+      "skip",
+      "dw",
+      "pw1",
+      "pw2"
+    ],
+    "shared_scale_product": 268435456
+  },
+  "allocation": {
+    "skip_bits": 17,
+    "dw_bits": 3,
+    "pw1_bits": 6,
+    "pw2_bits": 2,
+    "total_bits": 28,
+    "folded_dw_mask_bits": 20
+  },
+  "source_checkpoint": "work_dirs/youwei_ijbc_qat_budget28_2_20_6_001/student_final.pt",
+  "source_sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9",
+  "code_commit": "d069073",
+  "encoder_evidence": "outputs/youwei_encoder_check_folded_20261204.json",
+  "tests_passed": 49,
+  "jobs": [
+    {
+      "training": 968686,
+      "evaluation": 968690,
+      "output": "work_dirs/youwei_folded28_encoding_001",
+      "ijbc_output": "work_dirs/youwei_ijbc_folded28_encoding_001",
+      "steps": 1000,
+      "seed": 55,
+      "lr": 2e-06,
+      "rescale_proxy_bits": 0
+    },
+    {
+      "training": 968697,
+      "evaluation": 968699,
+      "output": "work_dirs/youwei_folded28_proxy_001",
+      "ijbc_output": "work_dirs/youwei_ijbc_folded28_proxy_001",
+      "steps": 1000,
+      "seed": 56,
+      "lr": 2e-06,
+      "rescale_proxy_bits": 28
+    }
+  ],
+  "status": "both training jobs running with finite first-step loss and gradients; no IJB-C result yet",
+  "rescale_scope": "Optional constant-scale cleartext message coefficient rounding at W12 operation positions; not true RNS ciphertext rescale, dynamic HE schedule, key switching or BTS error simulation.",
+  "cancelled_pending_jobs": [
+    {
+      "training": 968687,
+      "evaluation": 968691,
+      "reason": "Resubmitted before execution with explicit192GiB memory and35-minute limit to fit backfill."
+    }
+  ]
+}
