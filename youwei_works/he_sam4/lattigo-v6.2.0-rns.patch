@@ -1,0 +1,69 @@
+--- a/core/rlwe/evaluator_gadget_product.go
++++ b/core/rlwe/evaluator_gadget_product.go
+@@ -25,7 +25,13 @@
+ 	defer poolQP.RecycleBuffPolyQP(buffQP2)
+ 
+ 	ctTmp := &Element[ringqp.Poly]{}
+-	ctTmp.Value = []ringqp.Poly{{Q: ct.Value[0], P: (*buffQP1).P}, {Q: ct.Value[1], P: (*buffQP2).P}}
++	if gadgetCt.BaseTwoDecomposition == 0 {
++		// Keep the RNS gadget numerator distinct from the ModDown destination.
++		ctTmp.Value = []ringqp.Poly{*buffQP1, *buffQP2}
++	} else {
++		// Preserve the existing scratch layout for bit-decomposition keys.
++		ctTmp.Value = []ringqp.Poly{{Q: ct.Value[0], P: (*buffQP1).P}, {Q: ct.Value[1], P: (*buffQP2).P}}
++	}
+ 	ctTmp.MetaData = ct.MetaData
+ 
+ 	if err := eval.GadgetProductLazy(levelQ, cx, gadgetCt, ctTmp); err != nil {
+--- a/ring/basis_extension.go
++++ b/ring/basis_extension.go
+@@ -244,14 +244,17 @@
+ 	buffQ := poolQ.GetBuffPoly()
+ 	defer poolQ.RecycleBuffPoly(buffQ)
+ 
+-	ringP.INTTLazy(p1P, *buffP)
++	ringP.INTT(p1P, *buffP)
+ 	be.ModUpPtoQ(levelP, levelQ, *buffP, *buffQ)
+-	ringQ.NTTLazy(*buffQ, *buffQ)
+-
+-	// Finally, for each level of p1 (and the buffer since they now share the same basis) we compute p2 = (P^-1) * (p1 - buff) mod Q
++	ringQ.NTT(*buffQ, *buffQ)
++
++	// Reduce both operands before subtracting. The signed difference is
++	// represented canonically even if the caller supplies a lazy Q residue.
+ 	for i, s := range ringQ.SubRings[:levelQ+1] {
+-		// Then for each coefficient we compute (P^-1) * (p1[i][j] - buff[i][j]) mod qi
+-		s.SubThenMulScalarMontgomeryTwoModulus(buffQ.Coeffs[i], p1Q.Coeffs[i], s.Modulus-modDownConstants[i], p2Q.Coeffs[i])
++		out := p2Q.Coeffs[i]
++		s.Reduce(p1Q.Coeffs[i], out)
++		s.Sub(out, buffQ.Coeffs[i], out)
++		s.MulScalarMontgomery(out, modDownConstants[i], out)
+ 	}
+ }
+ 
+--- a/ring/scaling.go
++++ b/ring/scaling.go
+@@ -107,7 +107,7 @@
+ 	buff1 := r.pool.GetBuffUintArray()
+ 	defer r.pool.RecycleBuffUintArray(buff1)
+ 
+-	r.SubRings[level].INTTLazy(p0.Coeffs[level], *buff0)
++	r.SubRings[level].INTT(p0.Coeffs[level], *buff0)
+ 
+ 	// Center by (p-1)/2
+ 	pHalf := (r.SubRings[level].Modulus - 1) >> 1
+@@ -116,8 +116,12 @@
+ 
+ 	for i, s := range r.SubRings[:level] {
+ 		s.AddScalarLazy(*buff0, s.Modulus-BRedAdd(pHalf, s.Modulus, s.BRedConstant), *buff1)
+-		s.NTTLazy(*buff1, *buff1)
+-		s.SubThenMulScalarMontgomeryTwoModulus(*buff1, p0.Coeffs[i], r.RescaleConstants[level-1][i], p1.Coeffs[i])
++		s.Reduce(*buff1, *buff1)
++		s.NTT(*buff1, *buff1)
++		out := p1.Coeffs[i]
++		s.Reduce(p0.Coeffs[i], out)
++		s.Sub(*buff1, out, out)
++		s.MulScalarMontgomery(out, r.RescaleConstants[level-1][i], out)
+ 	}
+ }
+ 

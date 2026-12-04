@@ -1,0 +1,57 @@
+{
+  "checkpoint_sha256": "40d090be550b993a6a25313088801bdaf44c31cb612cfabd61f2401364ed6eb9",
+  "scope": "frozen QAT checkpoint, deterministic single-source IJB-C template sample",
+  "seed": 20261204,
+  "sources": 128,
+  "positives": 64,
+  "negatives": 256,
+  "flip_fusion": true,
+  "folded_mask_ste_gradient_check": true,
+  "variants": {
+    "baseline": {
+      "nonfinite_sources": 0,
+      "first_bad_block": {},
+      "auc": 0.99951171875,
+      "tar_at_far_at_most_1pct": 0.984375,
+      "observed_far": 0.0078125,
+      "mean_cosine_to_baseline": 1.0
+    },
+    "unweighted_sum": {
+      "nonfinite_sources": 128,
+      "first_bad_block": {
+        "6": 128
+      }
+    },
+    "identity": {
+      "nonfinite_sources": 128,
+      "first_bad_block": {
+        "7": 120,
+        "8": 8
+      }
+    },
+    "weighted_folded_D22": {
+      "nonfinite_sources": 0,
+      "first_bad_block": {},
+      "auc": 0.99957275390625,
+      "tar_at_far_at_most_1pct": 1.0,
+      "observed_far": 0.0078125,
+      "mean_cosine_to_baseline": 0.9998123645782471
+    },
+    "weighted_folded_D24": {
+      "nonfinite_sources": 0,
+      "first_bad_block": {},
+      "auc": 0.99951171875,
+      "tar_at_far_at_most_1pct": 0.984375,
+      "observed_far": 0.0078125,
+      "mean_cosine_to_baseline": 0.9999842047691345
+    },
+    "weighted_folded_D26": {
+      "nonfinite_sources": 0,
+      "first_bad_block": {},
+      "auc": 0.99951171875,
+      "tar_at_far_at_most_1pct": 0.984375,
+      "observed_far": 0.0078125,
+      "mean_cosine_to_baseline": 0.9999990463256836
+    }
+  }
+}

@@ -604,3 +604,7 @@ IJB-C 測試 7 項通過；Slurm scripts 通過 shell syntax 檢查。
 這是原版 QAT 模型的等價 28-bit weight-scale 配置，**未新增 QAT optimizer updates**。
 初步 4/15/9-bit calibration（job `898655`）與額外 float recovery（job `898656`）
 均完成，但未用於此交付模型，也未宣稱其 IJB-C 成績。
+
+### Folded-mask 小樣本與 SAM4 HE 排程
+
+見 [SAM4 HE 評估與實驗](he_sam4/README.md)，包含小樣本 A/B、執行器與 rescale 重現指令。
