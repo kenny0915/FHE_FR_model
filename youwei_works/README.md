@@ -721,6 +721,17 @@ FAR與來源歸零政策同baseline。QAT初始PW2/DW/PW1 bits=2/20/6，沒有sk
 `float_ijbc/report.json`、`qat_ijbc/report.json`，不把FP與QAT分數混為一談。
 
 本輪紀錄見 [`validation/unweighted_skip_recovery_20261204.json`](validation/unweighted_skip_recovery_20261204.json)。
-目前affine恢復組968995／IJB-C969015，以及逐步移除skip權重的完整流程969013已提交排隊。
-尚未有成功恢復的unweighted完整IJB-C結果，也尚未啟動unweighted QAT；不能將先前
-weighted/folded模型的96%以上TAR當成這個新架構的成績。
+兩個後續恢復試跑均已提前失敗，沒有跑滿預定steps：
+
+- affine恢復968995（5m39s）：最後logged step3850，之後gradient總L2 norm為non-finite，
+  `clip_grad_norm_(error_if_nonfinite=True)`停止。最後儲存的checkpoint實際是step2000，
+  五組純forward驗證有1960/62000個non-finite fused embeddings：LFW47、CFP-FP1065、
+  AgeDB540、CPLFW128、CALFW180；accuracy皆為null。IJB-C969015因依賴失敗而取消。
+- 逐步移除權重969013（2m39s）：step1207時unsafe student batches累積到101而停止；
+  最後logged step1200的skip transition只有0.1，尚未到純直接skip。未到第一次checkpoint，
+  完整IJB-C與條件式QAT均未執行。
+
+目前仍沒有成功恢復的unweighted accuracy／完整IJB-C結果，也沒有unweighted QAT成果。
+失敗發生在FP恢復，不能歸因於QAT量化，也不能將weighted/folded模型的96%以上TAR
+當成這個新架構的成績。已驗證的weighted folded-mask baseline仍為
+TAR96.04745104054814%@FAR1e-4、11張non-finite source images。
