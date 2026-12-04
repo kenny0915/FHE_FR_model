@@ -672,3 +672,30 @@ masks。Lattigo2/3/6/17/20/28-bit scale檢查共288cases、294912coefficients，
 其成績需與上述 encoding-only 達標結果分開記錄。Trainer `status.json` 的
 `target_achieved=false` 指停用的五組小驗證集early-stopping；完整IJB-C目標以
 `target_96.json` 為準。
+
+## 固定直接 skip 的恢復實驗
+
+`UnweightedQATNet` 使用 `inp=current+previous`，第一層 previous=0，
+`out=inp+PW2(DW(inp)*PW1(DW(inp)))`，bias 與 BN/gate folding 同原版。
+`s0/s1` 從 module、optimizer 及 checkpoint state 完全移除；沒有隱藏的
+skip mask、平均除以2或額外可學習 residual scale。1D cyclic64 與既有 degree-2
+product 保留。新 format 為 `youwei-cyclic-unweighted-qat-v1`，strict loader
+要求 `skip_mode=current_plus_previous`、`skip_parameters=false`。
+
+先以 `--stage cyclic --unweighted-skip` 做 FP 恢復，利用既有 training-only
+teacher forcing 從局部 block supervision 漸進到完全使用 student states。
+驗證及匯出始終使用純 current+previous forward，不使用 teacher activations。
+只有在 FP 辨識率恢復後才 calibration/QAT；PW2/DW/PW1 三個 encoder bits
+總和為28，沒有第四項 skip scale，整數匯出為每block三組共72組。
+
+另提供 `initialize_unweighted.py` 與 `slurm_initialize_youwei_unweighted.sh`：
+以256張 seeded MS1M訓練影像的 teacher states，對每層擬合
+`target-current-previous` 的 ridge affine mapping。透過原有DW identity tap、
+PW1常數1、PW2與BN affine參數實現初始線性分支，沒有新增inference operation；
+後續DW/PW1/PW2仍可學習既有quadratic function。此初始化用於改善直接替換skip
+後的數值穩定性，不代表保證保留準確率。Calibration不使用驗證集影像。
+
+兩組起點都必須做獨立小驗證集及完整IJB-C，目標仍為TAR>96%@FAR1e-4、
+non-finite source images<50。FP/QAT與teacher-forcing比例會保存在各checkpoint及
+報告，不能將teacher-forced的training loss當作純推論的辨識率。
+三層encoder scale乘積為2^28，尚不代表已驗證完整HE RNS/rescale/BTS排程。

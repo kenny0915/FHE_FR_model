@@ -186,7 +186,8 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
     if checkpoint.get('input_order') != 'rgb':
         raise ValueError('checkpoint must declare RGB input order')
     folded = checkpoint.get('format') == 'youwei-cyclic-folded-qat-v1'
-    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded
+    unweighted = checkpoint.get('format') == 'youwei-cyclic-unweighted-qat-v1'
+    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded or unweighted
     if is_qat and checkpoint.get('codec') != CKKSChannelCodec.name:
         raise ValueError('checkpoint encoder differs from this QAT implementation')
     if is_qat and budget is not None and asdict(budget) != checkpoint['budget']:
@@ -195,6 +196,11 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
     if folded:
         from youwei_works.folded_qat import FoldedQATNet
         model_class, extra = FoldedQATNet, {'folded_policy': checkpoint['folded_policy']}
+    if unweighted:
+        from youwei_works.unweighted_skip import UnweightedQATNet
+        if checkpoint.get('skip_mode') != 'current_plus_previous' or checkpoint.get('skip_parameters') is not False:
+            raise ValueError('invalid unweighted skip metadata')
+        model_class = UnweightedQATNet
     model = model_class(arch_config=checkpoint['arch_config'], **extra,
                          budget=checkpoint.get('budget', budget),
                          qat_enabled=checkpoint.get('qat_enabled', False)

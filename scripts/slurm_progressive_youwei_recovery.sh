@@ -41,6 +41,9 @@ fi
 if [[ "${COORDINATE_GRAD_CLIP:-0}" == 1 ]]; then
     extra+=(--coordinate-grad-clip)
 fi
+if [[ "${UNWEIGHTED_SKIP:-0}" == 1 ]]; then
+    extra+=(--unweighted-skip)
+fi
 if [[ "${FOLDED_MASKS:-0}" == 1 ]]; then
     extra+=(--folded-masks --folded-skip-bits "${FOLDED_SKIP_BITS:-17}"
             --rescale-proxy-bits "${RESCALE_PROXY_BITS:-0}")

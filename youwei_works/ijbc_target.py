@@ -24,15 +24,15 @@ def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
         'actual_far_within_target': actual_far is not None and 0 <= actual_far <= far,
     }
     if required_weight_scale_bits is not None:
-        ledger = report.get('weighted_scale_budget') or {}
-        bits = [ledger.get(name+'_bits') for name in ('skip', 'dw', 'pw1', 'pw2')]
-        valid_bits = all(type(value) is int and value >= 0 for value in bits)
-        policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
-        checks['four_factor_shared_scale_budget'] = (valid_bits
-            and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
-        checks['folded_scales_match_four_factor_budget'] = (valid_bits
-            and policy.get('dw_bits') == bits[0]+bits[1] and policy.get('skip_bits') == bits[0]
-            and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3])
+        if report.get('skip_mode') == 'current_plus_previous':
+            ledger = report.get('budget') or {}
+            bits = [ledger.get(name+'_bits') for name in ('dw', 'pw1', 'pw2')]
+            checks['three_factor_shared_scale_budget'] = (
+                all(type(value) is int and value >= 0 for value in bits)
+                and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
+            checks['skip_is_fixed_addition'] = report.get('skip_parameters') is False
+        else:
+            _assess_weighted_budget(report, checks, required_weight_scale_bits)
     return {'target_achieved': all(checks.values()), 'checks': checks,
             'minimum_tar_percent': minimum_tar, 'requested_far': far,
             'required_weight_scale_bits': required_weight_scale_bits,
@@ -41,6 +41,18 @@ def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
             'nonfinite_augmented_embeddings': counts['nonfinite_augmented_embeddings'],
             'scoring_policy': 'zero entire invalid source contribution; retain all official templates/pairs',
             'checkpoint_sha256': report['checkpoint_sha256']}
+
+
+def _assess_weighted_budget(report, checks, required_weight_scale_bits):
+    ledger = report.get('weighted_scale_budget') or {}
+    bits = [ledger.get(name+'_bits') for name in ('skip', 'dw', 'pw1', 'pw2')]
+    valid_bits = all(type(value) is int and value >= 0 for value in bits)
+    policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
+    checks['four_factor_shared_scale_budget'] = (valid_bits
+        and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
+    checks['folded_scales_match_four_factor_budget'] = (valid_bits
+        and policy.get('dw_bits') == bits[0]+bits[1] and policy.get('skip_bits') == bits[0]
+        and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3])
 
 
 def main():

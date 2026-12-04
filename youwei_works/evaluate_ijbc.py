@@ -188,7 +188,7 @@ def score_extraction(root, output, rows, world, model_report):
               'metadata_sha256': {p.name: sha256(p) for p in sorted(meta.glob('ijbc_*.txt'))},
               'ciphertext_inference': False}
     (output/'report.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
-    if report.get('folded_policy') is not None:
+    if report.get('folded_policy') is not None or (report.get('skip_mode') is not None and report.get('qat_enabled')):
         from youwei_works.ijbc_target import assess
         target = assess(report, required_weight_scale_bits=28)
         (output/'target_96.json').write_text(json.dumps(target, indent=2, allow_nan=False)+'\n')
@@ -246,6 +246,8 @@ def main():
                         'mode': args.mode, 'qat_requested': args.qat,
                         'qat_enabled': bool(getattr(model, 'qat_enabled', False)),
                         'model_format': payload.get('format'),
+                        'skip_mode': payload.get('skip_mode'),
+                        'skip_parameters': payload.get('skip_parameters'),
                         'budget': payload.get('budget'),
                         'weighted_scale_budget': payload.get('weighted_scale_budget'),
                         'folded_policy': payload.get('folded_policy'),

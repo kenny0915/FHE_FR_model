@@ -64,6 +64,7 @@ def arguments():
     p.add_argument('--coordinate-grad-clip', action='store_true',
                    help='measure gradient clipping in the parameter coordinates before equalization')
     p.add_argument('--folded-masks', action='store_true', help='quantize both DW*skip masks and residual skip masks')
+    p.add_argument('--unweighted-skip', action='store_true', help='remove s0/s1; fixed current+previous, then recover')
     p.add_argument('--folded-dw-bits', type=int, help='default: saved DW bits; actual folded mask scale')
     p.add_argument('--folded-skip-bits', type=int, default=17)
     p.add_argument('--rescale-proxy-bits', type=int, default=0,
@@ -83,6 +84,8 @@ def arguments():
         p.error('QAT requires --encoder-evidence from verify_encoder')
     if a.folded_masks and a.stage != 'qat':
         p.error('folded masks require the QAT stage')
+    if a.folded_masks and a.unweighted_skip:
+        p.error('unweighted skips do not use folded skip masks')
     if a.output.exists():
         p.error('choose a new output directory')
     return a
@@ -105,7 +108,7 @@ def main():
     source = torch.load(a.teacher, map_location='cpu', weights_only=True)
     if source.get('input_order') != 'rgb' or source.get('qat_enabled', False):
         raise ValueError('teacher must be a floating-point RGB checkpoint')
-    if source.get('format') == 'youwei-cyclic-qat-v1':
+    if source.get('format', '').startswith('youwei-cyclic-'):
         teacher, _ = load_checkpoint(a.teacher, qat_enabled=False)
         teacher.to(device).eval()
     else:
@@ -115,6 +118,12 @@ def main():
         teacher.load_state_dict(source['state_dict'], strict=True)
     teacher.requires_grad_(False)
     student, init_payload = load_checkpoint(a.init or a.teacher, qat_enabled=a.stage == 'qat')
+    if a.unweighted_skip:
+        from youwei_works.unweighted_skip import UnweightedQATNet
+        if not isinstance(student, UnweightedQATNet):
+            student = UnweightedQATNet.from_model(student)
+    if a.folded_masks and student.export_metadata().get('skip_parameters') is False:
+        raise ValueError('cannot enable folded weighted masks on an unweighted model')
     if a.folded_masks:
         from youwei_works.folded_qat import FoldedPolicy, FoldedQATNet
         student = FoldedQATNet.from_model(student, FoldedPolicy(

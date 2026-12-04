@@ -16,9 +16,14 @@ def verify(model, payload):
         return verify_folded_export(model, payload)
     if not model.qat_enabled or not payload.get('qat_enabled'):
         raise ValueError('integer verification requires QAT-enabled model and payload')
-    for key in ('codec', 'budget', 'arch_config'):
+    metadata = model.export_metadata()
+    for key in ('codec', 'budget', 'arch_config', 'format'):
         if payload[key] != model.export_metadata()[key]:
             raise ValueError(f'export metadata mismatch: {key}')
+    if metadata.get('skip_mode') is not None:
+        for key in ('skip_mode', 'skip_parameters'):
+            if payload.get(key) != metadata[key]:
+                raise ValueError(f'export metadata mismatch: {key}')
     expected_names = {f'blocks.{i}.{name}' for i in range(len(model.blocks))
                       for name in ('dw', 'pw1', 'pw2')}
     if set(payload['layers']) != expected_names:

@@ -160,3 +160,15 @@ def test_folded_target_requires_all_four_scale_factors_and_consistent_mask_scale
     assert assess(report, required_weight_scale_bits=28)['target_achieved']
     report['folded_policy']['dw_bits'] = 21
     assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+
+
+def test_unweighted_target_requires_three_factor_budget_and_fixed_skip():
+    report = target_report(tar=96.1)
+    report.update(skip_mode='current_plus_previous', skip_parameters=False,
+                  budget=dict(pw2_bits=2, dw_bits=20, pw1_bits=6, total_bits=28))
+    assert assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['skip_parameters'] = True
+    assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['skip_parameters'] = False
+    report['budget']['dw_bits'] = 21
+    assert not assess(report, required_weight_scale_bits=28)['target_achieved']
