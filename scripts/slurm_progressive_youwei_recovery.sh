@@ -5,6 +5,7 @@
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=96
 #SBATCH --gres=gpu:8
+#SBATCH --mem=192G
 #SBATCH --time=04:00:00
 #SBATCH --output=logs/youwei-progressive-%j.out
 #SBATCH --error=logs/youwei-progressive-%j.err

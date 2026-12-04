@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 
 
-def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49):
+def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49,
+           required_weight_scale_bits=None):
     counts = report['counts']
     invalid = counts['invalid_sources']
     points = (report['tar_at_far'] if report['valid_unmodified_embeddings'] else
@@ -22,8 +23,19 @@ def assess(report, minimum_tar=96., far=1e-4, maximum_invalid_sources=49):
         'tar_at_least_target': tar is not None and minimum_tar <= tar <= 100,
         'actual_far_within_target': actual_far is not None and 0 <= actual_far <= far,
     }
+    if required_weight_scale_bits is not None:
+        ledger = report.get('weighted_scale_budget') or {}
+        bits = [ledger.get(name+'_bits') for name in ('skip', 'dw', 'pw1', 'pw2')]
+        valid_bits = all(type(value) is int and value >= 0 for value in bits)
+        policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
+        checks['four_factor_shared_scale_budget'] = (valid_bits
+            and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
+        checks['folded_scales_match_four_factor_budget'] = (valid_bits
+            and policy.get('dw_bits') == bits[0]+bits[1] and policy.get('skip_bits') == bits[0]
+            and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3])
     return {'target_achieved': all(checks.values()), 'checks': checks,
             'minimum_tar_percent': minimum_tar, 'requested_far': far,
+            'required_weight_scale_bits': required_weight_scale_bits,
             'maximum_invalid_sources_inclusive': maximum_invalid_sources,
             'tar_percent': tar, 'actual_far': actual_far, 'invalid_sources': invalid,
             'nonfinite_augmented_embeddings': counts['nonfinite_augmented_embeddings'],
@@ -35,8 +47,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--weight-scale-bits', type=int)
     args = parser.parse_args()
-    result = assess(json.loads(args.report.read_text()))
+    result = assess(json.loads(args.report.read_text()), required_weight_scale_bits=args.weight_scale_bits)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, allow_nan=False)+'\n')
     print(json.dumps(result, allow_nan=False))

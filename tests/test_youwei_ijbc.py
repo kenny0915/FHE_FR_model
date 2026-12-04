@@ -144,3 +144,19 @@ def test_ijbc_target_uses_tar_and_strictly_fewer_than_50_source_images():
     report['qat_enabled'] = True
     report['counts']['source_images'] -= 1
     assert not assess(report)['target_achieved']
+
+
+def test_folded_target_requires_all_four_scale_factors_and_consistent_mask_scales():
+    report = target_report(tar=96.1)
+    assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['weighted_scale_budget'] = dict(skip_bits=17, dw_bits=3, pw1_bits=6, pw2_bits=2, total_bits=28)
+    report['folded_policy'] = dict(dw_bits=20, skip_bits=17)
+    report['budget'] = dict(dw_bits=20, pw1_bits=6, pw2_bits=2, total_bits=28)
+    assert assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['weighted_scale_budget']['skip_bits'] = 18
+    assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['weighted_scale_budget']['dw_bits'] = 2
+    report['folded_policy']['skip_bits'] = 18
+    assert assess(report, required_weight_scale_bits=28)['target_achieved']
+    report['folded_policy']['dw_bits'] = 21
+    assert not assess(report, required_weight_scale_bits=28)['target_achieved']

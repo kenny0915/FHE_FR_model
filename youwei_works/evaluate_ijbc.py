@@ -188,6 +188,10 @@ def score_extraction(root, output, rows, world, model_report):
               'metadata_sha256': {p.name: sha256(p) for p in sorted(meta.glob('ijbc_*.txt'))},
               'ciphertext_inference': False}
     (output/'report.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
+    if report.get('folded_policy') is not None:
+        from youwei_works.ijbc_target import assess
+        target = assess(report, required_weight_scale_bits=28)
+        (output/'target_96.json').write_text(json.dumps(target, indent=2, allow_nan=False)+'\n')
     print(json.dumps(report, allow_nan=False), flush=True)
 
 
