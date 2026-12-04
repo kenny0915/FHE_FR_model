@@ -40,6 +40,16 @@ fi
 if [[ "${COORDINATE_GRAD_CLIP:-0}" == 1 ]]; then
     extra+=(--coordinate-grad-clip)
 fi
+if [[ "${FOLDED_MASKS:-0}" == 1 ]]; then
+    extra+=(--folded-masks --folded-skip-bits "${FOLDED_SKIP_BITS:-17}"
+            --rescale-proxy-bits "${RESCALE_PROXY_BITS:-0}")
+    if [[ -n "${FOLDED_DW_BITS:-}" ]]; then
+        extra+=(--folded-dw-bits "$FOLDED_DW_BITS")
+    fi
+    if [[ "${FOLDED_RAW_DW:-0}" == 1 ]]; then
+        extra+=(--folded-raw-dw)
+    fi
+fi
 if [[ "${STAGE:-cyclic}" == qat && "${EVAL_INIT:-0}" == 1 ]]; then
     CUDA_VISIBLE_DEVICES=0 "$PYTHON" -m youwei_works.evaluate_verification \
         --checkpoint "${INIT:-$TEACHER}" --mode cyclic --qat on --report-invalid \

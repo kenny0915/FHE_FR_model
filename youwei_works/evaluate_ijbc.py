@@ -241,6 +241,11 @@ def main():
                         'checkpoint_sha256': sha256(args.checkpoint), 'checkpoint_step': payload.get('step'),
                         'mode': args.mode, 'qat_requested': args.qat,
                         'qat_enabled': bool(getattr(model, 'qat_enabled', False)),
+                        'model_format': payload.get('format'),
+                        'budget': payload.get('budget'),
+                        'weighted_scale_budget': payload.get('weighted_scale_budget'),
+                        'folded_policy': payload.get('folded_policy'),
+                        'rescale_simulation': payload.get('rescale_simulation'),
                         'world_size': world, 'torch_version': str(torch.__version__)}
         if world > 1:
             dist.barrier()

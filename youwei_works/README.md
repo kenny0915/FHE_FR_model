@@ -608,3 +608,31 @@ IJB-C 測試 7 項通過；Slurm scripts 通過 shell syntax 檢查。
 ### Folded-mask 小樣本與 SAM4 HE 排程
 
 見 [SAM4 HE 評估與實驗](he_sam4/README.md)，包含小樣本 A/B、執行器與 rescale 重現指令。
+
+### Folded-mask QAT 訓練與四項共用預算
+
+`FoldedQATNet` 保留 1D cyclic DW 與 learned weighted skip。四項預算為
+`b_skip + b_DW + b_PW1 + b_PW2 = 28`；首組採 **17/3/6/2**。
+兩套 `DW*s0`、`DW*s1` masks 各以 `2^(17+3)=2^20` encode/round，
+PW1/PW2 scales 分別為 `2^6`、`2^2`，乘積為 `2^28`。
+這裡 **DW 不會獨立用 2^3 encode**，而是與 skip 共同形成一次編碼的 folded mask。
+Residual branch 的兩個 skip masks 另以 `2^17` 編碼，依自己的支路做對齊。
+
+`budget` 保留來源模型的 DW20/PW1-6/PW2-2 reference 設定；實際四項部署帳本另存
+`weighted_scale_budget`，須以後者解讀。預設與 Go `foldedDW` 相同，先取得來源 QAT
+DW 的 decoded weights，再乘上 s0/s1，兩套 folded masks 分別編碼。
+這項 source DW projection 是權重的預處理，不是額外一次 HE plaintext multiplication。
+可用 `--folded-raw-dw` 比較直接摺疊 master weights 的版本。
+
+訓練器 `--stage qat --folded-masks` 啟用此圖；新增 checkpoint format
+`youwei-cyclic-folded-qat-v1` 與 persistent `_folded_spec`，strict reload 會核對 policy。
+`export_ckks`／`verify_integer_export` 支援兩套 DW、兩套 skip 及 PW1/PW2 masks，
+24 blocks 共 **144 組**。DW bias 只加一次，skip weights 也接受 STE 梯度。
+
+`--rescale-proxy-bits 28` 額外在 W12 的 PW1、平行 U、product 及 skip 操作位置，
+對 channel-fastest packed messages 做 encode/round/decode；BTS 切點的 U 使用 39-bit
+message scale。**這是固定 scale 的明文 message rounding surrogate，不是真實 ciphertext
+RNS rescale，也沒有模擬 key switching 或 BTS polynomial error**；不能宣稱和動態 HE
+scale 排程逐項一致。省略此旗標可得到只有 folded weight encoding 的對照組。
+新版 QAT 不會默認變更已存在的 HE executor；舊 `export_probe` 會拒絕新 format，
+避免將 unfolded golden 誤用為 folded checkpoint 的 HE 對照。

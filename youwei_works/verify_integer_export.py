@@ -11,6 +11,9 @@ from youwei_works.fft_qat import CKKSChannelCodec, signed_pointwise_diagonals
 
 @torch.no_grad()
 def verify(model, payload):
+    if payload.get('format') == 'youwei-cyclic-folded-qat-v1':
+        from youwei_works.folded_qat import verify_folded_export
+        return verify_folded_export(model, payload)
     if not model.qat_enabled or not payload.get('qat_enabled'):
         raise ValueError('integer verification requires QAT-enabled model and payload')
     for key in ('codec', 'budget', 'arch_config'):

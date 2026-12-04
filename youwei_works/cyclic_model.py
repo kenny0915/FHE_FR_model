@@ -185,12 +185,17 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
     checkpoint = torch.load(path, map_location='cpu', weights_only=True)
     if checkpoint.get('input_order') != 'rgb':
         raise ValueError('checkpoint must declare RGB input order')
-    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1'
+    folded = checkpoint.get('format') == 'youwei-cyclic-folded-qat-v1'
+    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded
     if is_qat and checkpoint.get('codec') != CKKSChannelCodec.name:
         raise ValueError('checkpoint encoder differs from this QAT implementation')
     if is_qat and budget is not None and asdict(budget) != checkpoint['budget']:
         raise ValueError('cannot change a saved QAT scale budget silently')
-    model = CyclicQATNet(arch_config=checkpoint['arch_config'],
+    model_class, extra = CyclicQATNet, {}
+    if folded:
+        from youwei_works.folded_qat import FoldedQATNet
+        model_class, extra = FoldedQATNet, {'folded_policy': checkpoint['folded_policy']}
+    model = model_class(arch_config=checkpoint['arch_config'], **extra,
                          budget=checkpoint.get('budget', budget),
                          qat_enabled=checkpoint.get('qat_enabled', False)
                          if qat_enabled is None else qat_enabled)
@@ -198,6 +203,8 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
     if is_qat and (asdict(model.budget) != checkpoint['budget']
                    or model.qat_enabled != checkpoint['qat_enabled']):
         raise ValueError('checkpoint metadata disagrees with persistent scale/mode buffers')
+    if folded and model.export_metadata()['folded_policy'] != checkpoint['folded_policy']:
+        raise ValueError('checkpoint folded metadata disagrees with persistent buffers')
     if qat_enabled is not None:
         model.set_qat(qat_enabled)
     return model, checkpoint

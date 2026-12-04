@@ -63,6 +63,12 @@ def arguments():
                    help='jointly adapt existing BN/FC/features readout affines; stem and BN statistics stay fixed')
     p.add_argument('--coordinate-grad-clip', action='store_true',
                    help='measure gradient clipping in the parameter coordinates before equalization')
+    p.add_argument('--folded-masks', action='store_true', help='quantize both DW*skip masks and residual skip masks')
+    p.add_argument('--folded-dw-bits', type=int, help='default: saved DW bits; actual folded mask scale')
+    p.add_argument('--folded-skip-bits', type=int, default=17)
+    p.add_argument('--rescale-proxy-bits', type=int, default=0,
+                   help='optional constant-scale message rounding surrogate; not true RNS rescale')
+    p.add_argument('--folded-raw-dw', action='store_true', help='fold raw DW rather than the source QAT DW')
     p.add_argument('--seed', type=int, default=42)
     a = p.parse_args()
     if min(a.steps, a.batch_size, a.eval_every, a.ramp_steps) < 1 or min(a.local_steps, a.workers) < 0:
@@ -75,6 +81,8 @@ def arguments():
         p.error('initial mixing fraction must be in [0,1]')
     if a.stage == 'qat' and a.encoder_evidence is None:
         p.error('QAT requires --encoder-evidence from verify_encoder')
+    if a.folded_masks and a.stage != 'qat':
+        p.error('folded masks require the QAT stage')
     if a.output.exists():
         p.error('choose a new output directory')
     return a
@@ -107,6 +115,14 @@ def main():
         teacher.load_state_dict(source['state_dict'], strict=True)
     teacher.requires_grad_(False)
     student, init_payload = load_checkpoint(a.init or a.teacher, qat_enabled=a.stage == 'qat')
+    if a.folded_masks:
+        from youwei_works.folded_qat import FoldedPolicy, FoldedQATNet
+        student = FoldedQATNet.from_model(student, FoldedPolicy(
+            dw_bits=student.budget.dw_bits if a.folded_dw_bits is None else a.folded_dw_bits,
+            skip_bits=a.folded_skip_bits, source_quantized=not a.folded_raw_dw,
+            rescale_proxy_bits=a.rescale_proxy_bits))
+        if student.export_metadata()['folded_linear_scale_product'] != 2**student.budget.total_bits:
+            raise ValueError('folded mask scale product differs from the requested total budget')
     if student.arch_config != teacher.arch_config:
         raise ValueError('teacher/student architecture mismatch')
     encoder_evidence = None

@@ -46,6 +46,8 @@ def export(checkpoint, image_path, output):
     if image.shape != (3, 112, 112) or not np.isfinite(image).all() or np.abs(image).max() > 1:
         raise ValueError("expected a normalized finite RGB CHW (3,112,112) .npy input in [-1,1]")
     model, saved = load_checkpoint(checkpoint)
+    if saved.get('format') == 'youwei-cyclic-folded-qat-v1':
+        raise ValueError('this legacy probe exporter builds unfolded goldens; use folded integer payloads instead')
     model.eval()
     budget = saved["budget"]
     if not model.qat_enabled or len(model.blocks) != 24 or budget["total_bits"] != 28:
