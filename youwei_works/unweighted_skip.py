@@ -1,4 +1,6 @@
 """Fixed current+previous skip, with no learned skip parameters or masks."""
+from pathlib import Path
+
 from torch import nn
 
 from youwei_works.cyclic_model import CyclicQATBlock, CyclicQATNet
@@ -41,9 +43,16 @@ class UnweightedQATNet(CyclicQATNet):
     def export_metadata(self):
         result = super().export_metadata()
         result.update(format='youwei-cyclic-unweighted-qat-v1',
+                      arch_module=str(Path(__file__).resolve()), arch_fn='iresnet50',
                       skip_mode='current_plus_previous',
                       skip_parameters=False, skip_plaintext_multiplications=0,
                       quantized='BN/gate-folded DW/PW weights; floating biases, stem/head; direct skip adds')
         result['scale_ledger']['unbudgeted'] = [value for value in result['scale_ledger']['unbudgeted']
                                                if value != 's0/s1 skip affines']
         return result
+
+
+def iresnet50(pretrained=False, progress=True, **kwargs):
+    if pretrained:
+        raise ValueError('load a supplied checkpoint explicitly')
+    return UnweightedQATNet(**kwargs)

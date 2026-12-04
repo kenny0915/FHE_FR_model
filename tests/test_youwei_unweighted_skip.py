@@ -49,6 +49,11 @@ def test_strict_reload_keeps_unweighted_graph_and_three_layer_28bit_budget(tmp_p
     assert all(item['scale_product'] == 2**28 for item in restored.budget.ledger(2)['segments'])
     x = torch.randn(2, 3, 112, 112)
     torch.testing.assert_close(restored(x), model(x), atol=0, rtol=0)
+    from youwei_works.unweighted_skip import iresnet50
+    external = iresnet50(arch_config=model.arch_config).eval()
+    external.load_state_dict(model.state_dict(), strict=True)
+    torch.testing.assert_close(external(x), model(x), atol=0, rtol=0)
+    assert external.export_metadata()['arch_module'].endswith('unweighted_skip.py')
     if qat:
         payload = restored.integer_payload()
         assert len(payload['layers']) == 6
