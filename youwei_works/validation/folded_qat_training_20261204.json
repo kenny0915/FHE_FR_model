@@ -34,7 +34,11 @@
       "steps": 1000,
       "seed": 55,
       "lr": 2e-06,
-      "rescale_proxy_bits": 0
+      "rescale_proxy_bits": 0,
+      "training_state": "COMPLETED",
+      "evaluation_state": "COMPLETED",
+      "export": 968763,
+      "export_state": "COMPLETED"
     },
     {
       "training": 968697,
@@ -44,10 +48,14 @@
       "steps": 1000,
       "seed": 56,
       "lr": 2e-06,
-      "rescale_proxy_bits": 28
+      "rescale_proxy_bits": 28,
+      "training_state": "RUNNING",
+      "evaluation_state": "PENDING",
+      "export": 968770,
+      "export_state": "PENDING"
     }
   ],
-  "status": "both training jobs running with finite first-step loss and gradients; no IJB-C result yet",
+  "status": "folded encoding QAT achieved target; message-rounding proxy trial still running",
   "rescale_scope": "Optional constant-scale cleartext message coefficient rounding at W12 operation positions; not true RNS ciphertext rescale, dynamic HE schedule, key switching or BTS error simulation.",
   "cancelled_pending_jobs": [
     {
@@ -55,5 +63,73 @@
       "evaluation": 968691,
       "reason": "Resubmitted before execution with explicit192GiB memory and35-minute limit to fit backfill."
     }
-  ]
+  ],
+  "encoding_target_achieved": true,
+  "selected_model": {
+    "path": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+    "sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
+    "format": "youwei-cyclic-folded-qat-v1",
+    "qat_enabled": true,
+    "architecture": "c512d24p16k5bs",
+    "weighted_scale_budget": {
+      "skip_bits": 17,
+      "dw_bits": 3,
+      "pw1_bits": 6,
+      "pw2_bits": 2,
+      "total_bits": 28
+    },
+    "folded_policy": {
+      "dw_bits": 20,
+      "skip_bits": 17,
+      "source_quantized": true,
+      "rescale_proxy_bits": 0
+    },
+    "folded_linear_scale_product": 268435456,
+    "source_reference_budget": {
+      "pw2_bits": 2,
+      "dw_bits": 20,
+      "pw1_bits": 6,
+      "total_bits": 28
+    },
+    "additional_qat_updates": 1000,
+    "new_inference_polynomial_degree": false,
+    "stem_head_bitwise_equal_to_original": true,
+    "all_population_bn_statistics_bitwise_equal_to_original": true,
+    "all24_dw_shape": [
+      512,
+      64
+    ],
+    "persistent_folded_spec": [
+      20,
+      17,
+      1,
+      0
+    ],
+    "rescale_simulation": "disabled"
+  },
+  "assessment": {
+    "target_achieved": true,
+    "checks": {
+      "complete_full_ijbc": true,
+      "qat_enabled": true,
+      "invalid_sources_within_allowance": true,
+      "nonfinite_sources_within_allowance": true,
+      "no_zero_templates": true,
+      "tar_at_least_target": true,
+      "actual_far_within_target": true,
+      "four_factor_shared_scale_budget": true,
+      "folded_scales_match_four_factor_budget": true
+    },
+    "minimum_tar_percent": 96.0,
+    "requested_far": 0.0001,
+    "required_weight_scale_bits": 28,
+    "maximum_invalid_sources_inclusive": 49,
+    "tar_percent": 96.04745104054814,
+    "actual_far": 9.994288612547199e-05,
+    "invalid_sources": 11,
+    "nonfinite_augmented_embeddings": 11,
+    "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+    "checkpoint_sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a"
+  },
+  "result_report": "/work/u8798807/FHE_FR_model/youwei_works/validation/folded_qat_result_20261204.json"
 }

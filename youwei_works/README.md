@@ -636,3 +636,39 @@ RNS rescale，也沒有模擬 key switching 或 BTS polynomial error**；不能�
 scale 排程逐項一致。省略此旗標可得到只有 folded weight encoding 的對照組。
 新版 QAT 不會默認變更已存在的 HE executor；舊 `export_probe` 會拒絕新 format，
 避免將 unfolded golden 誤用為 folded checkpoint 的 HE 對照。
+
+### Folded encoding QAT 首組達標（2026-12-04）
+
+從 `youwei_ijbc_qat_budget28_2_20_6_001/student_final.pt` 起跑，保留 weighted skip，
+以原始 spatial FP 模型為 teacher。四項共用 bits 為 **skip/DW/PW1/PW2=17/3/6/2**，
+兩套 folded DW masks 的實際 scale 均為 `2^20`。1000 updates、global batch256、
+LR2e-6、feature/cosine/embedding-NMSE weights0.25/1/0.1；stem/head 與所有 BN
+population statistics 保持原樣，s0/s1 可從 folded DW 與 residual skip 兩路學習。
+
+完整 IJB-C：**TAR96.04745104054814% @ requested FAR1e-4**，
+actual FAR=`9.994288612547199e-5`；non-finite 原圖7、flip4、unique source images11，
+zero templates=0。保留全部469375 sources、23124 templates、15658489 pairs，沿用
+baseline 的整張 invalid source contribution 歸零規則。原始 unmodified TAR 因有11張
+異常而為 null，以上數值是 `zero_invalid_source_diagnostic_tar_at_far`。
+
+- 模型：`work_dirs/youwei_folded28_encoding_001/student_final.pt`。
+  SHA256：`093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a`。
+- CUDA 整數 payload：同目錄 `coefficients_cuda.pt`。
+  SHA256：`0c85afca28e4669c29810fb2012e6e8f711b0856e574cf69a40fbec53e76b6cd`。
+- Full IJB-C：`work_dirs/youwei_ijbc_folded28_encoding_001/report.json`；
+  同目錄 `target_96.json` 包含四項 scale 檢查，`target_achieved=true`。
+- 詳細報告：[`validation/folded_qat_result_20261204.json`](validation/folded_qat_result_20261204.json)。
+
+Training968686、IJB-C968690、CUDA export/check968763 均完成。
+144組、53477376個整數係數與新版 CUDA runtime 完全一致，包含新增的兩套DW及兩套skip
+masks。Lattigo2/3/6/17/20/28-bit scale檢查共288cases、294912coefficients，零mismatches。
+初次focused測試49項通過，補上四項scale目標判定後的folded/IJB-C regression14項通過，
+合計50項不同測試；Slurm shell syntax通過。
+
+**此達標模型的 message-rounding proxy 關閉，不能據此宣稱真實HE rescale/BTS已驗證。**
+另有 `youwei_folded28_proxy_001`（training968697，full-IJB-C dependency968699）
+進行28-bit明文message-roundtrip對照，啟動／狀態紀錄見
+[`validation/folded_qat_training_20261204.json`](validation/folded_qat_training_20261204.json)。
+其成績需與上述 encoding-only 達標結果分開記錄。Trainer `status.json` 的
+`target_achieved=false` 指停用的五組小驗證集early-stopping；完整IJB-C目標以
+`target_96.json` 為準。
