@@ -719,3 +719,8 @@ invalid source images<50，才自動開始QAT**；未達標會保存float assess
 FAR與來源歸零政策同baseline。QAT初始PW2/DW/PW1 bits=2/20/6，沒有skip scale。
 此流程的stage checkpoints分別在`RUN_ROOT/float`、`RUN_ROOT/qat`；最終score在
 `float_ijbc/report.json`、`qat_ijbc/report.json`，不把FP與QAT分數混為一談。
+
+本輪紀錄見 [`validation/unweighted_skip_recovery_20261204.json`](validation/unweighted_skip_recovery_20261204.json)。
+目前affine恢復組968995／IJB-C969015，以及逐步移除skip權重的完整流程969013已提交排隊。
+尚未有成功恢復的unweighted完整IJB-C結果，也尚未啟動unweighted QAT；不能將先前
+weighted/folded模型的96%以上TAR當成這個新架構的成績。
