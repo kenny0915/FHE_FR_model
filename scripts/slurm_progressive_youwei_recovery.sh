@@ -23,6 +23,9 @@ export PYTHONUNBUFFERED=1
 export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export TORCH_NCCL_ASYNC_ERROR_HANDLING=1
 extra=()
+if [[ "${SMOKE_UPDATES:-0}" != 0 ]]; then
+    extra+=(--smoke-updates "$SMOKE_UPDATES")
+fi
 if [[ -n "${INIT:-}" ]]; then
     extra+=(--init "$INIT")
 fi

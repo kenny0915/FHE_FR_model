@@ -134,6 +134,20 @@ def test_loss_preflight_detects_unsafe_batch_without_building_gradients():
                for p in student.parameters() if p.requires_grad)
 
 
+def test_short_smoke_keeps_valid_full_recovery_schedule(tmp_path, monkeypatch):
+    argv = ['train', '--teacher', 'teacher.pt', '--adaface-repo', 'author', '--data-root', 'data',
+            '--validation', 'val', '--reference', 'reference.json', '--output', str(tmp_path/'new'),
+            '--steps', '6000', '--local-steps', '1000', '--ramp-steps', '3000',
+            '--skip-transition-steps', '1000', '--smoke-updates', '2']
+    monkeypatch.setattr(sys, 'argv', argv)
+    args = arguments()
+    assert args.steps == 6000 and args.smoke_updates == 2 and args.skip_transition_steps == 1000
+    assert mixing_fraction(1, args.local_steps, args.ramp_steps) == 0
+    for invalid in ('-1', '6000', '6001'):
+        monkeypatch.setattr(sys, 'argv', argv+['--smoke-updates', invalid])
+        with pytest.raises(SystemExit): arguments()
+
+
 def test_embedding_norm_loss_cannot_be_hidden_by_perfect_cosine_alignment():
     target = torch.eye(3)
     output = (2*target).requires_grad_()

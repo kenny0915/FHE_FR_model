@@ -10,6 +10,10 @@
 #SBATCH --output=logs/youwei-block-dyadic-%j.out
 #SBATCH --error=logs/youwei-block-dyadic-%j.err
 set -euo pipefail
+if [[ "${SMOKE_UPDATES:-0}" != 0 ]]; then
+    echo 'Formal recovery/QAT requires the complete schedule; run integration smoke via the progressive wrapper.' >&2
+    exit 2
+fi
 cd "${SLURM_SUBMIT_DIR:?}"
 : "${TEACHER:?verified folded QAT teacher}"
 : "${INIT:?initialized or recovered block-dyadic student}"

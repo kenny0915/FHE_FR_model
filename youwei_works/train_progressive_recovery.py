@@ -46,6 +46,8 @@ def arguments():
     p.add_argument('--reference', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--steps', type=int, default=10000)
+    p.add_argument('--smoke-updates', type=int, default=0,
+                   help='stop after this many integration updates, retaining the full planned schedule; never a recovered model')
     p.add_argument('--local-steps', type=int, default=1000)
     p.add_argument('--ramp-steps', type=int, default=4000)
     p.add_argument('--batch-size', type=int, default=32)
@@ -101,6 +103,8 @@ def arguments():
         p.error('invalid steps, batch size, ramp, evaluation interval or workers')
     if a.steps <= a.local_steps+a.ramp_steps:
         p.error('include a pure-student phase after local training and mixing ramp')
+    if a.smoke_updates < 0 or a.smoke_updates >= a.steps:
+        p.error('smoke updates must be zero or smaller than planned steps')
     if a.lr <= 0 or a.feature_weight <= 0 or a.embedding_weight < 0 or a.nmse_weight < 0 or a.tolerance < 0:
         p.error('invalid learning rate, loss weights or tolerance')
     if not 0 <= a.initial_mix <= 1:
@@ -145,6 +149,7 @@ def arguments():
 
 def main():
     a = arguments()
+    run_steps = a.smoke_updates or a.steps
     serial_weighted_sum = a.weighted_sum_dw or a.dyadic_skip
     local, rank, world = (int(os.environ.get(k, v)) for k, v in
                           (('LOCAL_RANK', '0'), ('RANK', '0'), ('WORLD_SIZE', '1')))
@@ -286,7 +291,7 @@ def main():
                      'pure_student_evaluation': evaluation, 'config': config}, path)
 
     try:
-        while step < a.steps and not completed:
+        while step < run_steps and not completed:
             sampler.set_epoch(epoch)
             for images, labels in loader:
                 extra_bits = 0
@@ -429,7 +434,7 @@ def main():
                         print(json.dumps(row), flush=True)
                         with (a.output/'metrics.jsonl').open('a') as stream:
                             stream.write(json.dumps(row)+'\n')
-                if step % a.eval_every == 0 or step == a.steps:
+                if step % a.eval_every == 0 or step == run_steps:
                     if world > 1:
                         dist.barrier()
                     achieved = torch.tensor(0, device=device)
@@ -466,7 +471,8 @@ def main():
                                      'skipped_gradient_batches': skipped_gradients}, a.output/'last.pt')
                         final_schedule = (not serial_weighted_sum
                                           or (step > a.weighted_sum_warm_steps and previous_mix == 1))
-                        achieved.fill_(not a.no_early_stop and final_schedule and valid and score >= -a.tolerance)
+                        achieved.fill_(not a.smoke_updates and not a.no_early_stop and final_schedule
+                                       and valid and score >= -a.tolerance)
                         print(json.dumps({'verification_step': step, 'mix': mix,
                                           'accuracy': {name: row['accuracy'] for name, row in results.items()},
                                           'worst_gap': score if valid else None,
@@ -475,12 +481,13 @@ def main():
                     if world > 1:
                         dist.broadcast(achieved, src=0)
                     completed = bool(achieved.item())
-                if completed or step >= a.steps:
+                if completed or step >= run_steps:
                     break
             epoch += 1
         if rank == 0:
             (a.output/'status.json').write_text(json.dumps(
-                {'target_achieved': completed, 'steps': step, 'skipped_teacher_batches': skipped_teacher,
+                {'target_achieved': completed, 'steps': step, 'smoke_only': bool(a.smoke_updates),
+                 'planned_steps': a.steps, 'skipped_teacher_batches': skipped_teacher,
                  'skip_transition': previous_skip_mix, 'skip_transition_holds': skip_transition_holds,
                  'skipped_student_batches': skipped_student,
                  'skipped_gradient_batches': skipped_gradients,
