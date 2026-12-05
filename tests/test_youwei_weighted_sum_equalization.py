@@ -1,0 +1,98 @@
+import copy
+
+import pytest
+import torch
+
+from youwei_works.cyclic_model import CyclicQATNet, load_checkpoint
+from youwei_works.fft_qat import ScaleBudget
+from youwei_works.quant_equalization import (
+    clip_coordinate_grad_norm_, optimizer_groups, rescale_product_branch,
+)
+from youwei_works.search_weighted_sum_equalization import (
+    compose_equalization, embedding_comparison, reciprocal_candidates, select_reciprocal_gain, weight_stats,
+)
+from youwei_works.weighted_sum_qat import WeightedSumPolicy, WeightedSumQATNet
+
+torch.set_num_threads(1)
+
+
+def model():
+    torch.manual_seed(82)
+    original = CyclicQATNet(arch_config='c8d1p16k3bs',
+                            budget=ScaleBudget(2, 20, 6, 28), qat_enabled=False).eval()
+    return WeightedSumQATNet.from_model(original, WeightedSumPolicy()).double().eval()
+
+
+def test_reciprocal_rescaling_preserves_nonlinear_function_bias_and_input_gradient():
+    m = model()
+    block = m.blocks[0]
+    with torch.no_grad():
+        block.bn3.weight.fill_(1)
+        block.bn1.bias.uniform_(-.2, .2)
+        block.bn2.bias.uniform_(-.3, .3)
+        block.bn3.bias.uniform_(-.1, .1)
+        block.s1.uniform_(-.2, .2)
+    x = torch.randn(2, 8, 8, 8, dtype=torch.float64, requires_grad=True)
+    previous = torch.randn_like(x)
+    before = block(x, previous)
+    gradient = torch.autograd.grad(before.square().sum(), x)[0]
+    rescale_product_branch(block, 256., 1/256.)
+    after = block(x, previous)
+    torch.testing.assert_close(after, before, atol=0, rtol=0)
+    torch.testing.assert_close(torch.autograd.grad(after.square().sum(), x)[0], gradient, atol=0, rtol=0)
+
+
+def test_deployment_calibration_reduces_zero_dw_masks_and_output_error_without_mutation():
+    m = model()
+    block = m.blocks[0]
+    with torch.no_grad():
+        block.dw.weight.zero_()
+        block.dw.weight[:, 0] = .02
+        block.pw1.weight.copy_(50*torch.eye(8, dtype=torch.float64)[:, :, None, None])
+        block.pw2.weight.copy_(3.5*torch.eye(8, dtype=torch.float64)[:, :, None, None])
+        block.bn3.weight.fill_(1)
+        block.s1.fill_(.125)
+    rescale_product_branch(block, 1/256., 256.)
+    x, prev = torch.randn(4, 8, 8, 8, dtype=torch.float64), torch.randn(4, 8, 8, 8, dtype=torch.float64)
+    target = block(x, prev).detach()
+    saved = copy.deepcopy(block.state_dict())
+    report = select_reciprocal_gain(block, x, prev, target, max_power=8)
+    assert report['teacher_nmse'] < report['initial_teacher_nmse']
+    assert report['weights_after']['dw']['zero_masks'] < report['weights_before']['dw']['zero_masks']
+    assert report['product_range_gain'] == 1
+    assert report['floating_max_abs_difference'] == 0
+    for name, value in saved.items():
+        torch.testing.assert_close(block.state_dict()[name], value, atol=0, rtol=0)
+    assert m.export_metadata()['weighted_scale_budget'] == dict(
+        skip_bits=8, dw_bits=12, pw1_bits=6, pw2_bits=2, total_bits=28)
+
+
+def test_composed_optimizer_coordinates_match_reference_after_adamw_step():
+    reference = model()
+    with torch.no_grad():
+        reference.blocks[0].bn3.weight.fill_(1)
+    transformed = copy.deepcopy(reference)
+    parent = {'blocks': [{'block': 0, 'dw_gain': .125, 'gate_gain': .25}]}
+    selection = [{'block': 0, 'dw_gain': 16., 'gate_gain': 1/16.}]
+    rescale_product_branch(transformed.blocks[0], .125, .25)
+    rescale_product_branch(transformed.blocks[0], 16., 1/16.)
+    merged = compose_equalization(parent, selection)
+    assert merged['blocks'] == [{'block': 0, 'dw_gain': 2., 'gate_gain': 1/64.}]
+    x = torch.randn(2, 3, 112, 112, dtype=torch.float64)
+    for m, info in ((reference, None), (transformed, merged)):
+        groups = optimizer_groups(m, 1e-5, info)
+        optimizer = torch.optim.AdamW(groups, lr=1e-5)
+        m(x).square().mean().backward()
+        clip_coordinate_grad_norm_(groups, .01)
+        optimizer.step()
+    torch.testing.assert_close(transformed(x), reference(x), atol=1e-10, rtol=1e-10)
+
+
+def test_reciprocal_bounds_and_invalid_embedding_diagnostics():
+    assert reciprocal_candidates(4)[-1] == (16., 1/16.)
+    with pytest.raises(ValueError):
+        reciprocal_candidates(17)
+    output = torch.tensor([[1., 0.], [0., 0.], [float('nan'), 0.]])
+    report = embedding_comparison(output, torch.ones_like(output))
+    assert report['invalid_images'] == 2
+    assert report['mean_cosine_to_teacher_on_valid'] == pytest.approx(2**-.5)

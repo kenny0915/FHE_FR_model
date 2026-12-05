@@ -135,3 +135,24 @@ CPU唯讀DW量化檢查發現1401/1536（91.21%）個spatial-offset plaintext ma
 relative L2量化誤差約74.1%–99.3%，顯示目前參數尺度在DW scale2^12下損失很大。
 此診斷不是CUDA匯出等價檢查或真實HE測試，原始結果在輸出目錄的
 `dw_quantization_audit_cpu.json`，亦收錄於上述版本化實驗紀錄。
+
+## 方法①：固定8/12/6/2的等價縮放校準
+
+`search_weighted_sum_equalization.py` 從已達標folded teacher轉成單一DW的weighted-sum
+圖，在每個block搜尋`a=2^0..2^12`、`b=1/a`。使用既有參數變換：
+DW affine乘a、PW1 effective weight除a²、PW1 effective bias除a，PW2保持不變。
+所以u'=a*u、g'=g/a，量化前u'*g'=u*g，m_t與residual也不變；沒有新增inference
+operation、mask、activation或多項式次數。四項deployment bits仍為8/12/6/2。
+
+64張seeded MS1M訓練影像供選擇，另64張訓練影像只供holdout診斷，皆不使用benchmark
+影像。選擇依據是部署精度的完整block輸出相對凍結teacher的NMSE，而非只看DW權重誤差；
+同時記錄DW/PW1/PW2量化誤差與零masks，以避免將DW誤差單純移到PW1。
+每個block及完整浮點embedding都檢查變換前後一致，並記錄量化後的訓練／holdout embedding。
+此校準改善不代表已達到IJB-C目標，仍須QAT與完整辨識率評估。
+
+使用`scripts/slurm_equalize_weighted_sum_youwei.sh`在H200校準，輸出
+`equalization.json`和`student_equalized.pt`。來源的equalization gains會與新gains
+**相乘合成**，供QAT optimizer使用正確的LR、epsilon、weight decay及gradient clipping座標；
+沒有把新gains誤當成整條訓練lineage的總gains。初始化checkpoint保持QAT off以保存FP等價
+證據，QAT trainer載入後會明確開啟部署量化。此方法不更動既有HE scale/BTS排程，也不
+宣稱驗證了真實RNS或BTS誤差。
