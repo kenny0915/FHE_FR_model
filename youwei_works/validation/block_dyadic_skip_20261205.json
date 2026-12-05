@@ -6647,7 +6647,7 @@
     }
   ],
   "tests": {
-    "focused_passed": 99,
+    "focused_passed": 101,
     "shell_syntax_passed": true,
     "git_diff_check_passed": true,
     "encoder_conformance": {
@@ -6724,7 +6724,8 @@
         128.0,
         8192.0
       ]
-    }
+    },
+    "alignment_teacher_spatial_forward_and_saved_qat_preserved": true
   },
   "planned_source_sha256": {
     "youwei_works/dyadic_skip.py": "b0c0dccd49f593ed450ca408c2ba8583ce74c3c2627b28c532d9c879ca661413",

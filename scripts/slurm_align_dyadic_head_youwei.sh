@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:?}"
 : "${CHECKPOINT:?dyadic QAT checkpoint}"
-: "${TEACHER:?verified folded QAT teacher}"
+: "${TEACHER:?original floating or verified cyclic QAT teacher}"
 : "${ADAFACE_REPO:?}"
 : "${DATA_ROOT:?}"
 : "${OUT:?new alignment output}"

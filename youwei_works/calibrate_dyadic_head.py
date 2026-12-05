@@ -19,7 +19,22 @@ from controlled_degree2.calibrate_linear_head import fit_alignment, fold_alignme
 from youwei_works.author_data import load_author_dataset_builder
 from youwei_works.cyclic_model import load_checkpoint
 from youwei_works.dyadic_skip import DyadicSkipQATNet
+from youwei_works.iresnet_iso import IResNetIso
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
+
+
+def load_alignment_teacher(path):
+    """Keep the original spatial teacher spatial; preserve saved cyclic QAT."""
+    source = torch.load(path, map_location='cpu', weights_only=True)
+    if source.get('input_order') != 'rgb':
+        raise ValueError('alignment teacher must use RGB inputs')
+    if source.get('format', '').startswith('youwei-cyclic-'):
+        return load_checkpoint(path)
+    if source.get('qat_enabled', False):
+        raise ValueError('a spatial alignment teacher must be floating point')
+    model = IResNetIso(arch_config=source['arch_config'])
+    model.load_state_dict(source['state_dict'], strict=True)
+    return model, source
 
 
 @torch.no_grad()
@@ -60,9 +75,11 @@ def main():
     if world > 1:
         dist.barrier()
     model, source = load_checkpoint(a.checkpoint)
-    teacher, _ = load_checkpoint(a.teacher)
-    if not isinstance(model, DyadicSkipQATNet) or not model.qat_enabled or not teacher.qat_enabled:
-        raise ValueError('use the dyadic QAT student and the verified QAT teacher')
+    teacher, teacher_source = load_alignment_teacher(a.teacher)
+    if not isinstance(model, DyadicSkipQATNet) or not model.qat_enabled:
+        raise ValueError('use a dyadic QAT student')
+    if model.arch_config != teacher.arch_config:
+        raise ValueError('alignment teacher/student architecture mismatch')
     model.cuda().eval().requires_grad_(False)
     teacher.cuda().eval().requires_grad_(False)
     dataset = load_author_dataset_builder(a.adaface_repo)(str(a.data_root), 'ms1m-retinaface-t1', augment=False)
@@ -117,6 +134,8 @@ def main():
         report = {'source_checkpoint': str(a.checkpoint.resolve()), 'source_sha256': source_sha,
                   'teacher_checkpoint': str(a.teacher.resolve()),
                   'teacher_sha256': hashlib.sha256(a.teacher.read_bytes()).hexdigest(),
+                  'teacher_format': teacher_source.get('format'),
+                  'teacher_qat_enabled': teacher_source.get('qat_enabled', False),
                   'fit_dataset': 'MS1M-retinaface-t1 training images only',
                   'uses_ijbc_images_or_pair_labels': False, 'fit_images': len(cache['fit']['ids']),
                   'holdout_images': len(cache['holdout']['ids']),

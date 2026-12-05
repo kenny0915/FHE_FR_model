@@ -87,7 +87,7 @@ early stopping，最終是否達標一律看完整IJB-C `target_96.json`。
 
 ## 驗證
 
-99項focused regression通過，包括兩個scalar形狀、一次DW與shared residual、FP恢復時仍
+101項focused regression通過，包括兩個scalar形狀、一次DW與shared residual、FP恢復時仍
 hard dyadic、負半整數rounding、梯度、training-only skip homotopy、precision轉換、嚴格
 checkpoint reload、DC-only精確mask export及target metadata防錯。全部Slurm scripts語法通過。
 
@@ -152,7 +152,7 @@ IJB-C影像校準流程。此處只用32768張MS1M訓練圖擬合、8192張sourc
 
 對齊的`A*y+b`會離線摺入原本`fc.weight/fc.bias`，不新增inference layer／operation，
 BN buffers與trunk／dyadic masks全保持不變。測試驗證完整backbone輸出等價，以及全部trunk
-整數coefficients不變；額外四項既有alignment數學測試亦通過；加上3-bit與coarser homotopy後共99項focused regression。
+整數coefficients不變；額外四項既有alignment數學測試亦通過；加上3-bit與coarser homotopy後共101項focused regression。
 實際GPU校準也檢查fold前後輸出，並限制state changes只能是上述兩個FC tensors。
 選ridge只看MS1M holdout teacher cosine，是否改善TAR仍須完整IJB-C。
 
@@ -179,7 +179,7 @@ STE格點抖動。新的endpoint regression驗證4→3 bits homotopy在0仍為�
 `DISTILL_TEACHER`可指定原始spatial float teacher作訓練監督；等價參數校準仍使用原本
 folded QAT teacher。原始teacher的7×7 target僅在loss補零，student64位置保持live。
 
-99項focused tests通過，Lattigo增加3/17 bits後432cases、442368coefficients零mismatches。
+101項focused tests通過，Lattigo增加3/17 bits後432cases、442368coefficients零mismatches。
 證據：`outputs/youwei_encoder_check_dyadic_3_17_6_2.json`。3/17/6/2總scale仍為2^28，
 沒有增加inference operations或degree。實驗結果必須由各自完整IJB-C另行確認。
 
@@ -193,3 +193,7 @@ folded QAT teacher。原始teacher的7×7 target僅在loss補零，student64位�
 11個nonfinite views，checkpoint為`work_dirs/youwei_block_dyadic_fp3_fixed_001/student_final.pt`。
 SHA256：`4a0ac9a033a13de4ce63c89dd45fec6f910beacab45e960d79902e6e304fe871`。
 這是DW/PW尚未量化的恢復模型，不能當成最終QAT成果；仍未達96%。
+
+後續head alignment可使用與該輪訓練相同的original float teacher；loader明確保留它的
+spatial forward，不能經通用cyclic轉換後冒充原始teacher。測試逐位核對原spatial與saved
+cyclic QAT兩種teacher輸出，並拒絕BGR metadata；目前共101項focused tests通過。

@@ -220,3 +220,30 @@ def test_output_alignment_changes_only_existing_fc_and_preserves_integer_trunk()
     assert after['block_skip_scalars'] == before['block_skip_scalars']
     for name in before['layers']:
         assert torch.equal(before['layers'][name]['coefficients'], after['layers'][name]['coefficients'])
+
+
+@pytest.mark.parametrize('cyclic', [False, True])
+def test_alignment_teacher_preserves_spatial_or_saved_qat_forward(tmp_path, cyclic):
+    from youwei_works.calibrate_dyadic_head import load_alignment_teacher
+    from youwei_works.iresnet_iso import IResNetIso
+    if cyclic:
+        original = DyadicSkipQATNet.from_model(source(), WeightedSumPolicy(3)).float().eval()
+        original.set_qat(True)
+        payload = original.export_metadata()
+    else:
+        original = IResNetIso(arch_config='c8d2p16k3bs').eval()
+        payload = dict(format='youwei-original-test', input_order='rgb',
+                       arch_config=original.arch_config, qat_enabled=False)
+    payload['state_dict'] = original.state_dict()
+    path = tmp_path/'teacher.pt'
+    torch.save(payload, path)
+    loaded, metadata = load_alignment_teacher(path)
+    loaded.eval()
+    image = torch.randn(2, 3, 112, 112)
+    torch.testing.assert_close(loaded(image), original(image), atol=0, rtol=0)
+    assert hasattr(loaded, 'packed_side') == cyclic
+    assert metadata['qat_enabled'] == cyclic
+    payload['input_order'] = 'bgr'
+    torch.save(payload, path)
+    with pytest.raises(ValueError, match='RGB'):
+        load_alignment_teacher(path)
