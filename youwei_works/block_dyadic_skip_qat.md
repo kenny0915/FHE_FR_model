@@ -127,3 +127,8 @@ update，dependencies973757/973758取消。新的973777及973793/973794改用同
 停用NCCL P2P、SHM與IB，保留INFO診斷；不改模型、dataset或訓練配方。這份配置已在node141
 完成8GPU DDP初始化與數百次finite optimizer updates；這不等於診斷或修復了其他節點。
 當時仍在channel→scalar homotopy及teacher-forcing階段，沒有新模型的standalone accuracy或TAR。
+
+第一次step1000純scalar standalone驗證已完成：CPLFW89.6833%、CALFW95.55%，兩者無nonfinite；
+LFW1筆、CFP-FP6筆、AgeDB18筆nonfinite，這三組accuracy=null。共25/62000筆nonfinite fused
+embeddings，不能換算成IJB-C異常來源圖張數。Step1350時skip transition已為1、student-state
+mix約0.116；6000-step恢復仍未完成，也沒有新IJB-C TAR或達標宣稱。
