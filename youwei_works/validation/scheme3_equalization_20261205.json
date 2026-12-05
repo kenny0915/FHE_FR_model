@@ -3794,7 +3794,7 @@
       "max_dw_boost": 16.0
     },
     "qat_job": 973322,
-    "qat_state_at_recording": "RUNNING",
+    "qat_state_at_recording": "FAILED",
     "config": {
       "teacher": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
       "stage": "qat",
@@ -3839,8 +3839,8 @@
       "coordinate_scaled_optimizer": true
     },
     "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_reciprocal_qat_001",
-    "verification_job": 973335,
-    "verification_dependency": "afterok:973322",
+    "verification_job": 973464,
+    "verification_dependency": "none: explicitly evaluate retained step3000 snapshot despite training failure",
     "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_reciprocal_qat_001_ijbc",
     "full_ijbc_result": null,
     "standalone_verifications": [
@@ -4313,6 +4313,265 @@
         "worst_accuracy_gap": null,
         "skipped_teacher_batches": 5,
         "skipped_student_batches": 0
+      },
+      {
+        "step": 3000,
+        "mix_at_training": 0.999499999999945,
+        "skip_transition_at_training": 1.0,
+        "pure_cyclic_forward": true,
+        "results": {
+          "lfw": {
+            "valid": true,
+            "nonfinite_embeddings": 0,
+            "zero_embeddings": 0,
+            "images": 12000,
+            "block_max_abs": [
+              2.743375301361084,
+              2.437614917755127,
+              1.8302983045578003,
+              1.7447270154953003,
+              1.8956685066223145,
+              1.9693200588226318,
+              2.2471635341644287,
+              2.389981985092163,
+              2.321438789367676,
+              2.429710626602173,
+              2.436790943145752,
+              2.3334250450134277,
+              2.265843391418457,
+              2.1759583950042725,
+              2.1229331493377686,
+              2.040497064590454,
+              1.921006679534912,
+              1.8386085033416748,
+              1.7166905403137207,
+              1.864320993423462,
+              1.7877413034439087,
+              1.9915478229522705,
+              2.2092018127441406,
+              3.5880441665649414
+            ],
+            "accuracy": 0.9821666666666665,
+            "std": 0.0049469406932185975,
+            "fold_accuracy": [
+              0.9816666666666667,
+              0.9783333333333334,
+              0.985,
+              0.9733333333333334,
+              0.9833333333333333,
+              0.99,
+              0.985,
+              0.975,
+              0.9866666666666667,
+              0.9833333333333333
+            ],
+            "fold_threshold": [
+              1.6500000000000001,
+              1.6500000000000001,
+              1.6500000000000001,
+              1.6500000000000001,
+              1.6600000000000001,
+              1.6500000000000001,
+              1.6500000000000001,
+              1.6600000000000001,
+              1.6500000000000001,
+              1.6500000000000001
+            ],
+            "pairs": 6000
+          },
+          "cfp_fp": {
+            "valid": true,
+            "nonfinite_embeddings": 0,
+            "zero_embeddings": 0,
+            "images": 14000,
+            "block_max_abs": [
+              2.989999294281006,
+              2.4995131492614746,
+              1.8334156274795532,
+              1.774702787399292,
+              1.9728155136108398,
+              2.0089855194091797,
+              2.2673652172088623,
+              2.4288294315338135,
+              2.3731884956359863,
+              2.480426549911499,
+              2.487499237060547,
+              2.3753724098205566,
+              2.27751088142395,
+              2.1802117824554443,
+              2.0764060020446777,
+              2.018099069595337,
+              1.9575947523117065,
+              1.8761707544326782,
+              1.7098969221115112,
+              1.8546009063720703,
+              1.827418565750122,
+              1.8271515369415283,
+              2.0732011795043945,
+              4.426846981048584
+            ],
+            "accuracy": 0.8008571428571429,
+            "std": 0.01782225162714365,
+            "fold_accuracy": [
+              0.77,
+              0.8,
+              0.8128571428571428,
+              0.7842857142857143,
+              0.78,
+              0.8285714285714286,
+              0.8042857142857143,
+              0.82,
+              0.7942857142857143,
+              0.8142857142857143
+            ],
+            "fold_threshold": [
+              1.81,
+              1.82,
+              1.81,
+              1.81,
+              1.82,
+              1.81,
+              1.81,
+              1.82,
+              1.82,
+              1.8
+            ],
+            "pairs": 7000
+          },
+          "agedb_30": {
+            "valid": true,
+            "nonfinite_embeddings": 0,
+            "zero_embeddings": 0,
+            "images": 12000,
+            "block_max_abs": [
+              2.8753678798675537,
+              2.428422451019287,
+              1.8245420455932617,
+              1.7997848987579346,
+              2.0231733322143555,
+              2.050687551498413,
+              2.3413758277893066,
+              2.4443609714508057,
+              2.3633201122283936,
+              2.4654440879821777,
+              2.4984323978424072,
+              2.389415740966797,
+              2.3162636756896973,
+              2.2011566162109375,
+              2.1360702514648438,
+              2.044978141784668,
+              1.8976539373397827,
+              1.8203449249267578,
+              1.687246561050415,
+              1.8580667972564697,
+              1.8289530277252197,
+              1.7429611682891846,
+              2.564175605773926,
+              2.9219226837158203
+            ],
+            "accuracy": 0.8883333333333333,
+            "std": 0.016649991658322878,
+            "fold_accuracy": [
+              0.9116666666666666,
+              0.89,
+              0.9,
+              0.9033333333333333,
+              0.8766666666666667,
+              0.885,
+              0.8483333333333334,
+              0.8816666666666667,
+              0.8966666666666666,
+              0.89
+            ],
+            "fold_threshold": [
+              1.73,
+              1.72,
+              1.72,
+              1.72,
+              1.72,
+              1.73,
+              1.72,
+              1.72,
+              1.72,
+              1.73
+            ],
+            "pairs": 6000
+          },
+          "cplfw": {
+            "valid": false,
+            "nonfinite_embeddings": 4,
+            "zero_embeddings": 0,
+            "images": 12000,
+            "block_max_abs": [
+              2.923837900161743,
+              2.3983702659606934,
+              1.8184980154037476,
+              1.8163278102874756,
+              2.7690324783325195,
+              6.16937255859375,
+              33.74261474609375,
+              1135.961181640625,
+              1644484.125,
+              458477273088.0,
+              6.171152145140582e+23,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "accuracy": null,
+            "std": null,
+            "pairs": 6000
+          },
+          "calfw": {
+            "valid": false,
+            "nonfinite_embeddings": 2,
+            "zero_embeddings": 0,
+            "images": 12000,
+            "block_max_abs": [
+              2.935685396194458,
+              2.486953020095825,
+              1.9022672176361084,
+              1.827589750289917,
+              1.9943268299102783,
+              2.0321576595306396,
+              3.309826374053955,
+              10.882600784301758,
+              103.38198852539062,
+              5628.84716796875,
+              120066792.0,
+              4.769048363112858e+16,
+              2.864147592492227e+33,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null,
+              null
+            ],
+            "accuracy": null,
+            "std": null,
+            "pairs": 6000
+          }
+        },
+        "qat_enabled": true,
+        "worst_accuracy_gap": null,
+        "skipped_teacher_batches": 5,
+        "skipped_student_batches": 2
       }
     ],
     "skip_quantization_cpu_audit": {
@@ -4656,7 +4915,12 @@
           "max_abs_error": 0.1176377460360527
         }
       ]
-    }
+    },
+    "failure_reason": "nonfinite gradient norm in original parameter coordinates; old run did not separately record elementwise gradient finiteness",
+    "elapsed": "00:20:58",
+    "last_logged_step": 3050,
+    "retained_checkpoint_step": 3000,
+    "cancelled_verification_job": 973335
   },
   "joint": {
     "calibration_job": 973415,
@@ -4679,16 +4943,13 @@
     "replacement_reason": "shortened requested calibration time from15m to5m for backfill; same candidates/config",
     "failed_calibration_job": 973352,
     "failed_calibration_reason": "NCCL system error during JSON gather on25a-hgpn171; all24 candidate searches had completed; CPU Gloo gather fixed rerun",
-    "qat_job": 973430,
+    "qat_job": 973437,
     "qat_state_at_recording": "PENDING",
     "qat_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_joint_qat_001",
-    "verification_job": 973435,
-    "verification_dependency": "afterok:973430",
+    "verification_job": 973438,
+    "verification_dependency": "afterok:973437",
     "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_joint_qat_001_ijbc",
-    "training_transport_environment": {
-      "NCCL_SHM_DISABLE": "1",
-      "NCCL_IB_DISABLE": "1"
-    },
+    "training_transport_environment": {},
     "calibration": {
       "source_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
       "source_sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
@@ -6935,10 +7196,20 @@
       "max_dw_boost": 16.0
     },
     "full_calibration_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_joint_equalization_001/equalization.json",
-    "full_calibration_sha256": "82646dda9dc8cfeb116681ad2b4b9207a780224b7241ac2d4dbf8369d822a36f"
+    "full_calibration_sha256": "82646dda9dc8cfeb116681ad2b4b9207a780224b7241ac2d4dbf8369d822a36f",
+    "failed_qat_job": 973430,
+    "failed_qat_state": "FAILED before first update, DDP initialization NCCL system error on25a-hgpn171 even with SHM and IB disabled",
+    "cancelled_verification_job": 973435,
+    "excluded_training_nodes": [
+      "25a-hgpn171"
+    ],
+    "training_same_as_reciprocal_except": [
+      "init",
+      "output"
+    ]
   },
   "tests": {
-    "focused_passed": 72,
+    "focused_passed": 76,
     "shell_syntax_passed": true,
     "git_diff_check_passed": true
   },
@@ -6953,5 +7224,12 @@
     "youwei_works/search_weighted_sum_equalization.py": "08ddd0866c94d15b60c2429ea7cfb666e5f68a4158b94e457a12982c04dd6058",
     "youwei_works/evaluate_ijbc.py": "792a217f2f0dc5e48151a84694ae75109ad170d5eeffe32cafbd77fa488b3681",
     "scripts/slurm_verify_weighted_sum_youwei.sh": "bc3bbe7895b51a178f3b6e31a2f8b46d623c83bd143d8532a7d97655dc1dea37"
+  },
+  "gradient_guard": {
+    "coordinate_norm_accumulator": "FP64",
+    "clipping_multiply": "FP64 then round back to gradient dtype",
+    "optional_skip_unsafe_gradients": "DDP backward completes, synchronize finite-norm flag; skip optimizer/schedule on all ranks, clear gradients, count failed batches; stop after100 cumulative skips",
+    "default": "stop on nonfinite gradients; optional skip disabled unless explicitly requested in launch",
+    "inference_change": false
   }
 }

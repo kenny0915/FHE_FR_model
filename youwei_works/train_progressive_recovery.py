@@ -63,6 +63,8 @@ def arguments():
                    help='jointly adapt existing BN/FC/features readout affines; stem and BN statistics stay fixed')
     p.add_argument('--coordinate-grad-clip', action='store_true',
                    help='measure gradient clipping in the parameter coordinates before equalization')
+    p.add_argument('--skip-unsafe-gradients', action='store_true',
+                   help='after completed DDP backward, count and skip batches with nonfinite gradients; no optimizer update')
     p.add_argument('--folded-masks', action='store_true', help='quantize both DW*skip masks and residual skip masks')
     p.add_argument('--unweighted-skip', action='store_true', help='remove s0/s1; fixed current+previous, then recover')
     p.add_argument('--skip-transition-steps', type=int, default=0,
@@ -91,6 +93,8 @@ def arguments():
         p.error('invalid learning rate, loss weights or tolerance')
     if not 0 <= a.initial_mix <= 1:
         p.error('initial mixing fraction must be in [0,1]')
+    if a.skip_unsafe_gradients and not a.coordinate_grad_clip:
+        p.error('unsafe-gradient skipping requires coordinate gradient clipping')
     if a.stage == 'qat' and a.encoder_evidence is None:
         p.error('QAT requires --encoder-evidence from verify_encoder')
     if a.folded_masks and a.stage != 'qat':
@@ -207,6 +211,7 @@ def main():
     if world > 1:
         dist.barrier()
     step, epoch, skipped_teacher, skipped_student = 0, 0, 0, 0
+    skipped_gradients = 0
     best_score, previous_mix = -math.inf, a.initial_mix
     previous_skip_mix = 0. if a.skip_transition_steps else 1.
     skip_transition_holds = 0
@@ -293,8 +298,26 @@ def main():
                     # an explicit diagnostic rather than corrupt optimizer state.
                     raise FloatingPointError(f'non-finite student at step {step}, mix={mix}')
                 loss.backward()
-                grad = (clip_coordinate_grad_norm_(optimizer.param_groups) if a.coordinate_grad_clip else
+                grad = (clip_coordinate_grad_norm_(optimizer.param_groups,
+                                                    error_if_nonfinite=not a.skip_unsafe_gradients)
+                        if a.coordinate_grad_clip else
                         torch.nn.utils.clip_grad_norm_(recovery.parameters(), 5., error_if_nonfinite=True))
+                if a.skip_unsafe_gradients:
+                    gradient_ok = torch.isfinite(grad).int()
+                    if world > 1:
+                        dist.all_reduce(gradient_ok, op=dist.ReduceOp.MIN)
+                    if not gradient_ok.item():
+                        # DDP backward has completed. Clear every rank's gradients;
+                        # parameters, AdamW moments and schedule stay at the last
+                        # successful update. Never replace invalid gradient entries.
+                        optimizer.zero_grad(set_to_none=True)
+                        skipped_gradients += 1
+                        if rank == 0:
+                            print(json.dumps({'skipped_nonfinite_gradient_batch': skipped_gradients,
+                                              'completed_steps': step, 'mix': mix}), flush=True)
+                        if skipped_gradients > 100:
+                            raise FloatingPointError('too many non-finite gradient batches')
+                        continue
                 warmup = min(1., (step+1)/100)
                 decay = .1+.9*.5*(1+math.cos(math.pi*step/a.steps))
                 for group in optimizer.param_groups:
@@ -341,7 +364,8 @@ def main():
                                       'qat_enabled': student.qat_enabled,
                                       'worst_accuracy_gap': score if valid else None,
                                       'skipped_teacher_batches': skipped_teacher,
-                                      'skipped_student_batches': skipped_student}
+                                      'skipped_student_batches': skipped_student,
+                                      'skipped_gradient_batches': skipped_gradients}
                         (a.output/f'verification_step_{step}.json').write_text(
                             json.dumps(evaluation, indent=2, allow_nan=False))
                         save_model(a.output/f'student_step_{step}.pt', evaluation)
@@ -353,7 +377,8 @@ def main():
                                      'step': step, 'config': config, 'best_score': best_score,
                                      'mix': mix, 'skipped_teacher_batches': skipped_teacher,
                                      'skip_transition': previous_skip_mix,
-                                     'skipped_student_batches': skipped_student}, a.output/'last.pt')
+                                     'skipped_student_batches': skipped_student,
+                                     'skipped_gradient_batches': skipped_gradients}, a.output/'last.pt')
                         final_schedule = (not a.weighted_sum_dw
                                           or (step > a.weighted_sum_warm_steps and previous_mix == 1))
                         achieved.fill_(not a.no_early_stop and final_schedule and valid and score >= -a.tolerance)
@@ -373,6 +398,7 @@ def main():
                 {'target_achieved': completed, 'steps': step, 'skipped_teacher_batches': skipped_teacher,
                  'skip_transition': previous_skip_mix, 'skip_transition_holds': skip_transition_holds,
                  'skipped_student_batches': skipped_student,
+                 'skipped_gradient_batches': skipped_gradients,
                  'best_worst_accuracy_gap': best_score if math.isfinite(best_score) else None}, indent=2))
     finally:
         if world > 1:

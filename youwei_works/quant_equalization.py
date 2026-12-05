@@ -94,21 +94,30 @@ def optimizer_groups(model, lr, equalization=None, weight_decay=1e-5):
 
 
 @torch.no_grad()
-def clip_coordinate_grad_norm_(groups, max_norm=5.):
-    """Clip using original parameter coordinates: grad(theta)=c*grad(theta')."""
+def clip_coordinate_grad_norm_(groups, max_norm=5., error_if_nonfinite=True):
+    """Clip using original coordinates, accumulating the norm in FP64.
+
+    grad(theta)=c*grad(theta'). Large finite FP32 gradients can overflow a
+    FP32 squared-norm sum. With error_if_nonfinite=False, a truly nonfinite
+    norm is returned without modifying any gradients, for synchronized skips.
+    """
     gradients, norms = [], []
     for group in groups:
         factor = group.get('lr_multiplier', 1.)
         for parameter in group['params']:
             if parameter.grad is not None:
                 gradients.append(parameter.grad)
-                norms.append(parameter.grad.norm(2)*factor)
+                norms.append(parameter.grad.double().norm(2)*factor)
     if not norms:
         return torch.tensor(0.)
     norm = torch.stack(norms).norm(2)
     if not torch.isfinite(norm):
-        raise FloatingPointError('non-finite gradient in original parameter coordinates')
+        if error_if_nonfinite:
+            raise FloatingPointError('non-finite gradient in original parameter coordinates')
+        return norm
     coefficient = (max_norm/(norm+1e-6)).clamp(max=1.)
     for gradient in gradients:
-        gradient.mul_(coefficient)
+        # A scalar coefficient below FP32's minimum must not become zero before
+        # multiplication with a large gradient. Round only the clipped result.
+        gradient.copy_(gradient.double()*coefficient)
     return norm

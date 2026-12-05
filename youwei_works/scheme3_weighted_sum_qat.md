@@ -182,8 +182,7 @@ LR5e-6、1000local＋2000mixing＋2000pure-student，從已達標folded teacher�
 浮點embedding最大差異0；holdout無invalid，但valid embedding平均cosine僅0.06328。
 DW零offset masks再降至945/1536。選到的product gain為4×1block、8×8blocks、16×15blocks。
 
-第二組QAT為job973430，輸出`work_dirs/youwei_scheme3_joint_qat_001`，除了初始化與NCCL
-transport環境外沿用第一組設定（包括seed72）。成功後job973435使用
+第二組QAT為job973437，輸出`work_dirs/youwei_scheme3_joint_qat_001`，除了初始化與輸出目錄外沿用第一組設定（包括seed72）。成功後job973438使用
 `scripts/slurm_verify_weighted_sum_youwei.sh`匯出、驗證與跑完整IJB-C。IJB-C各rank僅用CPU
 Gloo barrier協調檔案，每rank的GPU inference完全獨立。完整版本化紀錄：
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
@@ -192,3 +191,22 @@ Gloo barrier協調檔案，每rank的GPU inference完全獨立。完整版本化
 第一組step2000的五組standalone verification相較step1000，nonfinite fused embeddings
 由137降至2/62000；LFW79.2333%、CFP-FP56.2%、AgeDB56.6167%、CALFW63.9333%，CPLFW因2筆
 nonfinite而accuracy=null。這仍未維持來源的辨識率，與IJB-C的invalid source計數不可互換。
+
+第二組初次QAT job973430在25a-hgpn171初始化DDP時再次遇到NCCL系統錯誤，尚未做任何
+optimizer update，dependency973435取消；重送973437排除此節點。此為環境失敗，與模型
+量化精度失敗分開記錄。
+
+### Reciprocal QAT提前停止與後續梯度處理
+
+Job973322在20m58s提前失敗，未完成5000updates；最後logged step3050，保留的
+`student_final.pt`是step3000。該snapshot的LFW98.2167%、CFP-FP80.0857%、AgeDB88.8333%，
+CPLFW4筆、CALFW2筆nonfinite，因此後兩組accuracy=null。原dependency973335取消後，另送
+job973464明確評估這份未完成訓練的snapshot，不將它稱為完成的5000-step模型。
+
+失敗訊息僅能確認original-coordinate gradient norm非有限，舊run沒有另存逐項gradient
+finiteness，不能回推是FP32 norm overflow或真正非有限gradient。後續norm改用FP64累加，
+clipping乘法也以FP64完成後再轉回parameter dtype，避免小coefficient提早下溢為零。
+新增選用`SKIP_UNSAFE_GRADIENTS=1`（需`COORDINATE_GRAD_CLIP=1`）：DDP backward完成後
+同步檢查，若gradient真的非有限，所有ranks清空gradient並略過整個optimizer update；AdamW
+moments、mix schedule與step保持不變。記錄`skipped_gradient_batches`，累計超過100仍停止。
+不替換個別gradient數值，也不修補embedding。此為訓練端處理，不更動部署forward或bits。

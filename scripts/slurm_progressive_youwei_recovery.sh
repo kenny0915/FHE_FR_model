@@ -41,6 +41,9 @@ fi
 if [[ "${COORDINATE_GRAD_CLIP:-0}" == 1 ]]; then
     extra+=(--coordinate-grad-clip)
 fi
+if [[ "${SKIP_UNSAFE_GRADIENTS:-0}" == 1 ]]; then
+    extra+=(--skip-unsafe-gradients)
+fi
 if [[ "${UNWEIGHTED_SKIP:-0}" == 1 ]]; then
     extra+=(--unweighted-skip)
 fi

@@ -131,3 +131,28 @@ def test_joint_selection_tracks_identity_baseline_and_product_range():
     assert report['teacher_nmse'] <= identity['teacher_nmse']
     assert report['product_range_gain'] in (.25, 1., 4.)
     assert report['floating_max_abs_difference'] == 0
+
+
+@pytest.mark.parametrize('magnitude,factor', [(1e30, 8.), (1e38, 1e8)])
+def test_coordinate_clip_handles_large_finite_fp32_gradients(magnitude, factor):
+    p = torch.nn.Parameter(torch.ones(2))
+    p.grad = torch.full_like(p, magnitude)
+    assert not torch.isfinite(p.grad.norm())
+    groups = [{'params': [p], 'lr_multiplier': factor}]
+    norm = clip_coordinate_grad_norm_(groups, max_norm=5.)
+    assert torch.isfinite(norm)
+    assert norm.dtype == torch.float64
+    assert float(p.grad.double().norm()*factor) == pytest.approx(5., rel=1e-6)
+
+
+@pytest.mark.parametrize('invalid', [float('inf'), float('nan')])
+def test_coordinate_clip_never_modifies_truly_nonfinite_gradients(invalid):
+    p, q = torch.nn.Parameter(torch.ones(2)), torch.nn.Parameter(torch.ones(1))
+    p.grad, q.grad = torch.tensor([1., invalid]), torch.tensor([2.])
+    groups = [{'params': [p, q]}]
+    saved = p.grad.clone()
+    assert not torch.isfinite(clip_coordinate_grad_norm_(groups, error_if_nonfinite=False))
+    torch.testing.assert_close(p.grad, saved, equal_nan=True)
+    torch.testing.assert_close(q.grad, torch.tensor([2.]))
+    with pytest.raises(FloatingPointError):
+        clip_coordinate_grad_norm_(groups)
