@@ -197,3 +197,26 @@ SHA256：`4a0ac9a033a13de4ce63c89dd45fec6f910beacab45e960d79902e6e304fe871`。
 後續head alignment可使用與該輪訓練相同的original float teacher；loader明確保留它的
 spatial forward，不能經通用cyclic轉換後冒充原始teacher。測試逐位核對原spatial與saved
 cyclic QAT兩種teacher輸出，並拒絕BGR metadata；目前共101項focused tests通過。
+
+## 較佳FP重新QAT與訓練標籤metric
+
+974170已完成：4/16/6/2 QAT TAR95.53612517257248%、11張異常來源、18個nonfinite views；
+974240的original-teacher head alignment後為95.56680472465102%，異常計數不變。
+兩者均通過51904512個CUDA整數coefficients及48個exact scalar masks驗證；仍未達96%。
+
+`calibrate_dyadic_metric.py`提供另一種既有FC校準：僅從MS1M訓練身分標籤估計pooled
+within-class covariance C，再測試`W=[(1-rho)I+rho*C/mean(diag(C))]^(-1/2)`，
+rho固定候選0/.05/.1/.2/.4/.6/.8。W正規化Frobenius norm，維持平均方向增益為1；
+rho上限避免接近奇異的whitening。它不新增inference operation，W離線fold進原FC。
+
+此流程重用source SHA吻合的MS1M原圖／flip caches；每張圖先fuse，再做角度metric統計。
+fit與holdout來源影像分開，但可能有相同訓練identity。只用fit估covariance；holdout身分
+標籤形成全部同身分不同來源pairs，以及固定seed、有放回抽樣的1000萬不同身分pairs。
+以訓練holdout TAR@FAR<=1e-4選rho，identity為候選且同分優先，不使用IJB-C選rho。
+至少2048個holdout genuine pairs才擬合，避免小樣本選擇；早期8192張holdout只有455pairs，
+所以3-bit head/cache job改為65536 fit＋65536 holdout。尚未啟動的974241取消，改974287，
+並非失敗／重跑訓練。所有metric診斷數字都是MS1M source-pair結果，不能當成IJB-C TAR。
+
+若訓練holdout沒有改善，不產生新checkpoint；有改善才檢查實際GPU FC fold等價、
+僅fc.weight/fc.bias改變，再做CUDA整數驗證與完整IJB-C。106項focused tests通過，
+包含pooled covariance、bounded shrinkage、label-correct pairs、strict FAR ties及cache fusion。
