@@ -60,6 +60,9 @@ def test_deployment_calibration_reduces_zero_dw_masks_and_output_error_without_m
     report = select_reciprocal_gain(block, x, prev, target, max_power=8)
     assert report['teacher_nmse'] < report['initial_teacher_nmse']
     assert report['weights_after']['dw']['zero_masks'] < report['weights_before']['dw']['zero_masks']
+    for skip in ('skip.s0', 'skip.s1'):
+        assert report['weights_after'][skip] == report['weights_before'][skip]
+        assert report['weights_after'][skip]['scale'] == 256
     assert report['product_range_gain'] == 1
     assert report['floating_max_abs_difference'] == 0
     for name, value in saved.items():

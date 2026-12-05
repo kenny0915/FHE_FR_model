@@ -58,8 +58,6 @@ def compose_equalization(parent, selections):
 def weight_stats(block):
     result = {}
     for name, (slots, scale, _) in block.encoded_slots().items():
-        if name not in ('dw', 'pw1', 'pw2'):
-            continue
         coefficients = CKKSChannelCodec.round_coefficients(CKKSChannelCodec.encode(slots)*scale)
         decoded = CKKSChannelCodec.decode(coefficients/scale)
         result[name] = {'scale': scale, 'zero_masks': int((coefficients == 0).all(-1).sum()),

@@ -176,5 +176,5 @@ reciprocal版本。逐block的`product_range_gains`會寫入校準報告；四�
 QAT job973322使用該初始化、正式8/12/6/2（無extra bits），5000updates、seed72、
 LR5e-6、1000local＋2000mixing＋2000pure-student，從已達標folded teacher蒸餾。
 輸出`work_dirs/youwei_scheme3_reciprocal_qat_001`；成功後job973335進行CUDA整數匯出／
-驗證及完整IJB-C。廣義DW/PW1/PW2校準為job973338，輸出
+驗證及完整IJB-C。廣義DW/PW1/PW2校準為job973352（973338在排隊時以較短5分鐘上限取代），輸出
 `work_dirs/youwei_scheme3_joint_equalization_001`。啟動時尚無新模型的完整IJB-C結果。
