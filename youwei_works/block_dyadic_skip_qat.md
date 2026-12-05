@@ -36,6 +36,7 @@ scalar的結構誤差，以及DW/PW的量化誤差仍存在。
 | 實驗 | skip | DW | PW1 | PW2 | 合計 |
 |---|---:|---:|---:|---:|---:|
 | 低分母scalar | 4 | 16 | 6 | 2 | 28 |
+| 低分母scalar，追加實驗 | 3 | 17 | 6 | 2 | 28 |
 | 保留前輪分配的對照 | 8 | 12 | 6 | 2 | 28 |
 
 兩條parallel skip branches各使用同一個skip scale，serial路徑只計一次。
@@ -44,7 +45,7 @@ scalar的結構誤差，以及DW/PW的量化誤差仍存在。
 這仍是weight-encoding QAT；真實ciphertext RNS/rescale/BTS與新constant-scalar executor
 需要另外驗證，不能用nominal ledger或FP32結果代替。首輪message-rounding proxy關閉。
 
-Teacher固定使用已達標的folded QAT模型：
+首輪與參數校準使用已達標的folded QAT teacher：
 `work_dirs/youwei_folded28_encoding_001/student_final.pt`，SHA256
 `093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a`，
 TAR96.04745104054814%、異常來源11。保留該baseline。
@@ -86,13 +87,13 @@ early stopping，最終是否達標一律看完整IJB-C `target_96.json`。
 
 ## 驗證
 
-88項focused regression通過，包括兩個scalar形狀、一次DW與shared residual、FP恢復時仍
+99項focused regression通過，包括兩個scalar形狀、一次DW與shared residual、FP恢復時仍
 hard dyadic、負半整數rounding、梯度、training-only skip homotopy、precision轉換、嚴格
 checkpoint reload、DC-only精確mask export及target metadata防錯。全部Slurm scripts語法通過。
 
-Lattigo v6.2.0對scale bits2/4/6/8/12/16/20及slot gains1/128/8192的336cases、344064個
+Lattigo v6.2.0對scale bits2/3/4/6/8/12/16/17/20及slot gains1/128/8192的432cases、442368個
 coefficients比對零mismatches，包含constant masks與round-half-away的情況。
-證據：`outputs/youwei_encoder_check_dyadic_4_16_6_2.json`；codec沒有更動。
+證據：`outputs/youwei_encoder_check_dyadic_3_17_6_2.json`；codec沒有更動。
 
 實驗的job IDs、checkpoint與實測結果另存版本化validation紀錄；通過上述程式測試不等於
 已達到辨識率目標。
@@ -105,33 +106,15 @@ coefficients比對零mismatches，包含constant masks與round-half-away的情�
 所以需要上述training-only channel→scalar homotopy與漸進student-state恢復，沒有將初始化
 當成可以直接部署的模型。這些是MS1M訓練影像，不是IJB-C異常張數。
 
-FP恢復job973777已在node141的8張H200執行，輸出`work_dirs/youwei_block_dyadic_fp4_001`；該job也會
-評估完整FP-IJB-C。成功完成後，QAT4/16的973793與QAT8/12的973794才可並行啟動，各使用8GPU，
-最多16GPU。輸出分別為`work_dirs/youwei_block_dyadic_qat4_001`及`youwei_block_dyadic_qat8_001`，
-完整IJB-C放在各目錄名稱加`_ijbc`，CUDA整數payload與verification放在模型目錄。
+初始化與首輪恢復曾遇到三次啟動失敗，皆未做optimizer update／產生checkpoint：
+973712在node016只見7張GPU；973734在node144遇到CUDA unavailable；973755在node162
+遇到NCCL system error。後續排除016、144、171，使用同機Socket/loopback，停用NCCL
+P2P／SHM／IB，已在多個compute nodes成功完成8GPU訓練。啟動失敗的dependencies均取消。
 
-曾遇到兩個GPU啟動失敗，均未做任何optimizer update，也沒有新checkpoint：973712在node016
-只能看到7張GPU；973734在node144遇到CUDA device unavailable。依賴它們的973726/973727、
-973738/973739均取消。重送時排除016、144及前輪NCCL異常的171。初次submit RPC雖socket
-timeout，accounting證實973702已建立後即沿用，沒有重複提交初始化。
-
-Wrapper會在訓練失敗但已有saved snapshot時仍做完整評估，並保留原training非零exit status，
-避免把partial snapshot誤稱為完成訓練；沒有snapshot時明確失敗。若FP恢復job失敗，兩組QAT
-dependency會取消。目前尚無新模型TAR，尚未宣稱達標。
-
-完整設定、encoder證據與job紀錄：
+Wrapper在訓練失敗但已有snapshot時仍做完整評估，保留原training非零exit status；
+無snapshot時明確失敗。不能把partial snapshot當成完成訓練。初始化的sbatch RPC曾timeout，
+先用accounting確認job已建立，未重複提交。完整job、checkpoint、設定與結果保存於
 [`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。
-
-另一份恢復973755在node162的DDP初始化遇到NCCL2.18.6 system error，仍未做任何optimizer
-update，dependencies973757/973758取消。新的973777及973793/973794改用同機Socket/loopback，
-停用NCCL P2P、SHM與IB，保留INFO診斷；不改模型、dataset或訓練配方。這份配置已在node141
-完成8GPU DDP初始化與數百次finite optimizer updates；這不等於診斷或修復了其他節點。
-當時仍在channel→scalar homotopy及teacher-forcing階段，沒有新模型的standalone accuracy或TAR。
-
-第一次step1000純scalar standalone驗證已完成：CPLFW89.6833%、CALFW95.55%，兩者無nonfinite；
-LFW1筆、CFP-FP6筆、AgeDB18筆nonfinite，這三組accuracy=null。共25/62000筆nonfinite fused
-embeddings，不能換算成IJB-C異常來源圖張數。Step1350時skip transition已為1、student-state
-mix約0.116；6000-step恢復仍未完成，也沒有新IJB-C TAR或達標宣稱。
 
 ## 第一輪完整結果與固定scalar微調
 
@@ -149,7 +132,7 @@ mix約0.116；6000-step恢復仍未完成，也沒有新IJB-C TAR或達標宣稱
 
 4/16的CPU參數檢查發現32/48個latent距離rounding分界小於0.02個grid units；前後snapshot
 的部分effective scalars也會改變。此為量化抖動的線索，不是已證明全部accuracy損失的原因。
-下一輪使用`FREEZE_DYADIC_SKIPS=1`，先將latent snap到目前inference的dyadic值並凍結，
+固定scalar微調使用`FREEZE_DYADIC_SKIPS=1`，先將latent snap到目前inference的dyadic值並凍結，
 再讓其餘DW/PW與既有head適應固定mask。FP及QAT單元測試均驗證snap/freeze前後forward
 完全相同，且optimizer不再包含scalar參數；部署圖、degree及scale預算都不變。
 
@@ -169,7 +152,7 @@ IJB-C影像校準流程。此處只用32768張MS1M訓練圖擬合、8192張sourc
 
 對齊的`A*y+b`會離線摺入原本`fc.weight/fc.bias`，不新增inference layer／operation，
 BN buffers與trunk／dyadic masks全保持不變。測試驗證完整backbone輸出等價，以及全部trunk
-整數coefficients不變；額外四項既有alignment數學測試亦通過，共95項focused regression。
+整數coefficients不變；額外四項既有alignment數學測試亦通過；加上3-bit與coarser homotopy後共99項focused regression。
 實際GPU校準也檢查fold前後輸出，並限制state changes只能是上述兩個FC tensors。
 選ridge只看MS1M holdout teacher cosine，是否改善TAR仍須完整IJB-C。
 
