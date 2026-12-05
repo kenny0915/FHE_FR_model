@@ -179,3 +179,25 @@ def test_freezing_dyadic_scalars_preserves_forward_and_excludes_them_from_optimi
             assert id(parameter) not in optimized
             torch.testing.assert_close(parameter, value, atol=0, rtol=0)
         assert block.dw.weight.grad is not None and torch.isfinite(block.dw.weight.grad).all()
+
+
+def test_output_alignment_changes_only_existing_fc_and_preserves_integer_trunk():
+    from controlled_degree2.calibrate_linear_head import fold_alignment
+    model = DyadicSkipQATNet.from_model(source(), WeightedSumPolicy(4)).float().eval()
+    model.set_qat(True)
+    model.freeze_skip_scalars()
+    original = copy.deepcopy(model)
+    matrix = torch.eye(512)+torch.randn(512, 512)*.001
+    bias = torch.randn(512)*.01
+    images = torch.randn(2, 3, 112, 112)
+    expected = original(images)@matrix.T+bias
+    before = model.integer_payload()
+    fold_alignment(model, matrix, bias)
+    torch.testing.assert_close(model(images), expected, atol=2e-5, rtol=2e-5)
+    changed = [n for n, v in model.state_dict().items() if not torch.equal(v, original.state_dict()[n])]
+    assert set(changed) == {'fc.weight', 'fc.bias'}
+    after = model.integer_payload()
+    assert after['weighted_scale_budget'] == before['weighted_scale_budget']
+    assert after['block_skip_scalars'] == before['block_skip_scalars']
+    for name in before['layers']:
+        assert torch.equal(before['layers'][name]['coefficients'], after['layers'][name]['coefficients'])

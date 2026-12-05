@@ -156,3 +156,22 @@ mix約0.116；6000-step恢復仍未完成，也沒有新IJB-C TAR或達標宣稱
 已存在QAT模型的微調使用`CALIBRATE=0`，避免再次更動量化座標；其餘座標metadata仍保留。
 `INITIAL_MIX=1 LOCAL_STEPS=0 RAMP_STEPS=1 SKIP_TRANSITION_STEPS=0`可從第一步直接使用
 完整student。90項focused regression及Slurm script語法檢查通過。
+
+固定scalar的FP與QAT微調job分別為974051、974052，從各自原本final checkpoint開始，
+3000updates、LR3e-6、seed82，optimizer重置、全程pure student、不重新做equalization。
+各自輸出`youwei_block_dyadic_fp4_fixed_001`與`youwei_block_dyadic_qat4_fixed_001`，
+結尾仍做完整IJB-C，QAT另做CUDA整數驗證。
+
+若固定scalar的QAT仍未達標，可用`calibrate_dyadic_head.py`做訓練資料的線性head對齊。
+這只重用`controlled_degree2.calibrate_linear_head`中的ridge與fold數學函數，不呼叫其
+IJB-C影像校準流程。此處只用32768張MS1M訓練圖擬合、8192張source-disjoint訓練圖選ridge，
+每圖原圖與flip兩個views；identity是候選，不使用任何IJB-C影像或pair labels擬合。
+
+對齊的`A*y+b`會離線摺入原本`fc.weight/fc.bias`，不新增inference layer／operation，
+BN buffers與trunk／dyadic masks全保持不變。測試驗證完整backbone輸出等價，以及全部trunk
+整數coefficients不變；額外四項既有alignment數學測試亦通過，共95項focused regression。
+實際GPU校準也檢查fold前後輸出，並限制state changes只能是上述兩個FC tensors。
+選ridge只看MS1M holdout teacher cosine，是否改善TAR仍須完整IJB-C。
+
+`scripts/slurm_align_dyadic_head_youwei.sh`在source QAT已達96%且異常來源合格時直接跳過，
+避免無必要的校準；否則有holdout改善才保存candidate並做CUDA整數驗證／完整IJB-C。
