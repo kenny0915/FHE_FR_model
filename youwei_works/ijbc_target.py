@@ -57,7 +57,7 @@ def _assess_weighted_budget(report, checks, required_weight_scale_bits):
     policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
     checks['four_factor_shared_scale_budget'] = (valid_bits
         and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
-    if report.get('skip_mode') == 'weighted_sum_then_dw':
+    if report.get('skip_mode') in ('weighted_sum_then_dw', 'block_dyadic_weighted_sum_then_dw'):
         policy = report.get('weighted_sum_policy') or {}
         schedule = report.get('scheme3') or {}
         checks['serial_weighted_sum_dw_scales_match_budget'] = (valid_bits
@@ -69,6 +69,17 @@ def _assess_weighted_budget(report, checks, required_weight_scale_bits):
             schedule.get('cut_after_residual_blocks') == list(range(1, 24, 3))
             and schedule.get('bts_operands') == ['current_residual', 'previous_residual']
             and schedule.get('s2c_input_level') == 3 and schedule.get('post_bts_compute_level') == 9)
+        if report.get('skip_mode') == 'block_dyadic_weighted_sum_then_dw':
+            dyadic = report.get('dyadic_skip_policy') or {}
+            values = report.get('block_skip_scalars') or []
+            checks['two_shared_dyadic_scalars_per_block'] = (
+                valid_bits and dyadic.get('parameters_per_block') == 2
+                and dyadic.get('denominator_bits') == bits[0]
+                and dyadic.get('active_during_floating_recovery') is True
+                and len(values) == 24 and [r.get('block') for r in values] == list(range(24))
+                and all(type(r.get(n+'_numerator')) is int
+                        and r.get(n) == r[n+'_numerator']/2**bits[0]
+                        for r in values for n in ('current', 'previous')))
         return
     checks['folded_scales_match_four_factor_budget'] = (valid_bits
         and policy.get('dw_bits') == bits[0]+bits[1] and policy.get('skip_bits') == bits[0]

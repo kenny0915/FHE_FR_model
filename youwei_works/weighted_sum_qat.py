@@ -92,12 +92,22 @@ class WeightedSumQATBlock(CyclicQATBlock):
         prev = torch.zeros_like(x) if prev is None else prev
         extra_bits = self.training_extra_bits if self.training else 0
         masks = self.encoded_slots(extra_bits)
+        return self.forward_input(self.skip_input(x, prev, masks), masks)
 
+    def skip_input(self, x, prev=None, masks=None):
+        prev = torch.zeros_like(x) if prev is None else prev
+        if masks is None:
+            masks = self.encoded_slots(self.training_extra_bits if self.training else 0)
         def skip_weight(name):
             slots, scale, _ = masks[name]
             return CKKSChannelCodec.quantize(slots, scale, self.qat_enabled).reshape(1, -1, 1, 1)
 
-        m = x*skip_weight('skip.s0') + prev*skip_weight('skip.s1')
+        return x*skip_weight('skip.s0') + prev*skip_weight('skip.s1')
+
+    def forward_input(self, m, masks=None):
+        extra_bits = self.training_extra_bits if self.training else 0
+        if masks is None:
+            masks = self.encoded_slots(extra_bits)
         slots, scale, bias = masks['dw']
         u = self.dw(m, CKKSChannelCodec.quantize(slots, scale, self.qat_enabled).T, bias)
         proxy = self.qat_enabled and self.policy.rescale_proxy and extra_bits == 0

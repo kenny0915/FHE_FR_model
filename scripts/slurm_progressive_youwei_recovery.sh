@@ -64,7 +64,13 @@ if [[ "${FOLDED_MASKS:-0}" == 1 ]]; then
     fi
 fi
 if [[ "${WEIGHTED_SUM_DW:-0}" == 1 ]]; then
-    extra+=(--weighted-sum-dw --weighted-sum-skip-bits "${WEIGHTED_SUM_SKIP_BITS:-8}"
+    extra+=(--weighted-sum-dw)
+fi
+if [[ "${DYADIC_SKIP:-0}" == 1 ]]; then
+    extra+=(--dyadic-skip)
+fi
+if [[ "${WEIGHTED_SUM_DW:-0}" == 1 || "${DYADIC_SKIP:-0}" == 1 ]]; then
+    extra+=(--weighted-sum-skip-bits "${WEIGHTED_SUM_SKIP_BITS:-8}"
             --weighted-sum-warm-steps "${WEIGHTED_SUM_WARM_STEPS:-1000}"
             --weighted-sum-extra-bits "${WEIGHTED_SUM_EXTRA_BITS:-8}")
     if [[ "${WEIGHTED_SUM_RESCALE_PROXY:-0}" == 1 ]]; then

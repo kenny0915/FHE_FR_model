@@ -254,6 +254,8 @@ def main():
                         'weighted_scale_budget': payload.get('weighted_scale_budget'),
                         'folded_policy': payload.get('folded_policy'),
                         'weighted_sum_policy': payload.get('weighted_sum_policy'),
+                        'dyadic_skip_policy': payload.get('dyadic_skip_policy'),
+                        'block_skip_scalars': payload.get('block_skip_scalars'),
                         'scheme3': payload.get('scheme3'),
                         'rescale_simulation': payload.get('rescale_simulation'),
                         'world_size': world, 'torch_version': str(torch.__version__)}

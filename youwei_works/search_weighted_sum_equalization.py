@@ -121,6 +121,8 @@ def embedding_comparison(output, reference):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--checkpoint', type=Path, required=True)
+    p.add_argument('--init', type=Path, help='optional recovered block-dyadic student; checkpoint remains the frozen teacher')
+    p.add_argument('--skip-bits', type=int, default=8)
     p.add_argument('--adaface-repo', type=Path, required=True)
     p.add_argument('--data-root', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
@@ -146,7 +148,15 @@ def main():
     teacher.cuda().eval().requires_grad_(False)
     if not teacher.qat_enabled:
         raise ValueError('use the saved,verified QAT model as the frozen teacher')
-    model = WeightedSumQATNet.from_model(teacher, WeightedSumPolicy(8, False)).cuda().eval()
+    if a.init is not None:
+        from youwei_works.dyadic_skip import DyadicSkipQATNet
+        recovered, source = load_checkpoint(a.init)
+        if not isinstance(recovered, DyadicSkipQATNet):
+            raise ValueError('--init requires a recovered block-dyadic checkpoint')
+        model = DyadicSkipQATNet.from_model(recovered, WeightedSumPolicy(a.skip_bits, False)).cuda().eval()
+        model.set_qat(True)
+    else:
+        model = WeightedSumQATNet.from_model(teacher, WeightedSumPolicy(a.skip_bits, False)).cuda().eval()
     dataset = load_author_dataset_builder(a.adaface_repo)(str(a.data_root), 'ms1m-retinaface-t1', augment=False)
     indices = torch.randperm(len(dataset), generator=torch.Generator().manual_seed(123))[:2*a.images].tolist()
     images = torch.stack([dataset[i][0] for i in indices]).flip(1).cuda()
@@ -188,6 +198,8 @@ def main():
         output = model(images)
         report = {'source_checkpoint': str(a.checkpoint.resolve()),
                   'source_sha256': hashlib.sha256(a.checkpoint.read_bytes()).hexdigest(),
+                  'student_init_checkpoint': str(a.init.resolve()) if a.init else None,
+                  'student_init_sha256': hashlib.sha256(a.init.read_bytes()).hexdigest() if a.init else None,
                   'method': 'per-block equivalent powers of two,selected by deployment quantized block NMSE',
                   'searched_product_powers': sorted(set(a.product_powers) | {0}),
                   'calibration_source': 'seeded MS1M training faces; no benchmark/validation faces',

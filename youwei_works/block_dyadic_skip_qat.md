@@ -1,0 +1,98 @@
+# 每個block兩個共用dyadic skip scalars
+
+目標仍為完整IJB-C TAR≥96%@FAR1e-4、異常來源圖≤49；每個block一次1D cyclic64 DW，
+skip/DW/PW1/PW2的serial scale product固定2^28。此版本改變模型函數，需要恢復訓練，
+沒有將channel weights取平均後就宣稱等價。
+
+## 模型與可驗證的精確編碼
+
+`dyadic_skip.py`提供`DyadicSkipQATNet`：
+
+```
+a_t = round_half_away(latent_a_t * 2^b) / 2^b
+b_t = round_half_away(latent_b_t * 2^b) / 2^b
+m_t = a_t * current + b_t * previous
+u = DW(m_t) + bias_dw
+g = PW1(u) + bias_pw1
+out = m_t + PW2(u * g) + bias_pw2
+```
+
+兩個scalar為`n/2^b`，不只限於單獨的2次方；所有channels共用。24blocks共48個skip參數，
+原本為24576個。原有degree2 bilinear activation不變，沒有新activation或多項式近似。
+所有64個spatial positions在trunk持續運作，只在head裁回7×7。
+
+投影僅作用於明文模型參數，訓練用STE，部署不在密文資料上做round或branch。
+FP DW/PW恢復階段也保持dyadic scalar硬投影。Checkpoint保存兩個continuous latent參數，
+metadata另列實際inference scalars與整數numerators，讀取時嚴格核對。改變denominator precision
+時，從來源的實際inference scalars初始化，避免誤用latent的小數部分。
+
+常數slot mask的唯一非零polynomial coefficient是DC；scale2^b時，係數就是整數n。
+`verify_dyadic_export`除了逐項驗證全部masks，另外檢查48個skip masks的DC numerator正確、
+其他coefficients全零。這表示skip scalars額外的CKKS編碼誤差為0；從channel weights變成
+scalar的結構誤差，以及DW/PW的量化誤差仍存在。
+
+## 預算與初始化
+
+| 實驗 | skip | DW | PW1 | PW2 | 合計 |
+|---|---:|---:|---:|---:|---:|
+| 低分母scalar | 4 | 16 | 6 | 2 | 28 |
+| 保留前輪分配的對照 | 8 | 12 | 6 | 2 | 28 |
+
+兩條parallel skip branches各使用同一個skip scale，serial路徑只計一次。
+第一組scalar格點1/16；同一份FP恢復模型轉成1/256格點的對照初始化時，原有scalar都仍可
+精確表示。DW呼叫次數、參數原有的BN/gate folding與名義scheme3 HE排程均保持。
+這仍是weight-encoding QAT；真實ciphertext RNS/rescale/BTS與新constant-scalar executor
+需要另外驗證，不能用nominal ledger或FP32結果代替。首輪message-rounding proxy關閉。
+
+Teacher固定使用已達標的folded QAT模型：
+`work_dirs/youwei_folded28_encoding_001/student_final.pt`，SHA256
+`093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a`，
+TAR96.04745104054814%、異常來源11。保留該baseline。
+
+`initialize_dyadic_skip.py`使用64張seeded MS1M訓練影像，另64張訓練影像為holdout；
+從teacher states擬合兩個shared coefficients，以原channel平均值為ridge prior做2×2 least
+squares，再在附近dyadic integer grid搜尋。每層都量測residual input NMSE及完整block NMSE，
+並記錄整網embedding的finite counts與teacher cosine。完全不使用benchmark影像擬合。
+
+## 恢復訓練與QAT
+
+使用H200 Slurm compute nodes；本機只做程式修改與輕量測試。
+`scripts/slurm_train_block_dyadic_youwei.sh`每次使用8GPU，最多同時兩份8GPU作業。
+
+1. FP DW/PW恢復6000updates，scalar持續硬投影1/16。前1000updates在teacher-forced states
+   上從原channel skip anchors漸變到shared scalars；student states再用3000updates混入，
+   最後2000updates完全使用student。LR2e-5、seed80、feature loss weight0.5、embedding1、
+   NMSE0.1，允許原有head BN/FC/features affines調整；stem與全部BN population stats固定。
+2. 保留來源equalization座標，FP階段也使用對應的AdamW LR/eps/weight decay與FP64
+   original-coordinate gradient clipping。不可因DW/PW QAT關閉就把座標metadata丟掉。
+   Unsafe forward batches與真正非有限gradient batches分別計數、整批略過，超過原有上限停止。
+3. FP恢復後立即跑完整IJB-C，標記`floating_recovery`；不匯出假的QAT整數payload。
+4. 4/16與8/12 QAT都從同一份FP模型初始化，各自在MS1M影像搜尋等價DW/PW縮放；不改scalar
+   skip graph，逐層及整網檢查浮點函數保持。來源equalization gains累乘保存。
+5. QAT各5000updates：1000local＋2000mixing＋2000pure student，LR1e-5、seed81，其餘loss與
+   head設定同FP階段。全程使用正式deployment精度，沒有extra bits。保留中途五組小驗證集、
+   最後CUDA整數匯出／逐項驗證及完整IJB-C。
+
+Slurm wrapper設定`DYADIC_SKIP=1`，一般trainer新增`--dyadic-skip`；既有channel-vector
+weighted-sum及unweighted模式保持獨立。新checkpoint format為
+`youwei-cyclic-dyadic-skip-qat-v1`，通用loader、integer verifier、IJB-C report與target checker
+皆識別此format，並檢查每block恰兩個dyadic scalars。
+
+完整IJB-C保留469375來源、938750原圖／flip views、23124templates及15658489官方pairs。
+沿用baseline policy：任何一個view或fused embedding無效時，整張來源貢獻歸零，保留所有
+templates／pairs與media分母；raw TAR仍為null，目標判定使用獨立記錄的diagnostic TAR。
+異常來源張數與nonfinite views分開計數。訓練的`status.target_achieved=false`可能只是停用
+early stopping，最終是否達標一律看完整IJB-C `target_96.json`。
+
+## 驗證
+
+88項focused regression通過，包括兩個scalar形狀、一次DW與shared residual、FP恢復時仍
+hard dyadic、負半整數rounding、梯度、training-only skip homotopy、precision轉換、嚴格
+checkpoint reload、DC-only精確mask export及target metadata防錯。全部Slurm scripts語法通過。
+
+Lattigo v6.2.0對scale bits2/4/6/8/12/16/20及slot gains1/128/8192的336cases、344064個
+coefficients比對零mismatches，包含constant masks與round-half-away的情況。
+證據：`outputs/youwei_encoder_check_dyadic_4_16_6_2.json`；codec沒有更動。
+
+實驗的job IDs、checkpoint與實測結果另存版本化validation紀錄；通過上述程式測試不等於
+已達到辨識率目標。

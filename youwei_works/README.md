@@ -768,3 +768,14 @@ scoring，保留469375來源及15658489官方pairs：
 此為權重編碼QAT與明文IJB-C，尚未做真實ciphertext rescale/BTS驗證。
 所有checkpoint路徑、job依賴與結果記錄在
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
+
+## 方法②：每block兩個共用dyadic skip scalars
+
+新增[`dyadic_skip.py`](dyadic_skip.py)，將每個channel的skip改成每block共用兩個`n/2^b`
+scalars。24blocks共48個skip參數；常數mask在scale2^b時只有一個整數DC coefficient，
+額外skip編碼誤差為0。仍保留一次1D cyclic DW及同一份m_t residual，結構變更需要重新適應。
+
+先以MS1M訓練圖擬合初始化，做1/16格點的FP恢復，再比較4/16/6/2與8/12/6/2兩套總28-bit
+QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
+[`block_dyadic_skip_qat.md`](block_dyadic_skip_qat.md)。88項測試及Lattigo336cases通過；
+這些是程式與encoder驗證，尚未宣稱新架構的TAR達標。

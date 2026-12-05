@@ -36,8 +36,10 @@ class ProgressiveStudent(nn.Module):
             raise ValueError('QAT requires an explicit allow_qat=True training wrapper')
         self.student = student
         if skip_anchors is not None:
-            if len(skip_anchors) != len(student.blocks) or student.export_metadata().get('skip_parameters') is not False:
-                raise ValueError('skip transition requires one fixed anchor pair per unweighted block')
+            metadata = student.export_metadata()
+            scalar_skip = metadata.get('skip_mode') == 'block_dyadic_weighted_sum_then_dw'
+            if len(skip_anchors) != len(student.blocks) or not (scalar_skip or metadata.get('skip_parameters') is False):
+                raise ValueError('skip transition requires one anchor pair per unweighted or block-dyadic block')
             self.register_buffer('_skip_anchors', torch.stack([torch.stack(pair) for pair in skip_anchors]))
         else:
             self.register_buffer('_skip_anchors', None)
@@ -74,7 +76,9 @@ class ProgressiveStudent(nn.Module):
             if skip_mix < 1:
                 weights = self._skip_anchors[i]
                 weighted = weights[0][None, :, None, None]*inp+weights[1][None, :, None, None]*previous
-                block_input = (1-skip_mix)*weighted+skip_mix*(inp+previous)
+                destination = (block.skip_input(inp, previous) if hasattr(block, 'scalar_values')
+                               else inp+previous)
+                block_input = (1-skip_mix)*weighted+skip_mix*destination
                 out = block.forward_input(block_input)
             else:
                 out = block(inp, previous)
