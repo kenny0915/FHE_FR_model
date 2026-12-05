@@ -66,7 +66,7 @@ holdout ranges。這些是抽樣診斷，不是全域range或實際CKKS rescale/
 
 ## 輕量驗證
 
-120項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
+121項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
 skip共用時普通兩scalar模型也精確等價、bounded gains、QAT等價誤用拒絕、shadow AdamW
 與canonical更新一致、zero-LR不漂移、uniform equalization組合、feature loss座標不變及nonfinite-gradient skip。
 完整訓練／校準與IJB-C只在Slurm H200 compute nodes執行。
@@ -79,5 +79,24 @@ gauged BN buffers不變，且確實已有參數更新。Smoke的standalone scala
 首輪975263／975264已完成兩種gain bounds的GPU初始化診斷。純vector gauge的FP32
 embedding最大差分別1.69e-5／1.54e-5，teacher residual-state holdout峰值15.72／12.03；
 但直接scalar fit仍有48/128張訓練校準／holdout圖無效，尚無辨識率成果。
-此首輪NMSE使用gauged coordinates；修正為原teacher誤差座標後將重新擬合，舊輸出保留，
-不拿它們作已恢復的模型。接續必須經由vector anchor homotopy及完整FP恢復／QAT驗證。
+此首輪NMSE使用gauged coordinates，舊輸出保留。改用原teacher誤差座標重新擬合的
+975320／975321已完成，輸出為`state_gauge64_init3_002`／`state_gauge8_init3_002`。
+兩組128張訓練校準／holdout圖仍分別有105／90張無效，不能作已恢復的模型；
+必須經由vector anchor homotopy及完整FP恢復／QAT驗證。這些數字不是IJB-C結果。
+
+最初的2-step smoke（975375／975377）在參數檢查時失敗，原因是總步數2小於
+skip transition的1000步，沒有任何訓練更新；其下游975450–975455由Slurm因依賴失敗
+自動取消。已加入`--smoke-updates 2`，保留正式6000步的mix／skip／LR排程並在第2步
+儲存及結束，status明確標示`smoke_only`，不宣稱完成恢復。正式stage wrapper拒絕此選項。
+
+2026-12-05 UTC重新提交：
+
+|gain上限|2-step smoke|FP恢復6000步|QAT5000步|條件式FC alignment|
+|---|---|---|---|---|
+|8|975499|975501|975502|975503|
+|64|975500|975504|975505|975506|
+
+每列依序`afterok`；FP恢復還須通過真實smoke checkpoint invariants檢查。
+FP與QAT均附完整IJB-C，QAT另含CUDA整數驗證。若QAT已達標，FC alignment自動略過。
+每列最多一個8GPU job，兩列合計最多16GPU。提交時smoke仍在等待資源，尚無本階段新TAR。
+目前狀態及驗證成績以`validation/block_dyadic_skip_latest.json`為準。
