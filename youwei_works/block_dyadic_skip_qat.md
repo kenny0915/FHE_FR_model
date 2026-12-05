@@ -227,3 +227,15 @@ Metric jobs為974300（4/16/6/2）及974302（3/17/6/2）；前者用974299的�
 974300已完成：65534張fit／65534張holdout、29940個holdout genuine pairs與1000萬sampled
 impostor pairs，全部whitening候選均未勝過identity，因此沒有產生新FC／新checkpoint，
 沒有增加IJB-C benchmark。這個訓練holdout的98.0862%是MS1M診斷，並非達成IJB-C目標。
+
+974174的3/17/6/2 QAT已完成：TAR95.68952293296518%@FAR1e-4、10張異常來源、
+14個nonfinite views；checkpoint `work_dirs/youwei_block_dyadic_qat3_fixed_001/student_final.pt`，
+SHA256 `010c77df0c2357a44b3c74e1e1cc2bf8b14ac257022ef762613d85bf4ddbbd4c`。
+120組masks、51904512個CUDA coefficients與48個exact DC masks驗證通過；這是目前
+已完成方法②的最佳QAT，仍未達96%。
+
+追加純student微調比較feature loss weight0.05（原0.25）；兩臂同一來源與sampler seed，
+一臂維持horizontal flip，另一臂加作者現有low-resolution／photometric augmentation各5%。
+訓練影像仍先轉RGB；teacher與student看相同增強影像；crop機率維持0。這些都是訓練時
+資料變換，推論圖不改。`--lowres-prob`／`--photo-prob`預設0，驗證必須有限且在[0,1]。
+保留全部teacher／student／gradient異常batch計數與原停止上限，並以完整IJB-C驗收。

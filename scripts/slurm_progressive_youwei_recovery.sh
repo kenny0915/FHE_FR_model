@@ -90,6 +90,7 @@ fi
     --stage "${STAGE:-cyclic}" \
     --teacher "$TEACHER" --adaface-repo "$ADAFACE_REPO" \
     --data-root "$DATA_ROOT" --dataset "${DATASET:-ms1m-retinaface-t1}" \
+    --lowres-prob "${LOWRES_PROB:-0}" --photo-prob "${PHOTO_PROB:-0}" \
     --validation "$VAL_ROOT" --reference "$REFERENCE" --output "$OUT" \
     --steps "${STEPS:-10000}" --local-steps "${LOCAL_STEPS:-1000}" \
     --ramp-steps "${RAMP_STEPS:-4000}" --batch-size "${BATCH:-32}" \

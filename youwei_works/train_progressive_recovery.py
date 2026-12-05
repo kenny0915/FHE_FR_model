@@ -38,6 +38,8 @@ def arguments():
     p.add_argument('--adaface-repo', type=Path, required=True)
     p.add_argument('--data-root', type=Path, required=True)
     p.add_argument('--dataset', default='ms1m-retinaface-t1')
+    p.add_argument('--lowres-prob', type=float, default=0., help='training-only author low-resolution augmentation')
+    p.add_argument('--photo-prob', type=float, default=0., help='training-only author photometric augmentation')
     p.add_argument('--validation', type=Path, required=True)
     p.add_argument('--reference', type=Path, required=True)
     p.add_argument('--output', type=Path, required=True)
@@ -97,6 +99,8 @@ def arguments():
         p.error('invalid learning rate, loss weights or tolerance')
     if not 0 <= a.initial_mix <= 1:
         p.error('initial mixing fraction must be in [0,1]')
+    if any(not math.isfinite(v) or not 0 <= v <= 1 for v in (a.lowres_prob, a.photo_prob)):
+        p.error('training augmentation probabilities must be finite and in [0,1]')
     if a.skip_unsafe_gradients and not a.coordinate_grad_clip:
         p.error('unsafe-gradient skipping requires coordinate gradient clipping')
     if a.stage == 'qat' and a.encoder_evidence is None:
@@ -209,6 +213,7 @@ def main():
     parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
     builder = load_author_dataset_builder(a.adaface_repo)
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
+                      lowres_prob=a.lowres_prob, photo_prob=a.photo_prob,
                       output_dir=str(a.output/'samples'))
     sampler = DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=True, seed=a.seed)
     loader = DataLoader(dataset, batch_size=a.batch_size, sampler=sampler, num_workers=a.workers,

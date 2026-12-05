@@ -786,5 +786,6 @@ QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
 接續比較較佳FP重新QAT與3/17/6/2配置；source、設定與完整結果入口：
 [`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。
 較佳FP重新4/16/6/2 QAT完成：95.5361%；original-teacher head對齊後95.5668%，兩者異常來源11張。
-3-bit skip浮點恢復為95.8276%、異常來源7張；3/17/6/2 QAT仍在訓練。
+3-bit skip浮點恢復為95.8276%、異常來源7張；3/17/6/2 QAT已完成為**95.6895%**、
+異常來源10張、nonfinite views14個，目前方法②最好但仍未達96%。
 另備有MS1M訓練身分標籤的既有FC metric校準，仍須獨立IJB-C確認；目前106項測試通過。

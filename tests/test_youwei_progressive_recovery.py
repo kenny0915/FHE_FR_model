@@ -95,6 +95,14 @@ def test_continuation_can_start_pure_student_without_five_set_early_stop(tmp_pat
     args = arguments()
     assert args.initial_mix == 1 and args.no_early_stop and args.embedding_weight == 1
     assert args.screen_student_batches
+    assert args.lowres_prob == args.photo_prob == 0
+    monkeypatch.setattr(sys, 'argv', argv+['--lowres-prob', '.05', '--photo-prob', '.05'])
+    augmented = arguments()
+    assert augmented.lowres_prob == augmented.photo_prob == .05
+    for flags in (['--lowres-prob', '-.1'], ['--photo-prob', '1.1'], ['--lowres-prob', 'nan']):
+        monkeypatch.setattr(sys, 'argv', argv+flags)
+        with pytest.raises(SystemExit):
+            arguments()
     monkeypatch.setattr(sys, 'argv', argv+['--initial-mix', '1.01'])
     with pytest.raises(SystemExit):
         arguments()
