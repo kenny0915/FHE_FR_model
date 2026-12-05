@@ -92,3 +92,21 @@ CKPT=$OUT/student_final.pt
   兩路在 L3 進 S2C，refresh 後進 L9。切點之間只在 PW1 後共用一顆 28-bit q，
   點乘後立即 rescale。Skip 對齊只能用既有平行 rescale／BTS，獨立 normalization 為零。
   現有 folded DW executor 要改成採用這五種 masks 的單一 DW forward 才能執行新 checkpoint。
+
+## 本機提交紀錄（2026-12-05）
+
+已依上述8/12/6/2配方提交 training job `972663`，使用8張H200、global batch256、
+3600updates、seed71、LR1e-5，採來源equalization對應的AdamW參數座標與
+coordinate gradient clipping。精度暖身1000updates、local supervision1000updates、
+mixing ramp1600updates，最後1000updates使用完整student states；第一組不開啟
+選用的message-rounding proxy。初始化與teacher均為上述已達標folded checkpoint。
+
+輸出目錄為 `work_dirs/youwei_scheme3_weighted_sum_8_12_6_2_001`。
+成功訓練後，dependency job `972664` 會在CUDA以部署精度匯出120組masks、
+逐項驗證整數係數，再跑完整IJB-C到同名加`_ijbc`的目錄，寫出`target_96.json`。
+精度暖身期間的training loss不是正式部署辨識率，尚無本組完整TAR結果。
+
+65項focused tests通過；Lattigo2/6/8/12/16/20-bit scales與1/128/8192 slot gains
+共288cases、294912coefficients零mismatches，涵蓋部署scale與暖身端點。
+完整啟動與設定紀錄：
+[`validation/scheme3_weighted_sum_8_12_6_2_20261205.json`](validation/scheme3_weighted_sum_8_12_6_2_20261205.json)。
