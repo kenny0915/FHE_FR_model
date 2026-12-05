@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "recorded_at_utc": "2026-12-05T07:51:36.919855+00:00",
+  "recorded_at_utc": "2026-12-05T08:01:05.705736+00:00",
   "objective": {
     "minimum_tar_percent": 96.0,
     "requested_far": 0.0001,
@@ -707,10 +707,19 @@
       "25a-hgpn016",
       "25a-hgpn144",
       "25a-hgpn171"
-    ]
+    ],
+    "nccl_transport_environment": {
+      "NCCL_DEBUG": "INFO",
+      "NCCL_P2P_DISABLE": "1",
+      "NCCL_SHM_DISABLE": "1",
+      "NCCL_IB_DISABLE": "1",
+      "NCCL_NET": "Socket",
+      "NCCL_SOCKET_IFNAME": "lo"
+    },
+    "transport_validation_state": "submitted; actual eight-GPU TCP training has not yet started, pending resources"
   },
   "fp_recovery": {
-    "job": 973755,
+    "job": 973777,
     "state_at_recording": "PENDING (Resources)",
     "slurm_estimated_start_local": "2026-12-05T17:00:15+08:00; estimate may change",
     "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_init4_001/student_initialized.pt",
@@ -731,9 +740,9 @@
   },
   "qat_variants": [
     {
-      "job": 973757,
+      "job": 973793,
       "state_at_recording": "PENDING (Dependency)",
-      "dependency": "afterok:973755",
+      "dependency": "afterok:973777",
       "cancel_if_recovery_job_fails": true,
       "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001/student_final.pt",
       "calibration_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001_calibration",
@@ -768,9 +777,9 @@
       "full_ijbc_result": null
     },
     {
-      "job": 973758,
+      "job": 973794,
       "state_at_recording": "PENDING (Dependency)",
-      "dependency": "afterok:973755",
+      "dependency": "afterok:973777",
       "cancel_if_recovery_job_fails": true,
       "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001/student_final.pt",
       "calibration_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001_calibration",
@@ -830,6 +839,19 @@
       "cancelled_dependencies": [
         973738,
         973739
+      ]
+    },
+    {
+      "job": 973755,
+      "state": "FAILED",
+      "elapsed": "00:00:18",
+      "node": "25a-hgpn162",
+      "reason": "NCCL2.18.6 system error at DDP initialization; CUDA model loading completed, no optimizer updates",
+      "optimizer_updates": 0,
+      "checkpoint_created": false,
+      "cancelled_dependencies": [
+        973757,
+        973758
       ]
     }
   ],
@@ -900,5 +922,6 @@
   },
   "full_ijbc_policy": "zero entire invalid source contribution; retain every source, template, pair and media denominator; raw TAR null if any invalid source; report diagnostic TAR separately",
   "target_achieved": false,
-  "scope": "implementation, unit tests, Lattigo conformance and training-data initialization complete; structural recovery and QAT submitted; no new benchmark TAR yet, no ciphertext RNS/BTS evaluation"
+  "scope": "implementation,88 tests,Lattigo conformance and training-data initialization complete; first three FP startups failed before optimizer updates due GPU/NCCL environment; new TCP-only FP and dependent QAT submitted, pending resources; no new benchmark TAR yet, no ciphertext RNS/BTS evaluation",
+  "pipeline_source_commit": "f26de44"
 }

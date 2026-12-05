@@ -105,8 +105,8 @@ coefficients比對零mismatches，包含constant masks與round-half-away的情�
 所以需要上述training-only channel→scalar homotopy與漸進student-state恢復，沒有將初始化
 當成可以直接部署的模型。這些是MS1M訓練影像，不是IJB-C異常張數。
 
-FP恢復job973755目前排隊等8GPU資源，輸出`work_dirs/youwei_block_dyadic_fp4_001`；該job也會
-評估完整FP-IJB-C。成功完成後，QAT4/16的973757與QAT8/12的973758才可並行啟動，各使用8GPU，
+FP恢復job973777目前排隊等8GPU資源，輸出`work_dirs/youwei_block_dyadic_fp4_001`；該job也會
+評估完整FP-IJB-C。成功完成後，QAT4/16的973793與QAT8/12的973794才可並行啟動，各使用8GPU，
 最多16GPU。輸出分別為`work_dirs/youwei_block_dyadic_qat4_001`及`youwei_block_dyadic_qat8_001`，
 完整IJB-C放在各目錄名稱加`_ijbc`，CUDA整數payload與verification放在模型目錄。
 
@@ -121,3 +121,8 @@ dependency會取消。目前尚無新模型TAR，尚未宣稱達標。
 
 完整設定、encoder證據與job紀錄：
 [`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。
+
+另一份恢復973755在node162的DDP初始化遇到NCCL2.18.6 system error，仍未做任何optimizer
+update，dependencies973757/973758取消。新的973777及973793/973794改用同機Socket/loopback，
+停用NCCL P2P、SHM與IB，保留INFO診斷；不改模型、dataset或訓練配方。提交時尚未取得資源，
+這份TCP配置的實際8GPU訓練也尚未驗證，不能宣稱已解決環境問題。
