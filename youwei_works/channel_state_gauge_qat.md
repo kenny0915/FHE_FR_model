@@ -66,10 +66,15 @@ holdout ranges。這些是抽樣診斷，不是全域range或實際CKKS rescale/
 
 ## 輕量驗證
 
-119項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
+120項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
 skip共用時普通兩scalar模型也精確等價、bounded gains、QAT等價誤用拒絕、shadow AdamW
 與canonical更新一致、zero-LR不漂移、uniform equalization組合、feature loss座標不變及nonfinite-gradient skip。
 完整訓練／校準與IJB-C只在Slurm H200 compute nodes執行。
+
+完整恢復的Slurm wrapper先用`audit_state_gauge_smoke.py`檢查真實2-step checkpoint與last.pt：
+同一份R、同一個backbone schema、兩個shared scalar、參數及shadow masters有限、原stem與
+gauged BN buffers不變，且確實已有參數更新。Smoke的standalone scalar模型尚未恢復，
+這裡不拿未完成的辨識率當成integration是否通過的門檻。若檢查失敗，完整訓練不啟動。
 
 首輪975263／975264已完成兩種gain bounds的GPU初始化診斷。純vector gauge的FP32
 embedding最大差分別1.69e-5／1.54e-5，teacher residual-state holdout峰值15.72／12.03；

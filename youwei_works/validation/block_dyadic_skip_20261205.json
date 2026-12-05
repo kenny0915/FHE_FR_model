@@ -6647,7 +6647,7 @@
     }
   ],
   "tests": {
-    "focused_passed": 119,
+    "focused_passed": 120,
     "shell_syntax_passed": true,
     "git_diff_check_passed": true,
     "encoder_conformance": {
@@ -19993,7 +19993,7 @@
     "only_failed_goal_check": "tar_at_least_target"
   },
   "channel_state_gauge": {
-    "status": "GPU vector-gauge proof passed; scalar initialization requires recovery; refitting using original teacher error coordinates",
+    "status": "two gauge-bound variants await2-step8GPU integration smoke before full recovery",
     "format": "youwei-channel-state-gauge-v1",
     "new_inference_operations": 0,
     "same_plain_dyadic_checkpoint_format": true,
@@ -22521,6 +22521,2542 @@
           "additional_inference_operations": 0,
           "ciphertext_execution_verified": false
         }
+      },
+      {
+        "job": 975320,
+        "stage": "state-gauge initialization with original teacher error metric",
+        "config": {
+          "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge64_init3_002",
+          "MIN_GAIN": "0.015625",
+          "MAX_GAIN": "64"
+        },
+        "source": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+        "source_commit": "f2f8837",
+        "submitted_at_utc": "2026-12-05T15:19:35.967055+00:00",
+        "state": "COMPLETED; scalar endpoint not recovered",
+        "report": {
+          "source": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+          "source_sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
+          "method": "channel-state gauge folded into existing BN/PW/head, then shared dyadic skip fit in original teacher error coordinates",
+          "uses_ijbc_images_or_pair_labels": false,
+          "calibration_source": "seeded MS1M training images only",
+          "calibration_indices": [
+            2735112,
+            1029971,
+            1415708,
+            1543628,
+            572456,
+            4650987,
+            845564,
+            1743276,
+            3112515,
+            1282856,
+            4403421,
+            4237378,
+            1418304,
+            3877754,
+            4547094,
+            3610464,
+            4148218,
+            262780,
+            797031,
+            2766287,
+            2963210,
+            971757,
+            2833925,
+            4115004,
+            3500065,
+            4977157,
+            2519931,
+            568575,
+            358008,
+            2486753,
+            5003866,
+            4658579,
+            1694877,
+            381107,
+            2535568,
+            2218776,
+            4027227,
+            3545785,
+            34986,
+            4127000,
+            330204,
+            4808168,
+            1936346,
+            265514,
+            3832357,
+            4536771,
+            3517274,
+            3313011,
+            373018,
+            4989082,
+            4182183,
+            4739886,
+            33106,
+            5012766,
+            1466001,
+            2410907,
+            2884927,
+            1435486,
+            1168462,
+            976229,
+            1949550,
+            1643550,
+            3310582,
+            1054361
+          ],
+          "holdout_indices": [
+            1479316,
+            1082795,
+            1968824,
+            3989004,
+            584223,
+            4779208,
+            4856266,
+            4697607,
+            2823365,
+            1242254,
+            4294679,
+            5148621,
+            4819102,
+            1927449,
+            728468,
+            5114684,
+            2092293,
+            1880280,
+            4531654,
+            4583339,
+            541812,
+            2001976,
+            5122666,
+            3038516,
+            1944575,
+            830967,
+            3557757,
+            1698654,
+            2849255,
+            4560141,
+            1364267,
+            395711,
+            4023685,
+            1354849,
+            1220742,
+            1079646,
+            155277,
+            4011267,
+            1212328,
+            2629501,
+            420625,
+            2219194,
+            5138162,
+            2111603,
+            1209405,
+            472405,
+            980166,
+            3117204,
+            4204555,
+            2965152,
+            4985253,
+            4748358,
+            4997973,
+            383532,
+            1364559,
+            3907672,
+            119479,
+            2435189,
+            4575249,
+            619924,
+            1018275,
+            1669520,
+            2491886,
+            2849996
+          ],
+          "gain_bounds": [
+            0.015625,
+            64.0
+          ],
+          "channel_gains": [
+            {
+              "block": 0,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.8211528958770362,
+              "gain_max": 1.369455583142523,
+              "clipped_channels": 0
+            },
+            {
+              "block": 1,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.31384984562601714,
+              "gain_max": 2.1252439721982865,
+              "clipped_channels": 0
+            },
+            {
+              "block": 2,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.25976695523561416,
+              "gain_max": 2.0320588388250616,
+              "clipped_channels": 0
+            },
+            {
+              "block": 3,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.16461576289762067,
+              "gain_max": 2.1331275203836233,
+              "clipped_channels": 0
+            },
+            {
+              "block": 4,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.10708766127696809,
+              "gain_max": 2.370503737626824,
+              "clipped_channels": 0
+            },
+            {
+              "block": 5,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.0750835500981313,
+              "gain_max": 2.926768053879128,
+              "clipped_channels": 0
+            },
+            {
+              "block": 6,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.04420343915553753,
+              "gain_max": 3.5483187054020267,
+              "clipped_channels": 0
+            },
+            {
+              "block": 7,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.027236485261298064,
+              "gain_max": 3.8751211916000345,
+              "clipped_channels": 0
+            },
+            {
+              "block": 8,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.020542175560734573,
+              "gain_max": 4.485043112340661,
+              "clipped_channels": 0
+            },
+            {
+              "block": 9,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 4.3087079535444754,
+              "clipped_channels": 1
+            },
+            {
+              "block": 10,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 5.1135984847336315,
+              "clipped_channels": 1
+            },
+            {
+              "block": 11,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 5.274539875800256,
+              "clipped_channels": 1
+            },
+            {
+              "block": 12,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 5.40677018804217,
+              "clipped_channels": 2
+            },
+            {
+              "block": 13,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 6.408521912274368,
+              "clipped_channels": 3
+            },
+            {
+              "block": 14,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 6.91356236776855,
+              "clipped_channels": 3
+            },
+            {
+              "block": 15,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 8.792930832187205,
+              "clipped_channels": 3
+            },
+            {
+              "block": 16,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 8.461349956237063,
+              "clipped_channels": 5
+            },
+            {
+              "block": 17,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 7.946364452164039,
+              "clipped_channels": 5
+            },
+            {
+              "block": 18,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 8.859743402742147,
+              "clipped_channels": 2
+            },
+            {
+              "block": 19,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 8.891488727724305,
+              "clipped_channels": 6
+            },
+            {
+              "block": 20,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 11.435563043260965,
+              "clipped_channels": 2
+            },
+            {
+              "block": 21,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 11.584339082975072,
+              "clipped_channels": 6
+            },
+            {
+              "block": 22,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.015625,
+              "gain_max": 13.306836392648242,
+              "clipped_channels": 1
+            },
+            {
+              "block": 23,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.015625,
+              "gain_max": 13.163635848421366,
+              "clipped_channels": 7
+            }
+          ],
+          "floating_vector_gauge_embedding_max_abs_difference": 1.6868114471435547e-05,
+          "floating_vector_gauge_state_nmse": [
+            0.0,
+            2.5030552039699214e-14,
+            9.128459164779723e-14,
+            2.9068159554737627e-13,
+            6.063197903818929e-13,
+            9.459052464910744e-13,
+            1.2804100227997717e-12,
+            1.489322120490355e-12,
+            1.5133618100002244e-12,
+            1.5793337774724914e-12,
+            1.6266222310074019e-12,
+            1.6896570947944056e-12,
+            1.8378245973671437e-12,
+            2.0738016338894827e-12,
+            2.3160575020331198e-12,
+            2.327663018927839e-12,
+            2.423909163662419e-12,
+            2.62796707138635e-12,
+            2.798421867497569e-12,
+            2.7108872872189105e-12,
+            2.569890480974557e-12,
+            2.3612531201144815e-12,
+            2.346211549694721e-12,
+            2.779784648992978e-12,
+            4.44540931843207e-12
+          ],
+          "calibration_state_peaks": [
+            2.5966265201568604,
+            2.2309682369232178,
+            1.4760795831680298,
+            0.8011082410812378,
+            0.6472038626670837,
+            0.5251301527023315,
+            0.6978662610054016,
+            0.7955530285835266,
+            0.8979848027229309,
+            1.0870672464370728,
+            1.1470015048980713,
+            1.5355172157287598,
+            1.485440969467163,
+            1.472630262374878,
+            1.848555326461792,
+            2.1491098403930664,
+            4.2205119132995605,
+            5.423465251922607,
+            4.551403999328613,
+            5.955143451690674,
+            5.7353515625,
+            7.751626968383789,
+            11.452285766601562,
+            14.374839782714844,
+            18.446311950683594
+          ],
+          "holdout_state_peaks": [
+            2.6762802600860596,
+            2.348827362060547,
+            1.305565595626831,
+            0.8140600323677063,
+            0.6758308410644531,
+            0.5437318682670593,
+            0.6235648393630981,
+            0.8772711157798767,
+            0.9849448204040527,
+            0.9933281540870667,
+            1.1100646257400513,
+            1.5731267929077148,
+            1.5142077207565308,
+            2.3586864471435547,
+            2.401787757873535,
+            2.7801685333251953,
+            3.413496971130371,
+            3.274881362915039,
+            3.6434638500213623,
+            6.107196807861328,
+            5.63869047164917,
+            7.189140319824219,
+            8.774744033813477,
+            14.401020050048828,
+            15.720782279968262
+          ],
+          "blocks": [
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                0.0
+              ],
+              "continuous_solution": [
+                0.8750000045012498,
+                0.0
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 2.6380368710336345e-15,
+              "prior_dyadic_residual_input_nmse": 2.6380368710336345e-15,
+              "block": 0,
+              "floating_block_teacher_nmse": 2.4379422566551782e-14,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.003629007376730442
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2030634880065918
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0003145612427033484
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.25,
+              "current_numerator": 7,
+              "previous_numerator": -2,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.17175376415252686
+              ],
+              "continuous_solution": [
+                0.8562034265655704,
+                -0.1695966895342673
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.05559750035472716,
+              "prior_dyadic_residual_input_nmse": 0.059645217438925,
+              "block": 1,
+              "floating_block_teacher_nmse": 0.07620330899953842,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.00574101135134697
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 0.7975255846977234
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002941909770015627
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.25,
+              "current_numerator": 8,
+              "previous_numerator": -2,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.18633176386356354
+              ],
+              "continuous_solution": [
+                1.0954537566542006,
+                -0.2926507002534528
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.04840881400987597,
+              "prior_dyadic_residual_input_nmse": 0.05797220420043768,
+              "block": 2,
+              "floating_block_teacher_nmse": 0.06241079792380333,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0035363296046853065
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2058275938034058
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006853636004962027
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.12681132555007935
+              ],
+              "continuous_solution": [
+                0.9255132527199171,
+                -0.14106606490542226
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.03177167207714589,
+              "prior_dyadic_residual_input_nmse": 0.03177167207714589,
+              "block": 3,
+              "floating_block_teacher_nmse": 0.03555558621883392,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0023923164699226618
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 0.5890247225761414
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0004195205110590905
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10320847481489182
+              ],
+              "continuous_solution": [
+                0.9695275978604292,
+                -0.1774279423294376
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.017767892363188802,
+              "prior_dyadic_residual_input_nmse": 0.017767892363188802,
+              "block": 4,
+              "floating_block_teacher_nmse": 0.01947629638016224,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.001976392697542906
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2036523818969727
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002553265367168933
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.13235719501972198
+              ],
+              "continuous_solution": [
+                1.0653540696339865,
+                -0.15559015392256462
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.009760729766192315,
+              "prior_dyadic_residual_input_nmse": 0.009760729766192315,
+              "block": 5,
+              "floating_block_teacher_nmse": 0.01079894881695509,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0033789740409702063
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.177686333656311
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00025075170560739934
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.1343737542629242
+              ],
+              "continuous_solution": [
+                0.9620599159662178,
+                -0.16816044960547277
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.01199542818050703,
+              "prior_dyadic_residual_input_nmse": 0.01199542818050703,
+              "block": 6,
+              "floating_block_teacher_nmse": 0.012857620604336262,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.003255343297496438
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.8734725713729858
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00023674519616179168
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.25,
+              "current_numerator": 9,
+              "previous_numerator": -2,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10341405868530273
+              ],
+              "continuous_solution": [
+                0.961712578667885,
+                -0.1403499094224938
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.010782491541414571,
+              "prior_dyadic_residual_input_nmse": 0.014617482537897962,
+              "block": 7,
+              "floating_block_teacher_nmse": 0.014544428326189518,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.005959969479590654
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 3.3757176399230957
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0004267614858690649
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.125,
+              "current_numerator": 9,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11770342290401459
+              ],
+              "continuous_solution": [
+                1.1255150714248576,
+                -0.15881835963489427
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.006554487311505058,
+              "prior_dyadic_residual_input_nmse": 0.01408515928924267,
+              "block": 8,
+              "floating_block_teacher_nmse": 0.009974973276257515,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0050322916358709335
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 5.319106578826904
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0003038330760318786
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10954433679580688
+              ],
+              "continuous_solution": [
+                0.9614281503394583,
+                -0.14159447987740728
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.009405542603170053,
+              "prior_dyadic_residual_input_nmse": 0.012179936393528804,
+              "block": 9,
+              "floating_block_teacher_nmse": 0.012611400336027145,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.004807980731129646
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 5.083712577819824
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00022216139768715948
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.125,
+              "current_numerator": 9,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11366458982229233
+              ],
+              "continuous_solution": [
+                1.0798422519375346,
+                -0.1204694662499305
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.006250609305632059,
+              "prior_dyadic_residual_input_nmse": 0.01257313201732073,
+              "block": 10,
+              "floating_block_teacher_nmse": 0.00923379696905613,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.005662136245518923
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 7.941070556640625
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00019375492411199957
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.12198955565690994
+              ],
+              "continuous_solution": [
+                0.9233846771572252,
+                -0.10642630287983966
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.008728116601511399,
+              "prior_dyadic_residual_input_nmse": 0.010305238262682854,
+              "block": 11,
+              "floating_block_teacher_nmse": 0.010749271139502525,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.004959294572472572
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 6.955543518066406
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002428873413009569
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10957580804824829
+              ],
+              "continuous_solution": [
+                0.9068038088344245,
+                -0.07566540927561213
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.006224856928933496,
+              "prior_dyadic_residual_input_nmse": 0.015283288098469256,
+              "block": 12,
+              "floating_block_teacher_nmse": 0.011882257647812366,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.00680126016959548
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 6.91862154006958
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002639838494360447
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.125,
+              "current_numerator": 9,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.1165408194065094
+              ],
+              "continuous_solution": [
+                1.0260946657012662,
+                -0.06932445405388427
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.004531653744831921,
+              "prior_dyadic_residual_input_nmse": 0.011400532482856976,
+              "block": 13,
+              "floating_block_teacher_nmse": 0.00847786944359541,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.009892048314213753
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 17.749927520751953
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00048349506687372923
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.11282345652580261
+              ],
+              "continuous_solution": [
+                0.8881796665934724,
+                -0.06242939795583159
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.0056879913255497485,
+              "prior_dyadic_residual_input_nmse": 0.010294683637635362,
+              "block": 14,
+              "floating_block_teacher_nmse": 0.010754747316241264,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.007554271724075079
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 15.782970428466797
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0004659139085561037
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": 0.0,
+              "current_numerator": 8,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.10739225149154663
+              ],
+              "continuous_solution": [
+                1.0112048563900724,
+                -0.06060578276059781
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.005081375116769029,
+              "prior_dyadic_residual_input_nmse": 0.009820450900192733,
+              "block": 15,
+              "floating_block_teacher_nmse": 0.009067654609680176,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0101172411814332
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 14.948657035827637
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0005192520329728723
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10924296826124191
+              ],
+              "continuous_solution": [
+                0.8815672985913805,
+                -0.056598150632700815
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.006471270859733184,
+              "prior_dyadic_residual_input_nmse": 0.010794152114933219,
+              "block": 16,
+              "floating_block_teacher_nmse": 0.011294006370007992,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.009412579238414764
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 20.763948440551758
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00067798828240484
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10377100855112076
+              ],
+              "continuous_solution": [
+                0.8891757275320304,
+                -0.06616918323209803
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.008460517490868057,
+              "prior_dyadic_residual_input_nmse": 0.013600154208989133,
+              "block": 17,
+              "floating_block_teacher_nmse": 0.016594618558883667,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.010082203894853592
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 19.296554565429688
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0008840805967338383
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.1173512190580368
+              ],
+              "continuous_solution": [
+                1.0186962413985525,
+                -0.08052427696730038
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.007678705190751045,
+              "prior_dyadic_residual_input_nmse": 0.008174798083001434,
+              "block": 18,
+              "floating_block_teacher_nmse": 0.010197808034718037,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.011647595092654228
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 18.036306381225586
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006958536105230451
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.11884673684835434
+              ],
+              "continuous_solution": [
+                0.887322828715517,
+                -0.06197498684917608
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.007119980343258685,
+              "prior_dyadic_residual_input_nmse": 0.011114439512359681,
+              "block": 19,
+              "floating_block_teacher_nmse": 0.011765076778829098,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.013657085597515106
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 16.010046005249023
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0008214762201532722
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11260379105806351
+              ],
+              "continuous_solution": [
+                1.019764468811813,
+                -0.06485071127439321
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.005955742420061853,
+              "prior_dyadic_residual_input_nmse": 0.010293521898039644,
+              "block": 20,
+              "floating_block_teacher_nmse": 0.010869658552110195,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.028128694742918015
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 22.234783172607422
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.001162966713309288
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10655397921800613
+              ],
+              "continuous_solution": [
+                0.8900223470735376,
+                -0.04480084221057389
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.007338654317916616,
+              "prior_dyadic_residual_input_nmse": 0.016522794367854206,
+              "block": 21,
+              "floating_block_teacher_nmse": 0.012183536775410175,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.01452584844082594
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 20.63111114501953
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006305848364718258
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": 0.0,
+              "current_numerator": 8,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.08709666132926941
+              ],
+              "continuous_solution": [
+                1.004326535200909,
+                -0.040462514841312795
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.004286814300026618,
+              "prior_dyadic_residual_input_nmse": 0.011728641192871623,
+              "block": 22,
+              "floating_block_teacher_nmse": 0.008955650962889194,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.03358297795057297
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 21.83979034423828
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0011405672412365675
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.08065211027860641
+              ],
+              "continuous_solution": [
+                0.8793160194213964,
+                -0.029176783789006688
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.005871271018854962,
+              "prior_dyadic_residual_input_nmse": 0.01726383203991775,
+              "block": 23,
+              "floating_block_teacher_nmse": 0.019593041390180588,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.04206399619579315
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 36.11927032470703
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0020866626873612404
+                }
+              }
+            }
+          ],
+          "scalar_replacement_is_function_preserving": false,
+          "before_scalar_fit": {
+            "images": 128,
+            "invalid_images": 123,
+            "mean_cosine_to_teacher_on_valid": -0.008454819526153312
+          },
+          "after_scalar_fit_calibration": {
+            "images": 64,
+            "invalid_images": 50,
+            "mean_cosine_to_teacher_on_valid": 0.003719350015538984
+          },
+          "after_scalar_fit_holdout": {
+            "images": 64,
+            "invalid_images": 55,
+            "mean_cosine_to_teacher_on_valid": 0.005420045229097211
+          },
+          "after_scalar_fit_to_saved_source": {
+            "images": 128,
+            "invalid_images": 105,
+            "mean_cosine_to_teacher_on_valid": 0.006963316430072265
+          },
+          "weighted_scale_budget": {
+            "skip_bits": 3,
+            "dw_bits": 17,
+            "pw1_bits": 6,
+            "pw2_bits": 2,
+            "total_bits": 28
+          },
+          "additional_inference_operations": 0,
+          "ciphertext_execution_verified": false
+        }
+      },
+      {
+        "job": 975321,
+        "stage": "state-gauge initialization with original teacher error metric",
+        "config": {
+          "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge8_init3_002",
+          "MIN_GAIN": "0.125",
+          "MAX_GAIN": "8"
+        },
+        "source": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+        "source_commit": "f2f8837",
+        "submitted_at_utc": "2026-12-05T15:19:36.593260+00:00",
+        "state": "COMPLETED; scalar endpoint not recovered",
+        "report": {
+          "source": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+          "source_sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
+          "method": "channel-state gauge folded into existing BN/PW/head, then shared dyadic skip fit in original teacher error coordinates",
+          "uses_ijbc_images_or_pair_labels": false,
+          "calibration_source": "seeded MS1M training images only",
+          "calibration_indices": [
+            2735112,
+            1029971,
+            1415708,
+            1543628,
+            572456,
+            4650987,
+            845564,
+            1743276,
+            3112515,
+            1282856,
+            4403421,
+            4237378,
+            1418304,
+            3877754,
+            4547094,
+            3610464,
+            4148218,
+            262780,
+            797031,
+            2766287,
+            2963210,
+            971757,
+            2833925,
+            4115004,
+            3500065,
+            4977157,
+            2519931,
+            568575,
+            358008,
+            2486753,
+            5003866,
+            4658579,
+            1694877,
+            381107,
+            2535568,
+            2218776,
+            4027227,
+            3545785,
+            34986,
+            4127000,
+            330204,
+            4808168,
+            1936346,
+            265514,
+            3832357,
+            4536771,
+            3517274,
+            3313011,
+            373018,
+            4989082,
+            4182183,
+            4739886,
+            33106,
+            5012766,
+            1466001,
+            2410907,
+            2884927,
+            1435486,
+            1168462,
+            976229,
+            1949550,
+            1643550,
+            3310582,
+            1054361
+          ],
+          "holdout_indices": [
+            1479316,
+            1082795,
+            1968824,
+            3989004,
+            584223,
+            4779208,
+            4856266,
+            4697607,
+            2823365,
+            1242254,
+            4294679,
+            5148621,
+            4819102,
+            1927449,
+            728468,
+            5114684,
+            2092293,
+            1880280,
+            4531654,
+            4583339,
+            541812,
+            2001976,
+            5122666,
+            3038516,
+            1944575,
+            830967,
+            3557757,
+            1698654,
+            2849255,
+            4560141,
+            1364267,
+            395711,
+            4023685,
+            1354849,
+            1220742,
+            1079646,
+            155277,
+            4011267,
+            1212328,
+            2629501,
+            420625,
+            2219194,
+            5138162,
+            2111603,
+            1209405,
+            472405,
+            980166,
+            3117204,
+            4204555,
+            2965152,
+            4985253,
+            4748358,
+            4997973,
+            383532,
+            1364559,
+            3907672,
+            119479,
+            2435189,
+            4575249,
+            619924,
+            1018275,
+            1669520,
+            2491886,
+            2849996
+          ],
+          "gain_bounds": [
+            0.125,
+            8.0
+          ],
+          "channel_gains": [
+            {
+              "block": 0,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.8211528958770362,
+              "gain_max": 1.369455583142523,
+              "clipped_channels": 0
+            },
+            {
+              "block": 1,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.31384984562601714,
+              "gain_max": 2.1252439721982865,
+              "clipped_channels": 0
+            },
+            {
+              "block": 2,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.25976695523561416,
+              "gain_max": 2.0320588388250616,
+              "clipped_channels": 0
+            },
+            {
+              "block": 3,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.16461576289762067,
+              "gain_max": 2.1331275203836233,
+              "clipped_channels": 0
+            },
+            {
+              "block": 4,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 2.370503737626824,
+              "clipped_channels": 2
+            },
+            {
+              "block": 5,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 2.926768053879128,
+              "clipped_channels": 2
+            },
+            {
+              "block": 6,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 3.5483187054020267,
+              "clipped_channels": 10
+            },
+            {
+              "block": 7,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 3.8751211916000345,
+              "clipped_channels": 16
+            },
+            {
+              "block": 8,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 4.485043112340661,
+              "clipped_channels": 18
+            },
+            {
+              "block": 9,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 4.3087079535444754,
+              "clipped_channels": 24
+            },
+            {
+              "block": 10,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 5.1135984847336315,
+              "clipped_channels": 22
+            },
+            {
+              "block": 11,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 5.274539875800256,
+              "clipped_channels": 33
+            },
+            {
+              "block": 12,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 5.40677018804217,
+              "clipped_channels": 38
+            },
+            {
+              "block": 13,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 6.408521912274368,
+              "clipped_channels": 26
+            },
+            {
+              "block": 14,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 6.91356236776855,
+              "clipped_channels": 45
+            },
+            {
+              "block": 15,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 31
+            },
+            {
+              "block": 16,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 7.698320496518531,
+              "clipped_channels": 47
+            },
+            {
+              "block": 17,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 7.922432429542176,
+              "clipped_channels": 50
+            },
+            {
+              "block": 18,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 20
+            },
+            {
+              "block": 19,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 51
+            },
+            {
+              "block": 20,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 29
+            },
+            {
+              "block": 21,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 62
+            },
+            {
+              "block": 22,
+              "current_scalar_prior": 1.0,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 19
+            },
+            {
+              "block": 23,
+              "current_scalar_prior": 0.875,
+              "gain_min": 0.125,
+              "gain_max": 8.0,
+              "clipped_channels": 73
+            }
+          ],
+          "floating_vector_gauge_embedding_max_abs_difference": 1.5437602996826172e-05,
+          "floating_vector_gauge_state_nmse": [
+            0.0,
+            2.5030552039699214e-14,
+            9.128459164779723e-14,
+            2.9068159554737627e-13,
+            6.063197903818929e-13,
+            9.459937173883493e-13,
+            1.279905435108697e-12,
+            1.4842358028385738e-12,
+            1.4957643413790467e-12,
+            1.5509828664439507e-12,
+            1.588138474895029e-12,
+            1.6514717111199007e-12,
+            1.7880037728179587e-12,
+            2.0133200662186823e-12,
+            2.258220520301446e-12,
+            2.2683263687511834e-12,
+            2.3483897118592445e-12,
+            2.5301689996620746e-12,
+            2.6844049986346485e-12,
+            2.6140116547029857e-12,
+            2.473077515344202e-12,
+            2.2872619596936428e-12,
+            2.254524041414574e-12,
+            2.6785667867762486e-12,
+            4.3813273321868795e-12
+          ],
+          "calibration_state_peaks": [
+            2.5966265201568604,
+            2.2309682369232178,
+            1.4760795831680298,
+            0.8011082410812378,
+            0.6472038626670837,
+            0.5251301527023315,
+            0.6978662610054016,
+            0.7955530285835266,
+            0.8979848027229309,
+            1.0870672464370728,
+            1.1470015048980713,
+            1.5355172157287598,
+            1.485440969467163,
+            1.472630262374878,
+            1.848555326461792,
+            2.1491098403930664,
+            3.839913845062256,
+            4.934386730194092,
+            4.140966415405273,
+            5.955143451690674,
+            5.7353515625,
+            7.354683876037598,
+            7.908805847167969,
+            9.234195709228516,
+            12.823654174804688
+          ],
+          "holdout_state_peaks": [
+            2.6762802600860596,
+            2.348827362060547,
+            1.305565595626831,
+            0.8140600323677063,
+            0.6758308410644531,
+            0.5437318682670593,
+            0.6235648393630981,
+            0.8772711157798767,
+            0.9849448204040527,
+            0.9933281540870667,
+            1.1100646257400513,
+            1.5731267929077148,
+            1.5142077207565308,
+            2.3586864471435547,
+            2.401787757873535,
+            2.7801685333251953,
+            3.413496971130371,
+            3.274881362915039,
+            3.6434638500213623,
+            6.107196807861328,
+            5.63869047164917,
+            6.816208839416504,
+            7.92032527923584,
+            9.341327667236328,
+            12.025569915771484
+          ],
+          "blocks": [
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                0.0
+              ],
+              "continuous_solution": [
+                0.8750000045012498,
+                0.0
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 2.6380368710336345e-15,
+              "prior_dyadic_residual_input_nmse": 2.6380368710336345e-15,
+              "block": 0,
+              "floating_block_teacher_nmse": 2.4379422566551782e-14,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.003629007376730442
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2030634880065918
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0003145612427033484
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.25,
+              "current_numerator": 7,
+              "previous_numerator": -2,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.17175376415252686
+              ],
+              "continuous_solution": [
+                0.8562034265655704,
+                -0.1695966895342673
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.05559750035472716,
+              "prior_dyadic_residual_input_nmse": 0.059645217438925,
+              "block": 1,
+              "floating_block_teacher_nmse": 0.07620330899953842,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.00574101135134697
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 0.7975255846977234
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002941909770015627
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.25,
+              "current_numerator": 8,
+              "previous_numerator": -2,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.18633176386356354
+              ],
+              "continuous_solution": [
+                1.0954537566542006,
+                -0.2926507002534528
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.04840881400987597,
+              "prior_dyadic_residual_input_nmse": 0.05797220420043768,
+              "block": 2,
+              "floating_block_teacher_nmse": 0.06241079792380333,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0035363296046853065
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2058275938034058
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006853636004962027
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.12681132555007935
+              ],
+              "continuous_solution": [
+                0.9255132527199171,
+                -0.14106606490542226
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.03177167207714589,
+              "prior_dyadic_residual_input_nmse": 0.03177167207714589,
+              "block": 3,
+              "floating_block_teacher_nmse": 0.03555558621883392,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0023923164699226618
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 0.5890247225761414
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0004195205110590905
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10327841341495514
+              ],
+              "continuous_solution": [
+                0.9716510119487936,
+                -0.17846481956276178
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.017706732591740496,
+              "prior_dyadic_residual_input_nmse": 0.017706732591740496,
+              "block": 4,
+              "floating_block_teacher_nmse": 0.019465932622551918,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.001976392697542906
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.0440728664398193
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002551865763962269
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.13289031386375427
+              ],
+              "continuous_solution": [
+                1.0767275045716787,
+                -0.16072109271334528
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.009453866259941244,
+              "prior_dyadic_residual_input_nmse": 0.009453866259941244,
+              "block": 5,
+              "floating_block_teacher_nmse": 0.010492119938135147,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0033789740409702063
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 0.8981973528862
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00024580740137025714
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": -0.125,
+              "current_numerator": 7,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.13576750457286835
+              ],
+              "continuous_solution": [
+                0.9595524413204148,
+                -0.14917248031695085
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.01360044697173336,
+              "prior_dyadic_residual_input_nmse": 0.01360044697173336,
+              "block": 6,
+              "floating_block_teacher_nmse": 0.01445421390235424,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.003255343297496438
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.041849970817566
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00023492827313020825
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10591834038496017
+              ],
+              "continuous_solution": [
+                0.9664265156140412,
+                -0.09259689847898228
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.01451477049000064,
+              "prior_dyadic_residual_input_nmse": 0.036424188356890305,
+              "block": 7,
+              "floating_block_teacher_nmse": 0.016675075516104698,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.005493222735822201
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.0885517597198486
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00043226659181527793
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.125,
+              "current_numerator": 9,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11969290673732758
+              ],
+              "continuous_solution": [
+                1.1381587331682452,
+                -0.13629629421233108
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.006583126933177905,
+              "prior_dyadic_residual_input_nmse": 0.02268615142217365,
+              "block": 8,
+              "floating_block_teacher_nmse": 0.008865144103765488,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0050322916358709335
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.0104395151138306
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.000294349214527756
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.11163124442100525
+              ],
+              "continuous_solution": [
+                0.9853248732272208,
+                -0.09297097872104715
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.011179860921497245,
+              "prior_dyadic_residual_input_nmse": 0.03507417670359755,
+              "block": 9,
+              "floating_block_teacher_nmse": 0.012967093847692013,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.005321809556335211
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.2122294902801514
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002640364982653409
+                }
+              }
+            },
+            {
+              "current": 1.125,
+              "previous": -0.125,
+              "current_numerator": 9,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11537802219390869
+              ],
+              "continuous_solution": [
+                1.092711587686229,
+                -0.11073602464684597
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.005351150646001344,
+              "prior_dyadic_residual_input_nmse": 0.016992900555356176,
+              "block": 10,
+              "floating_block_teacher_nmse": 0.00814102217555046,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.005662136245518923
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.1056647300720215
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00019234752107877284
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.12346424907445908
+              ],
+              "continuous_solution": [
+                0.9347907253721247,
+                -0.05283509032974606
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.009035949331888305,
+              "prior_dyadic_residual_input_nmse": 0.02968810191746181,
+              "block": 11,
+              "floating_block_teacher_nmse": 0.012156698852777481,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0055678714998066425
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.328109860420227
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00032351171830669045
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.11128084361553192
+              ],
+              "continuous_solution": [
+                0.9757897432077113,
+                -0.08453646541981752
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.012431258707239608,
+              "prior_dyadic_residual_input_nmse": 0.03747027528147518,
+              "block": 12,
+              "floating_block_teacher_nmse": 0.015791861340403557,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0063560050912201405
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 1.6063462495803833
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0002677621669135988
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": 0.0,
+              "current_numerator": 8,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.1174328476190567
+              ],
+              "continuous_solution": [
+                1.0539424885995006,
+                -0.08024537801503444
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.004111282707475431,
+              "prior_dyadic_residual_input_nmse": 0.013730710695699087,
+              "block": 13,
+              "floating_block_teacher_nmse": 0.007783711887896061,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.009502364322543144
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 2.6752898693084717
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.000488179677631706
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.1133541464805603
+              ],
+              "continuous_solution": [
+                0.9093013453261223,
+                -0.025703516495190513
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.010376285644154397,
+              "prior_dyadic_residual_input_nmse": 0.03093621627883426,
+              "block": 14,
+              "floating_block_teacher_nmse": 0.01351163536310196,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.007554271724075079
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 2.9642410278320312
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.00040948932291939855
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": 0.0,
+              "current_numerator": 8,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.10783965140581131
+              ],
+              "continuous_solution": [
+                1.0309700148908092,
+                -0.06699148388435311
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.0046497656605705906,
+              "prior_dyadic_residual_input_nmse": 0.011528142484989097,
+              "block": 15,
+              "floating_block_teacher_nmse": 0.007719972170889378,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.0101172411814332
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 3.2535576820373535
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0005163174355402589
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10968530923128128
+              ],
+              "continuous_solution": [
+                0.9006703532951286,
+                -0.016969740254363725
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.012107541568810965,
+              "prior_dyadic_residual_input_nmse": 0.032571655378963546,
+              "block": 16,
+              "floating_block_teacher_nmse": 0.016231656074523926,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.010058421641588211
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 2.8540520668029785
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0008512889035046101
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10487495362758636
+              ],
+              "continuous_solution": [
+                0.9412564585884764,
+                -0.07515196302865212
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.01255570733991682,
+              "prior_dyadic_residual_input_nmse": 0.029754979904754543,
+              "block": 17,
+              "floating_block_teacher_nmse": 0.018052011728286743,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.01040345337241888
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 2.73671293258667
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0007750099757686257
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11793835461139679
+              ],
+              "continuous_solution": [
+                1.0297883520670599,
+                -0.08424496583023487
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.007422147021833211,
+              "prior_dyadic_residual_input_nmse": 0.00912064011755931,
+              "block": 18,
+              "floating_block_teacher_nmse": 0.010993585921823978,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.011647595092654228
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 2.5663998126983643
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006980406469665468
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.11924345791339874
+              ],
+              "continuous_solution": [
+                0.9008744857747201,
+                -0.02734909817876381
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.012861708199643105,
+              "prior_dyadic_residual_input_nmse": 0.029277935919608363,
+              "block": 19,
+              "floating_block_teacher_nmse": 0.016399061307311058,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.014565114863216877
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 3.774071216583252
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0009819334372878075
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": -0.125,
+              "current_numerator": 8,
+              "previous_numerator": -1,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.11266114562749863
+              ],
+              "continuous_solution": [
+                1.0279489892506006,
+                -0.07106599656296209
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.005656904971912936,
+              "prior_dyadic_residual_input_nmse": 0.010032411747526834,
+              "block": 20,
+              "floating_block_teacher_nmse": 0.010836350731551647,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.025234045460820198
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 5.42117166519165
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0011595372343435884
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.10651857405900955
+              ],
+              "continuous_solution": [
+                0.9022795605451035,
+                -0.022830190800673736
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.011172986583813549,
+              "prior_dyadic_residual_input_nmse": 0.028198750639887766,
+              "block": 21,
+              "floating_block_teacher_nmse": 0.014361029490828514,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.012206337414681911
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 3.4555482864379883
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0006335622165352106
+                }
+              }
+            },
+            {
+              "current": 1.0,
+              "previous": 0.0,
+              "current_numerator": 8,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                1.0,
+                -0.08701808750629425
+              ],
+              "continuous_solution": [
+                1.0072401358589302,
+                -0.04501097627646107
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.004404033471720542,
+              "prior_dyadic_residual_input_nmse": 0.01079863428683734,
+              "block": 22,
+              "floating_block_teacher_nmse": 0.009357023052871227,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.026726871728897095
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 3.8628652095794678
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.001143506495282054
+                }
+              }
+            },
+            {
+              "current": 0.875,
+              "previous": 0.0,
+              "current_numerator": 7,
+              "previous_numerator": 0,
+              "denominator_bits": 3,
+              "prior_channel_means": [
+                0.875,
+                -0.08057617396116257
+              ],
+              "continuous_solution": [
+                0.8899579308755217,
+                -0.012651865279210247
+              ],
+              "ridge_fraction": 0.001,
+              "residual_input_nmse": 0.009420344240460307,
+              "prior_dyadic_residual_input_nmse": 0.027426944077473783,
+              "block": 23,
+              "floating_block_teacher_nmse": 0.02353532426059246,
+              "heldout_teacher_state_bilinear_ranges": {
+                "u": {
+                  "all_finite": true,
+                  "max_abs": 0.02725348435342312
+                },
+                "g": {
+                  "all_finite": true,
+                  "max_abs": 5.287689685821533
+                },
+                "product": {
+                  "all_finite": true,
+                  "max_abs": 0.0023800034541636705
+                }
+              }
+            }
+          ],
+          "scalar_replacement_is_function_preserving": false,
+          "before_scalar_fit": {
+            "images": 128,
+            "invalid_images": 123,
+            "mean_cosine_to_teacher_on_valid": 0.02056731515906555
+          },
+          "after_scalar_fit_calibration": {
+            "images": 64,
+            "invalid_images": 37,
+            "mean_cosine_to_teacher_on_valid": -0.01527609900575792
+          },
+          "after_scalar_fit_holdout": {
+            "images": 64,
+            "invalid_images": 53,
+            "mean_cosine_to_teacher_on_valid": -0.011888262648814839
+          },
+          "after_scalar_fit_to_saved_source": {
+            "images": 128,
+            "invalid_images": 90,
+            "mean_cosine_to_teacher_on_valid": -0.014783286647383171
+          },
+          "weighted_scale_budget": {
+            "skip_bits": 3,
+            "dw_bits": 17,
+            "pw1_bits": 6,
+            "pw2_bits": 2,
+            "total_bits": 28
+          },
+          "additional_inference_operations": 0,
+          "ciphertext_execution_verified": false
+        }
+      },
+      {
+        "job": 975375,
+        "stage": "2-step state-gauge canonical-optimizer8GPU smoke",
+        "config": {
+          "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge8_smoke_001",
+          "INIT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge8_init3_002/student_initialized.pt",
+          "SKIP_ANCHOR": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge8_init3_002/student_vector_anchor.pt"
+        },
+        "gain_bound": 8,
+        "source_commit": "f2f8837",
+        "submitted_at_utc": "2026-12-05T15:27:23.792976+00:00"
+      },
+      {
+        "job": 975377,
+        "stage": "2-step state-gauge canonical-optimizer8GPU smoke",
+        "config": {
+          "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge64_smoke_001",
+          "INIT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge64_init3_002/student_initialized.pt",
+          "SKIP_ANCHOR": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_state_gauge64_init3_002/student_vector_anchor.pt"
+        },
+        "gain_bound": 64,
+        "source_commit": "f2f8837",
+        "submitted_at_utc": "2026-12-05T15:27:24.370560+00:00"
       }
     ]
   }

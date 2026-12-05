@@ -158,3 +158,23 @@ def test_floating_vector_conversion_removes_folded_policy_and_disables_saved_qat
     assert not vector.qat_enabled and '_folded_spec' not in vector.state_dict()
     image = torch.randn(2, 3, 112, 112)
     torch.testing.assert_close(vector(image), original(image), atol=0, rtol=0)
+
+
+def test_smoke_gate_accepts_finite_updated_shadow_model_and_rejects_corruption():
+    from youwei_works.audit_state_gauge_smoke import audit
+    initial = {'state_equalization': {'gains': torch.ones(2, 3)},
+               'state_dict': {'conv1.weight': torch.ones(2), 'blocks.0.bn1.bias': torch.ones(3),
+                              'blocks.0.bn1.running_mean': torch.zeros(3),
+                              'blocks.0.s0': torch.ones(1), 'blocks.0.s1': torch.zeros(1)}}
+    checkpoint = copy.deepcopy(initial)
+    checkpoint.update(step=2, config={'channel_state_gauge_optimizer': True}, qat_enabled=False,
+                      weighted_scale_budget=dict(skip_bits=3,dw_bits=17,pw1_bits=6,pw2_bits=2,total_bits=28))
+    checkpoint['state_dict']['blocks.0.bn1.bias'] += .01
+    last = {'optimizer': {'state_gauge_masters': {'blocks.0.bn1.bias': {'master':torch.ones(3)}}}}
+    status = {'steps':2,'skipped_gradient_batches':0}
+    assert audit(initial, checkpoint, last, status)['passed']
+    bad = copy.deepcopy(checkpoint); bad['state_dict']['blocks.0.bn1.bias'][0] = float('inf')
+    with pytest.raises(ValueError, match='nonfinite parameters'): audit(initial, bad, last, status)
+    bad = copy.deepcopy(checkpoint); bad['state_dict']['conv1.weight'] += 1
+    with pytest.raises(ValueError, match='frozen stem'): audit(initial, bad, last, status)
+    with pytest.raises(ValueError, match='shadow masters'): audit(initial, checkpoint, {}, status)
