@@ -188,3 +188,8 @@ folded QAT teacher。原始teacher的7×7 target僅在loss補零，student64位�
 全程pure student、feature weight0.25、original float teacher）。974174依賴974169成功，
 再做同配方的3/17/6/2 QAT（seed86）。最多同時兩個8GPU jobs；排程順序與輸出目錄
 收錄於validation紀錄。此輪保留固定skip scalars，只更新DW/PW及原有head。
+
+974169的FP3恢復已完成：完整IJB-C TAR95.82758091731861%@FAR1e-4、7張異常來源、
+11個nonfinite views，checkpoint為`work_dirs/youwei_block_dyadic_fp3_fixed_001/student_final.pt`。
+SHA256：`4a0ac9a033a13de4ce63c89dd45fec6f910beacab45e960d79902e6e304fe871`。
+這是DW/PW尚未量化的恢復模型，不能當成最終QAT成果；仍未達96%。
