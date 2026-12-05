@@ -752,10 +752,19 @@ DW/PW1/PW2參數縮放，再以正式encoder精度QAT。Reciprocal及聯合校�
 最大差異皆0；平均block NMSE依序從0.310639降至0.104936、0.0459132。
 這些是MS1M訓練影像的局部誤差，不能當成IJB-C辨識率。
 
-Reciprocal QAT973322因gradient norm非有限提前停止，保留step3000；聯合縮放QAT973437
-持續訓練，step1000五組小驗證集皆無nonfinite。已排好完整IJB-C與使用梯度防護的純student
-後續微調。第一組step3000完整IJB-C為TAR79.4652%@FAR1e-4、43張異常來源（orig/flip共53筆
-nonfinite embeddings），沿用baseline的zero-invalid-source scoring；未達96%。CUDA驗證
-120組masks、51904512個整數coefficients通過。第二組仍在訓練，76項focused tests通過。
+本輪訓練、匯出驗證及完整IJB-C均已結束；所有分數沿用baseline的zero-invalid-source
+scoring，保留469375來源及15658489官方pairs：
+
+| 模型 | TAR%@FAR1e-4 | 異常來源圖 | Nonfinite原圖/flip embeddings |
+|---|---:|---:|---:|
+| 原folded baseline（兩次DW） | 96.0475 | 11 | 11 |
+| Reciprocal QAT，step3000 snapshot | 79.4652 | 43 | 53 |
+| Reciprocal＋2000步純student微調 | 87.1657 | 277 | 396 |
+| DW/PW1/PW2聯合縮放QAT，step5000 | **93.1585** | **7** | **11** |
+
+新模型最高TAR93.1585%，異常來源7張符合≤49，距96%仍差2.8415個百分點，尚未達標。
+該checkpoint為`work_dirs/youwei_scheme3_joint_qat_001/student_final.pt`；權重編碼四項仍是
+8/12/6/2，120組masks、51904512個整數coefficients的CUDA驗證通過。76項focused tests通過。
+此為權重編碼QAT與明文IJB-C，尚未做真實ciphertext rescale/BTS驗證。
 所有checkpoint路徑、job依賴與結果記錄在
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。

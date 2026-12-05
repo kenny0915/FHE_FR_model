@@ -186,7 +186,7 @@ DW零offset masks再降至945/1536。選到的product gain為4×1block、8×8blo
 `scripts/slurm_verify_weighted_sum_youwei.sh`匯出、驗證與跑完整IJB-C。IJB-C各rank僅用CPU
 Gloo barrier協調檔案，每rank的GPU inference完全獨立。完整版本化紀錄：
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
-聯合縮放與後續微調仍未有完整IJB-C；第一組step3000的結果見本文最後一節。
+下列為啟動與中間驗證紀錄；完整結果見本文最後一節。
 
 第一組step2000的五組standalone verification相較step1000，nonfinite fused embeddings
 由137降至2/62000；LFW79.2333%、CFP-FP56.2%、AgeDB56.6167%、CALFW63.9333%，CPLFW因2筆
@@ -235,4 +235,32 @@ CUDA匯出／驗證120組masks、51904512個coefficients，全部逐項相符；
 整數／decoded weights相符，不表示浮點權重編碼前後沒有量化損失，也不是真實密文驗證。
 Checkpoint SHA256為`9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b`。
 Report：`work_dirs/youwei_scheme3_reciprocal_qat_001_ijbc/report.json`，目標判定
-`target_96.json`。第二組聯合縮放QAT與選用梯度防護的純student後續微調仍須獨立評估。
+`target_96.json`。另兩組的最終結果如下。
+
+### 全部完成：聯合縮放最佳93.1585%，仍未達96%
+
+聯合縮放training973437完成5000updates（32m34s），teacher batches跳過12、unsafe student
+batches跳過21。最後小驗證集LFW99.45%、CFP-FP91.5429%、CALFW95.0833%；AgeDB1筆、CPLFW2筆
+nonfinite，兩者accuracy=null。Full-IJB-C job973438完成（3m21s）：
+
+- TAR **93.15845988648566%** @ FAR1e-4，actual FAR9.994288612547199e-5。
+- **7張nonfinite來源**，原圖7筆、flip4筆，共11筆nonfinite embeddings；無zero template。
+- 保留全部469375來源、938750views、23124templates及15658489官方pairs。
+- 同baseline將整張invalid來源貢獻歸零；raw `tar_at_far=null`，上述為diagnostic TAR。
+- 120組masks、51904512個CUDA整數coefficients驗證通過。
+- 異常張數與8/12/6/2 scale等檢查皆通過；只有TAR低於96%，差2.8415個百分點。
+
+交付這份**尚未達標的研究checkpoint**：
+`work_dirs/youwei_scheme3_joint_qat_001/student_final.pt`，SHA256
+`98e9109dabb8553cd2e9cce54c668c9be5ce08c5ed71e01074f53a85b0fcb751`。
+CUDA整數payload為同目錄`coefficients_cuda.pt`，SHA256
+`0e270cc3a5d4bff038fa777ed2b273a8e3f00c1c37f17b6262f77094db435755`。
+報告在`work_dirs/youwei_scheme3_joint_qat_001_ijbc/report.json`及`target_96.json`。
+本輪rescale proxy關閉，沒有執行真實ciphertext RNS/rescale/BTS。
+
+Reciprocal純student微調973483完成2000updates（13m49s），teacher batches跳過3、unsafe
+student batches跳過78、nonfinite gradient batches為0；CUDA整數驗證同樣通過。IJB-C973484
+完成（3m21s），TAR87.16572071381091%、異常來源277（nonfinite views396），兩項門檻均失敗。
+此分支雖改善第一組TAR，數值穩定性變差，不作為達標模型。
+
+76項focused regression通過，Slurm scripts語法及版本化JSON檢查通過；所有作業均已結束。
