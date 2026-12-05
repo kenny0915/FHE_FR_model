@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-05T11:39:39.507506+00:00",
+  "recorded_at_utc": "2026-12-05T14:48:14.724577+00:00",
   "goal": {
     "tar_percent_at_least": 96,
     "far": 0.0001,
@@ -10,14 +10,14 @@
   },
   "goal_achieved": false,
   "best_completed_qat": {
-    "tar_percent": 95.74065551976274,
+    "tar_percent": 95.78667484788056,
     "actual_far": 9.994288612547199e-05,
     "invalid_sources": 10,
     "nonfinite_augmented_embeddings": 17,
     "target_achieved": false,
-    "checkpoint_sha256": "28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d",
-    "name": "youwei_block_dyadic_qat3_augrefine_001",
-    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001/student_final.pt",
+    "checkpoint_sha256": "89ea6eac2aa4cf552820eb2a1794ecade675de66ceffd41f743b71b5f64c8950",
+    "name": "youwei_block_dyadic_qat3_proto02_002",
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt",
     "qat_enabled": true,
     "budget": {
       "skip_bits": 3,
@@ -26,8 +26,8 @@
       "pw2_bits": 2,
       "total_bits": 28
     },
-    "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/report.json",
-    "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/target_96.json",
+    "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002_ijbc/report.json",
+    "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002_ijbc/target_96.json",
     "eligible_for_qat_goal": true
   },
   "completed_ijbc_experiments": [
@@ -200,6 +200,48 @@
       "eligible_for_qat_goal": true
     },
     {
+      "tar_percent": 95.78667484788056,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "89ea6eac2aa4cf552820eb2a1794ecade675de66ceffd41f743b71b5f64c8950",
+      "name": "youwei_block_dyadic_qat3_proto02_002",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.75599529580201,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "2b7f7369f49bc7de71d305ff59d7c9de9a75420ee3351367ddfede3e91cddbc1",
+      "name": "youwei_block_dyadic_qat3_proto10_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
       "tar_percent": 95.41340696425831,
       "actual_far": 9.994288612547199e-05,
       "invalid_sources": 10,
@@ -347,24 +389,13 @@
       "eligible_for_qat_goal": true
     }
   ],
-  "pending_experiments": [
-    {
-      "job": 974436,
-      "prototype_weight": 0.1,
-      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001"
-    },
-    {
-      "job": 974452,
-      "prototype_weight": 0.02,
-      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002",
-      "replaces_pre_update_failed_job": 974435,
-      "replaces_cancelled_job": 974440
-    }
-  ],
+  "pending_experiments": [],
   "focused_tests_passed": 111,
   "encoder_evidence": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_dyadic_3_17_6_2.json",
   "implementation_commit": "130ff8b",
   "scoring_policy": "zero entire invalid source contribution; retain469375sources,938750views,23124templates,15658489pairs; raw unmodified TAR remains null with invalid embeddings",
   "ciphertext_execution_verified": false,
-  "detailed_record": "block_dyadic_skip_20261205.json"
+  "detailed_record": "block_dyadic_skip_20261205.json",
+  "phase": "preparing channel-state gauge initialization after explicit user continuation",
+  "inference_implementation_commit": "b54732f"
 }

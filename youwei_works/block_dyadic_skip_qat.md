@@ -298,3 +298,15 @@ training label-index檔SHA，防止classifier class mapping對到不同的訓練
 精簡的最新結果與best checkpoint入口：
 [`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。
 其中MS1M分類／校準診斷不能當成IJB-C成果；pending experiments要完整跑完才列入best。
+
+## 身分監督本輪完整結果
+
+兩臂已完成全部4000updates與官方IJB-C：0.1權重974436為95.75599529580201%，
+0.02權重974452為**95.78667484788056%**。兩者均10張異常來源／17個nonfinite views，
+120組masks、51904512個CUDA係數、48個exact DC masks核對通過；尚未達96%。
+最佳checkpoint是`work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt`，
+SHA256 `89ea6eac2aa4cf552820eb2a1794ecade675de66ceffd41f743b71b5f64c8950`。
+已用標準inference loader重新載入並確認backbone無分類器tensors；只有TAR門檻檢查未通過。
+
+使用者要求繼續，下一階段先測試可離線摺疊的channel-state gauge，降低channel→scalar的
+結構近似，仍維持每block一次DW、兩個dyadic skip scalars與總scale2^28。尚無此階段新結果。
