@@ -779,6 +779,6 @@ scalars。24blocks共48個skip參數；常數mask在scale2^b時只有一個整�
 QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
 [`block_dyadic_skip_qat.md`](block_dyadic_skip_qat.md)。88項測試及Lattigo336cases通過；
 這些是程式與encoder驗證，尚未宣稱新架構的TAR達標。
-初始化973702已完成；FP恢復973777排隊中，QAT4/16的973793與8/12的973794依賴FP恢復成功後
+初始化973702已完成；FP恢復973777已在8張H200執行，QAT4/16的973793與8/12的973794依賴FP恢復成功後
 啟動。直接替換初始化仍有nonfinite，尚無新模型TAR。來源、設定與結果入口：
 [`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。
