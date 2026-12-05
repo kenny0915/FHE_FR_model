@@ -110,3 +110,28 @@ mixing ramp1600updates，最後1000updates使用完整student states；第一組
 共288cases、294912coefficients零mismatches，涵蓋部署scale與暖身端點。
 完整啟動與設定紀錄：
 [`validation/scheme3_weighted_sum_8_12_6_2_20261205.json`](validation/scheme3_weighted_sum_8_12_6_2_20261205.json)。
+
+### 本輪結果：提前失敗，未維持 accuracy
+
+Job972663在16m40s後以exit1停止，最後完成updates2614，並未跑滿3600。
+觸發原因為original-coordinate gradient總norm非有限；最後49筆unsafe batches
+被preflight跳過。後續972664因依賴失敗而取消，CUDA整數匯出／驗證及完整IJB-C
+均未執行，因此沒有此模型的IJB-C TAR。
+
+`student_final.pt`實際上是最後儲存的**step1800** snapshot，並非成功完成訓練。
+驗證使用正式8/12/6/2、純student forward，沒有額外暖身bits或teacher輸入：
+
+| 驗證集 | Accuracy | Non-finite fused embeddings |
+|---|---:|---:|
+| LFW | 71.8167% | 0 / 12000 |
+| CFP-FP | null | 26 / 14000 |
+| AgeDB-30 | null | 24 / 12000 |
+| CPLFW | null | 4 / 12000 |
+| CALFW | null | 10 / 12000 |
+
+這是五組小驗證集，共64/62000筆非有限fused embeddings；不能當成IJB-C的異常張數。
+CPU唯讀DW量化檢查發現1401/1536（91.21%）個spatial-offset plaintext masks
+整組取整為零；不是91.21%的channels，也不是所有DW layers全零。各block的DW權重
+relative L2量化誤差約74.1%–99.3%，顯示目前參數尺度在DW scale2^12下損失很大。
+此診斷不是CUDA匯出等價檢查或真實HE測試，原始結果在輸出目錄的
+`dw_quantization_audit_cpu.json`，亦收錄於上述版本化實驗紀錄。
