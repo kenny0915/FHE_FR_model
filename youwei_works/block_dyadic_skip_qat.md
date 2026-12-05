@@ -239,3 +239,13 @@ SHA256 `010c77df0c2357a44b3c74e1e1cc2bf8b14ac257022ef762613d85bf4ddbbd4c`。
 訓練影像仍先轉RGB；teacher與student看相同增強影像；crop機率維持0。這些都是訓練時
 資料變換，推論圖不改。`--lowres-prob`／`--photo-prob`預設0，驗證必須有限且在[0,1]。
 保留全部teacher／student／gradient異常batch計數與原停止上限，並以完整IJB-C驗收。
+
+974287的3-bit head alignment結果為**95.72020248504371%**、10張異常來源／14個nonfinite views；
+模型`work_dirs/youwei_block_dyadic_qat3_fixed_head_001/student_aligned.pt`。974302的metric
+在MS1M holdout選rho0.1，只多通過29940個genuine pairs中的2個；完整IJB-C卻降到
+95.6281638288081%，所以不採用。兩者CUDA整數驗證均通過，沒有改動trunk masks。
+目前方法②最佳為上述95.7202%，仍未達96%。
+
+降低feature weight的兩臂為974345（不加新增強）與974346（lowres／photo各5%），
+各3000updates、LR3e-6、seed88、固定3-bit scalar、CALIBRATE=0，從同一份QAT3 final出發。
+974346在974302結束後才啟動，dependency僅維持最多16GPU，並不使用metric模型作init。
