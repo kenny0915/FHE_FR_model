@@ -794,3 +794,10 @@ QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
 兩組追加微調已完成：無新增強95.7304%；lowres／photo各5%為**95.7407%**，
 後者10張異常來源／17個nonfinite views，為目前最佳但未達96%。下一輪加入訓練時的
 frozen identity-prototype CosFace loss；分類器不進inference backbone。111項focused tests通過。
+
+身分監督兩組也已完成，最新最佳為**95.7867% @ FAR1e-4**、10張異常來源／17個nonfinite
+views，模型`work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt`，尚未達96%。
+目前接續測試可離線摺疊的channel-state gauge，保留主要current skip的通道差異再擬合
+兩個shared scalars；模型仍只做一次DW，總28-bit scale。實作與驗證見
+[`channel_state_gauge_qat.md`](channel_state_gauge_qat.md)，118項focused tests通過。
+精簡最新入口：[`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。

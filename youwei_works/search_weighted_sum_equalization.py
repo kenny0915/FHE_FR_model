@@ -23,6 +23,7 @@ from youwei_works.progressive_recovery import teacher_features
 from youwei_works.quant_equalization import rescale_product_branch
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 from youwei_works.weighted_sum_qat import WeightedSumPolicy, WeightedSumQATNet
+from youwei_works.state_gauge import gauge_teacher_states, saved_gains
 
 
 def reciprocal_candidates(max_power=12):
@@ -161,6 +162,7 @@ def main():
     indices = torch.randperm(len(dataset), generator=torch.Generator().manual_seed(123))[:2*a.images].tolist()
     images = torch.stack([dataset[i][0] for i in indices]).flip(1).cuda()
     target, states = teacher_features(teacher, images)
+    states = gauge_teacher_states(states, saved_gains(model, source))
     finite = torch.isfinite(target).all(1)
     for state in states:
         finite &= torch.isfinite(state).flatten(1).all(1)
@@ -221,6 +223,7 @@ def main():
         (a.output/'equalization.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
         atomic_save({**model.export_metadata(), 'state_dict': cpu_state(model),
                      'equalization': equalization, 'weighted_sum_equalization': report,
+                     'state_equalization': source.get('state_equalization'),
                      'encoder_verified': source.get('encoder_verified', False)}, a.output/'student_equalized.pt')
     if world > 1:
         dist.destroy_process_group()

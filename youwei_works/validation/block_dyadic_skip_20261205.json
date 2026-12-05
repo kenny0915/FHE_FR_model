@@ -6647,7 +6647,7 @@
     }
   ],
   "tests": {
-    "focused_passed": 111,
+    "focused_passed": 118,
     "shell_syntax_passed": true,
     "git_diff_check_passed": true,
     "encoder_conformance": {
@@ -19991,5 +19991,23 @@
     "mask_groups": 120,
     "exact_dyadic_skip_masks": 48,
     "only_failed_goal_check": "tar_at_least_target"
+  },
+  "channel_state_gauge": {
+    "status": "implementation and CPU proofs complete; GPU calibration pending",
+    "format": "youwei-channel-state-gauge-v1",
+    "new_inference_operations": 0,
+    "same_plain_dyadic_checkpoint_format": true,
+    "shadow_optimizer_canonical_coordinates": true,
+    "gain_ranges_to_compare": [
+      [
+        0.015625,
+        64
+      ],
+      [
+        0.125,
+        8
+      ]
+    ],
+    "no_new_tar_claim": true
   }
 }

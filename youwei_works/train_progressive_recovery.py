@@ -22,6 +22,7 @@ from youwei_works.evaluate_verification import BinPairs, evaluate
 from youwei_works.quant_equalization import optimizer_groups, clip_coordinate_grad_norm_
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
 from youwei_works.identity_prototypes import load_prototypes, mapped_labels, prototype_loss, verify_label_index
+from youwei_works.state_gauge import StateGaugeAdamW, gauge_teacher_states, saved_gains
 
 
 def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight, nmse_weight=.1):
@@ -211,6 +212,9 @@ def main():
             if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
                 raise ValueError(f'encoder evidence must cover the deployed scale bits {sorted(required_scales)}')
     student.to(device).train()
+    state_gains = saved_gains(student, init_payload)
+    if state_gains is not None and not a.coordinate_grad_clip:
+        raise ValueError('channel-state gauge training requires coordinate gradient clipping')
     prototypes, class_map, prototype_metadata = None, None, None
     if a.identity_prototypes is not None:
         prototypes, class_map, prototype_metadata = load_prototypes(
@@ -223,6 +227,10 @@ def main():
     if a.skip_transition_steps:
         anchor_path = a.skip_anchor or a.init or a.teacher
         anchor = torch.load(anchor_path, map_location='cpu', weights_only=True)
+        if state_gains is not None:
+            anchor_gains = saved_gains(student, anchor)
+            if anchor_gains is None or not torch.equal(anchor_gains, state_gains):
+                raise ValueError('skip anchors must use the same channel-state gauge as the student')
         skip_anchors = [(anchor['state_dict'][f'blocks.{i}.s0'], anchor['state_dict'][f'blocks.{i}.s1'])
                         for i in range(len(student.blocks))]
     recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat', train_head=a.train_head,
@@ -240,9 +248,11 @@ def main():
     # Parameter coordinates remain rescaled even with DW/PW fake quantization
     # disabled during structural recovery.
     equalization = init_payload.get('equalization')
-    optimizer = torch.optim.AdamW(optimizer_groups(student, a.lr, equalization), lr=a.lr)
+    optimizer = (StateGaugeAdamW(student, a.lr, equalization, state_gains) if state_gains is not None
+                 else torch.optim.AdamW(optimizer_groups(student, a.lr, equalization), lr=a.lr))
     config = {k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()}
     config['coordinate_scaled_optimizer'] = equalization is not None
+    config['channel_state_gauge_optimizer'] = state_gains is not None
     reference = json.loads(a.reference.read_text())
     names = list(reference['results'])
     validation = {}
@@ -270,6 +280,7 @@ def main():
                      'encoder_evidence': encoder_evidence,
                      'equalization': equalization,
                      'prototype_supervision': prototype_metadata,
+                     'state_equalization': init_payload.get('state_equalization'),
                      'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
                      'skip_transition_at_training': previous_skip_mix,
                      'pure_student_evaluation': evaluation, 'config': config}, path)
@@ -293,6 +304,7 @@ def main():
                         dist.all_reduce(known_count)
                     prototype_count = int(known_count)
                 target, states = teacher_features(teacher, images)
+                states = gauge_teacher_states(states, state_gains)
                 teacher_ok = torch.stack([torch.isfinite(target).all(),
                                           *[torch.isfinite(value).all() for value in states]]).all().int()
                 if world > 1:
@@ -366,7 +378,9 @@ def main():
                     # an explicit diagnostic rather than corrupt optimizer state.
                     raise FloatingPointError(f'non-finite student at step {step}, mix={mix}')
                 loss.backward()
-                grad = (clip_coordinate_grad_norm_(optimizer.param_groups,
+                grad = (optimizer.clip_coordinate_grad_norm_(error_if_nonfinite=not a.skip_unsafe_gradients)
+                        if state_gains is not None else
+                        clip_coordinate_grad_norm_(optimizer.param_groups,
                                                     error_if_nonfinite=not a.skip_unsafe_gradients)
                         if a.coordinate_grad_clip else
                         torch.nn.utils.clip_grad_norm_(recovery.parameters(), 5., error_if_nonfinite=True))
