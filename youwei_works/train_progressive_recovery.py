@@ -78,6 +78,8 @@ def arguments():
     p.add_argument('--weighted-sum-dw', action='store_true', help='scheme 3: quantized weighted sum, then one DW')
     p.add_argument('--dyadic-skip', action='store_true',
                    help='two block-shared dyadic scalars, one DW; supported in floating recovery and QAT')
+    p.add_argument('--freeze-dyadic-skips', action='store_true',
+                   help='snap to current inference scalars and freeze them before constructing the optimizer')
     p.add_argument('--weighted-sum-skip-bits', type=int, default=8, help='split the skip/DW 20-bit subtotal')
     p.add_argument('--weighted-sum-warm-steps', type=int, default=1000,
                    help='anneal the temporary extra skip/DW bits to zero during training')
@@ -115,6 +117,8 @@ def arguments():
         if not (0 <= a.weighted_sum_warm_steps < a.steps
                 and 0 <= a.weighted_sum_extra_bits <= 16 and 0 < a.weighted_sum_skip_bits < 20):
             p.error('invalid block-dyadic skip/DW allocation or warmup')
+    if a.freeze_dyadic_skips and not a.dyadic_skip:
+        p.error('freezing dyadic scalars requires --dyadic-skip')
     if a.skip_transition_steps < 0 or (a.skip_transition_steps and
                                      (a.stage != 'cyclic' or a.skip_transition_steps >= a.steps)):
         p.error('skip transition requires floating recovery followed by a pure direct-skip phase')
@@ -192,6 +196,8 @@ def main():
             if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
                 raise ValueError(f'encoder evidence must cover the deployed scale bits {sorted(required_scales)}')
     student.to(device).train()
+    if a.freeze_dyadic_skips:
+        student.freeze_skip_scalars()
     skip_anchors = None
     if a.skip_transition_steps:
         anchor_path = a.skip_anchor or a.init or a.teacher

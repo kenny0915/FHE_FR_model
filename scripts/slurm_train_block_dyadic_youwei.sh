@@ -35,12 +35,14 @@ else
     # Explicit conversion changes the scalar denominator while preserving the
     # recovered inference scalars whenever the target grid is finer. Search
     # changes only equivalent existing DW/PW parameters, not the model graph.
+    if [[ "${CALIBRATE:-1}" == 1 ]]; then
     "${PYTHON:-python}" -m torch.distributed.run --standalone --nproc-per-node=8 \
         -m youwei_works.search_weighted_sum_equalization --checkpoint "$TEACHER" --init "$INIT" \
         --skip-bits "$WEIGHTED_SUM_SKIP_BITS" --adaface-repo "$ADAFACE_REPO" \
         --data-root "$DATA_ROOT" --output "${OUT}_calibration" --images 64 --max-power 12 \
         --product-powers -4 -3 -2 -1 0 1 2 3 4
     export INIT="${OUT}_calibration/student_equalized.pt"
+    fi
     export STEPS="${STEPS:-5000}" LOCAL_STEPS="${LOCAL_STEPS:-1000}" RAMP_STEPS="${RAMP_STEPS:-2000}"
     export SKIP_TRANSITION_STEPS=0 LR="${LR:-0.00001}" SEED="${SEED:-81}"
 fi

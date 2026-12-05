@@ -99,6 +99,19 @@ class DyadicSkipQATNet(WeightedSumQATNet):
                       quantized='two constant dyadic skip masks, one DW, PW1 and PW2; FP biases/stem/head')
         return result
 
+    @torch.no_grad()
+    def freeze_skip_scalars(self):
+        """Snap latent parameters to their inference dyadics and freeze them.
+
+        This preserves the current forward exactly. Subsequent updates adapt
+        DW/PW/head to one fixed set of masks instead of moving grid boundaries.
+        """
+        for block in self.blocks:
+            for parameter, value in zip((block.s0, block.s1), block.scalar_values()):
+                parameter.copy_(value)
+                parameter.grad = None
+                parameter.requires_grad_(False)
+
 
 @torch.no_grad()
 def verify_dyadic_export(model, payload):

@@ -9,6 +9,7 @@ from youwei_works.fft_qat import CKKSChannelCodec, ScaleBudget, packed_pointwise
 from youwei_works.ijbc_target import assess
 from youwei_works.initialize_dyadic_skip import fit_dyadic_pair
 from youwei_works.progressive_recovery import ProgressiveStudent, teacher_features
+from youwei_works.quant_equalization import optimizer_groups
 from youwei_works.verify_integer_export import verify
 from youwei_works.weighted_sum_qat import WeightedSumPolicy, scheme3_ledger
 
@@ -156,3 +157,25 @@ def test_target_rejects_nondyadic_values_or_channel_parameter_metadata():
     assert assess(report, required_weight_scale_bits=28)['target_achieved']
     report['block_skip_scalars'][0]['current'] += .00001
     assert not assess(report, required_weight_scale_bits=28)['target_achieved']
+
+
+@pytest.mark.parametrize('qat', [False, True])
+def test_freezing_dyadic_scalars_preserves_forward_and_excludes_them_from_optimizer(qat):
+    model = DyadicSkipQATNet.from_model(source(), WeightedSumPolicy(4)).eval()
+    model.set_qat(qat)
+    with torch.no_grad():
+        model.blocks[0].s0.fill_(.803)
+        model.blocks[1].s1.fill_(-.103)
+    image = torch.randn(2, 3, 112, 112, dtype=torch.float64)
+    before = model(image).detach()
+    model.freeze_skip_scalars()
+    torch.testing.assert_close(model(image), before, atol=0, rtol=0)
+    groups = optimizer_groups(model, 1e-5)
+    optimized = {id(p) for group in groups for p in group['params']}
+    model(image).square().mean().backward()
+    for block in model.blocks:
+        for parameter, value in zip((block.s0, block.s1), block.scalar_values()):
+            assert not parameter.requires_grad and parameter.grad is None
+            assert id(parameter) not in optimized
+            torch.testing.assert_close(parameter, value, atol=0, rtol=0)
+        assert block.dw.weight.grad is not None and torch.isfinite(block.dw.weight.grad).all()

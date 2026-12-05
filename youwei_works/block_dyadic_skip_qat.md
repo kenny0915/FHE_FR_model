@@ -132,3 +132,27 @@ update，dependencies973757/973758取消。新的973777及973793/973794改用同
 LFW1筆、CFP-FP6筆、AgeDB18筆nonfinite，這三組accuracy=null。共25/62000筆nonfinite fused
 embeddings，不能換算成IJB-C異常來源圖張數。Step1350時skip transition已為1、student-state
 mix約0.116；6000-step恢復仍未完成，也沒有新IJB-C TAR或達標宣稱。
+
+## 第一輪完整結果與固定scalar微調
+
+恢復973777、QAT973793/973794均已完成，各自保留全部官方IJB-C來源／templates／pairs，
+沿用上述zero-invalid-source scoring：
+
+| 模型 | TAR%@FAR1e-4 | 異常來源 | Nonfinite views |
+|---|---:|---:|---:|
+| Dyadic scalar FP，6000updates | 95.694636 | 7 | 11 |
+| 4/16/6/2 QAT，5000updates | **95.413407** | **10** | **17** |
+| 8/12/6/2 QAT，5000updates | 91.890372 | 15 | 23 |
+
+兩份QAT皆通過120組masks、51904512個CUDA整數coefficients核對，另逐一驗證48個skip masks
+只含正確DC integer、其餘係數皆0。TAR仍未達96%；這些不是已達標模型。
+
+4/16的CPU參數檢查發現32/48個latent距離rounding分界小於0.02個grid units；前後snapshot
+的部分effective scalars也會改變。此為量化抖動的線索，不是已證明全部accuracy損失的原因。
+下一輪使用`FREEZE_DYADIC_SKIPS=1`，先將latent snap到目前inference的dyadic值並凍結，
+再讓其餘DW/PW與既有head適應固定mask。FP及QAT單元測試均驗證snap/freeze前後forward
+完全相同，且optimizer不再包含scalar參數；部署圖、degree及scale預算都不變。
+
+已存在QAT模型的微調使用`CALIBRATE=0`，避免再次更動量化座標；其餘座標metadata仍保留。
+`INITIAL_MIX=1 LOCAL_STEPS=0 RAMP_STEPS=1 SKIP_TRANSITION_STEPS=0`可從第一步直接使用
+完整student。90項focused regression及Slurm script語法檢查通過。

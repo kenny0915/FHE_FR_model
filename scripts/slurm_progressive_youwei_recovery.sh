@@ -69,6 +69,9 @@ fi
 if [[ "${DYADIC_SKIP:-0}" == 1 ]]; then
     extra+=(--dyadic-skip)
 fi
+if [[ "${FREEZE_DYADIC_SKIPS:-0}" == 1 ]]; then
+    extra+=(--freeze-dyadic-skips)
+fi
 if [[ "${WEIGHTED_SUM_DW:-0}" == 1 || "${DYADIC_SKIP:-0}" == 1 ]]; then
     extra+=(--weighted-sum-skip-bits "${WEIGHTED_SUM_SKIP_BITS:-8}"
             --weighted-sum-warm-steps "${WEIGHTED_SUM_WARM_STEPS:-1000}"
