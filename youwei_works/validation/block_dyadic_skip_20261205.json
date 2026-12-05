@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "recorded_at_utc": "2026-12-05T10:03:28.365683+00:00",
+  "recorded_at_utc": "2026-12-05T10:04:39.458735+00:00",
   "objective": {
     "minimum_tar_percent": 96.0,
     "requested_far": 0.0001,
@@ -9975,5 +9975,70 @@
       "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
       "checkpoint_sha256": "8134ea1981a02c248368cf27618cfc447fe604b3010000f72225fe173531747f"
     }
-  }
+  },
+  "refined_fp_and_3bit_experiments": [
+    {
+      "job": 974169,
+      "config": {
+        "STAGE": "cyclic",
+        "INIT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001/student_final.pt",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp3_fixed_001",
+        "SKIP_BITS": "3",
+        "SKIP_ANCHOR": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001/student_final.pt",
+        "SKIP_TRANSITION_STEPS": "1000",
+        "FREEZE_DYADIC_SKIPS": "1",
+        "INITIAL_MIX": "1",
+        "LOCAL_STEPS": "0",
+        "RAMP_STEPS": "1",
+        "STEPS": "3000",
+        "LR": "0.00001",
+        "SEED": "84"
+      },
+      "submitted_at_utc": "2026-12-05T10:03:53.616737+00:00",
+      "source_commit": "3af8307"
+    },
+    {
+      "job": 974170,
+      "config": {
+        "STAGE": "qat",
+        "INIT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001/student_final.pt",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_001",
+        "SKIP_BITS": "4",
+        "FREEZE_DYADIC_SKIPS": "1",
+        "INITIAL_MIX": "1",
+        "LOCAL_STEPS": "0",
+        "RAMP_STEPS": "1",
+        "STEPS": "5000",
+        "LR": "0.000005",
+        "SEED": "85",
+        "FEATURE_WEIGHT": "0.25",
+        "DISTILL_TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_dyadic_3_17_6_2.json"
+      },
+      "submitted_at_utc": "2026-12-05T10:03:54.204138+00:00",
+      "source_commit": "3af8307"
+    },
+    {
+      "job": 974174,
+      "dependency": "afterok:974169",
+      "config": {
+        "STAGE": "qat",
+        "INIT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp3_fixed_001/student_final.pt",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_001",
+        "SKIP_BITS": "3",
+        "FREEZE_DYADIC_SKIPS": "1",
+        "INITIAL_MIX": "1",
+        "LOCAL_STEPS": "0",
+        "RAMP_STEPS": "1",
+        "STEPS": "5000",
+        "LR": "0.000005",
+        "SEED": "86",
+        "FEATURE_WEIGHT": "0.25",
+        "DISTILL_TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_dyadic_3_17_6_2.json"
+      },
+      "submitted_at_utc": "2026-12-05T10:04:39.445589+00:00",
+      "source_commit": "3af8307"
+    }
+  ]
 }

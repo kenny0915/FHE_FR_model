@@ -199,3 +199,9 @@ folded QAT teacher。原始teacher的7×7 target僅在loss補零，student64位�
 99項focused tests通過，Lattigo增加3/17 bits後432cases、442368coefficients零mismatches。
 證據：`outputs/youwei_encoder_check_dyadic_3_17_6_2.json`。3/17/6/2總scale仍為2^28，
 沒有增加inference operations或degree。實驗結果必須由各自完整IJB-C另行確認。
+
+本輪job：974169恢復FP3（3000updates，LR1e-5，seed84，前1000步skip homotopy）；
+974170從FP4固定模型重新校準並做4/16/6/2 QAT（5000updates，LR5e-6，seed85，
+全程pure student、feature weight0.25、original float teacher）。974174依賴974169成功，
+再做同配方的3/17/6/2 QAT（seed86）。最多同時兩個8GPU jobs；排程順序與輸出目錄
+收錄於validation紀錄。此輪保留固定skip scalars，只更新DW/PW及原有head。
