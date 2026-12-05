@@ -18,6 +18,10 @@ cd "${SLURM_SUBMIT_DIR:?}"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
 export DYADIC_SKIP=1 WEIGHTED_SUM_DW=0
 export STAGE="${STAGE:-cyclic}" WEIGHTED_SUM_SKIP_BITS="${SKIP_BITS:-4}"
+if [[ "$STAGE" != cyclic && "$STAGE" != qat ]]; then
+    echo 'STAGE must be cyclic or qat' >&2
+    exit 2
+fi
 export NO_EARLY_STOP=1 SCREEN_STUDENT_BATCHES=1 COORDINATE_GRAD_CLIP=1 SKIP_UNSAFE_GRADIENTS=1
 export TRAIN_HEAD="${TRAIN_HEAD:-1}" FEATURE_WEIGHT="${FEATURE_WEIGHT:-0.5}"
 export EMBEDDING_WEIGHT=1 NMSE_WEIGHT=0.1
@@ -41,7 +45,12 @@ else
     export SKIP_TRANSITION_STEPS=0 LR="${LR:-0.00001}" SEED="${SEED:-81}"
 fi
 export EVAL_EVERY="${EVAL_EVERY:-1000}"
-bash scripts/slurm_progressive_youwei_recovery.sh
+training_exit=0
+bash scripts/slurm_progressive_youwei_recovery.sh || training_exit=$?
+if [[ ! -f "$OUT/student_final.pt" ]]; then
+    echo "No saved checkpoint available for evaluation; training exit=$training_exit" >&2
+    exit "${training_exit:-1}"
+fi
 export CHECKPOINT="$OUT/student_final.pt" IJBC_OUT="${OUT}_ijbc"
 if [[ "$STAGE" == cyclic ]]; then
     export FLOAT_RECOVERY=1
@@ -49,3 +58,4 @@ else
     export FLOAT_RECOVERY=0
 fi
 bash scripts/slurm_verify_weighted_sum_youwei.sh
+exit "$training_exit"
