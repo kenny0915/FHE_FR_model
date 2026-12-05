@@ -9,7 +9,8 @@ from youwei_works.quant_equalization import (
     clip_coordinate_grad_norm_, optimizer_groups, rescale_product_branch,
 )
 from youwei_works.search_weighted_sum_equalization import (
-    compose_equalization, embedding_comparison, reciprocal_candidates, select_reciprocal_gain, weight_stats,
+    compose_equalization, embedding_comparison, equalization_candidates,
+    reciprocal_candidates, select_reciprocal_gain, weight_stats,
 )
 from youwei_works.weighted_sum_qat import WeightedSumPolicy, WeightedSumQATNet
 
@@ -67,17 +68,18 @@ def test_deployment_calibration_reduces_zero_dw_masks_and_output_error_without_m
         skip_bits=8, dw_bits=12, pw1_bits=6, pw2_bits=2, total_bits=28)
 
 
-def test_composed_optimizer_coordinates_match_reference_after_adamw_step():
+@pytest.mark.parametrize('gate_gain', [1/16., 1.])
+def test_composed_optimizer_coordinates_match_reference_after_adamw_step(gate_gain):
     reference = model()
     with torch.no_grad():
         reference.blocks[0].bn3.weight.fill_(1)
     transformed = copy.deepcopy(reference)
     parent = {'blocks': [{'block': 0, 'dw_gain': .125, 'gate_gain': .25}]}
-    selection = [{'block': 0, 'dw_gain': 16., 'gate_gain': 1/16.}]
+    selection = [{'block': 0, 'dw_gain': 16., 'gate_gain': gate_gain}]
     rescale_product_branch(transformed.blocks[0], .125, .25)
-    rescale_product_branch(transformed.blocks[0], 16., 1/16.)
+    rescale_product_branch(transformed.blocks[0], 16., gate_gain)
     merged = compose_equalization(parent, selection)
-    assert merged['blocks'] == [{'block': 0, 'dw_gain': 2., 'gate_gain': 1/64.}]
+    assert merged['blocks'] == [{'block': 0, 'dw_gain': 2., 'gate_gain': .25*gate_gain}]
     x = torch.randn(2, 3, 112, 112, dtype=torch.float64)
     for m, info in ((reference, None), (transformed, merged)):
         groups = optimizer_groups(m, 1e-5, info)
@@ -96,3 +98,33 @@ def test_reciprocal_bounds_and_invalid_embedding_diagnostics():
     report = embedding_comparison(output, torch.ones_like(output))
     assert report['invalid_images'] == 2
     assert report['mean_cosine_to_teacher_on_valid'] == pytest.approx(2**-.5)
+
+
+def test_joint_equalization_includes_identity_and_reciprocal_candidates():
+    candidates = equalization_candidates(4, [-4, 4, 4])
+    assert len(candidates) == 15
+    assert (1., 1.) in candidates
+    assert (16., 1.) in candidates
+    assert (16., 1/256.) in candidates
+    assert set(reciprocal_candidates(4)).issubset(candidates)
+    for powers in ([], [5], [-5], [True], [0.5]):
+        with pytest.raises(ValueError):
+            equalization_candidates(4, powers)
+
+
+def test_joint_selection_tracks_identity_baseline_and_product_range():
+    m = model()
+    block = m.blocks[0]
+    with torch.no_grad():
+        block.bn3.weight.fill_(1)
+    x = torch.randn(2, 8, 8, 8, dtype=torch.float64)
+    previous = torch.randn_like(x)
+    target = block(x, previous).detach()
+    report = select_reciprocal_gain(block, x, previous, target, max_power=3,
+                                   product_powers=[-2, 2])
+    identity = next(row for row in report['candidates']
+                    if row['dw_gain'] == row['gate_gain'] == 1.)
+    assert report['initial_teacher_nmse'] == identity['teacher_nmse']
+    assert report['teacher_nmse'] <= identity['teacher_nmse']
+    assert report['product_range_gain'] in (.25, 1., 4.)
+    assert report['floating_max_abs_difference'] == 0

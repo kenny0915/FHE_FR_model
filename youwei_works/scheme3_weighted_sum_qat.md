@@ -156,3 +156,25 @@ operation、mask、activation或多項式次數。四項deployment bits仍為8/1
 沒有把新gains誤當成整條訓練lineage的總gains。初始化checkpoint保持QAT off以保存FP等價
 證據，QAT trainer載入後會明確開啟部署量化。此方法不更動既有HE scale/BTS排程，也不
 宣稱驗證了真實RNS或BTS誤差。
+
+### 方法①的第二個校準範圍
+
+選用 `PRODUCT_POWERS='-4 -3 -2 -1 0 1 2 3 4'` 時，搜尋
+`a=2^0..2^12`、`b=2^q/a`，PW2 weight同時除以`a*b`；仍是同一個浮點函數。
+這讓PW2也分攤量化誤差，不只在DW與PW1之間移動。每個block都包含identity與全部
+reciprocal候選；選擇仍只看同一批MS1M訓練影像的部署NMSE。
+
+此變體的內部product範圍乘上`2^q`（1/16..16），不是維持product範圍不變的
+reciprocal版本。逐block的`product_range_gains`會寫入校準報告；四項encoder scales、
+多項式次數、DW次數及名義HE scale ledger不變，但仍須真實HE測試確認message範圍與誤差。
+
+第一組reciprocal校準job973296已完成：完整浮點embedding最大差異0；64張校準圖的
+平均block NMSE從0.310639降至0.104936，DW全零offset masks從1496降至1167/1536。
+但另64張訓練holdout圖仍有5張invalid，valid embedding對teacher的平均cosine僅0.00303，
+不能解讀為辨識率恢復。初始化輸出`work_dirs/youwei_scheme3_reciprocal_equalization_001`。
+
+QAT job973322使用該初始化、正式8/12/6/2（無extra bits），5000updates、seed72、
+LR5e-6、1000local＋2000mixing＋2000pure-student，從已達標folded teacher蒸餾。
+輸出`work_dirs/youwei_scheme3_reciprocal_qat_001`；成功後job973335進行CUDA整數匯出／
+驗證及完整IJB-C。廣義DW/PW1/PW2校準為job973338，輸出
+`work_dirs/youwei_scheme3_joint_equalization_001`。啟動時尚無新模型的完整IJB-C結果。

@@ -16,7 +16,9 @@ cd "${SLURM_SUBMIT_DIR:?}"
 : "${DATA_ROOT:?}"
 : "${OUT:?new output directory}"
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
+read -r -a product_powers <<< "${PRODUCT_POWERS:-0}"
 "${PYTHON:-python}" -m torch.distributed.run --standalone --nproc-per-node=8 \
     -m youwei_works.search_weighted_sum_equalization --checkpoint "$CHECKPOINT" \
     --adaface-repo "$ADAFACE_REPO" --data-root "$DATA_ROOT" --output "$OUT" \
-    --images "${IMAGES:-64}" --max-power "${MAX_POWER:-12}"
+    --images "${IMAGES:-64}" --max-power "${MAX_POWER:-12}" \
+    --product-powers "${product_powers[@]}"

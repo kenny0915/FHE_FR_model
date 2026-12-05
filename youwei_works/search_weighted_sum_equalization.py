@@ -1,6 +1,7 @@
-"""Reciprocal DW/PW1 equalization at fixed single-DW deployment scales.
+"""Equivalent DW/PW1/PW2 equalization at fixed single-DW deployment scales.
 
-u'=a*u,g'=g/a leaves the product and floating block function unchanged.
+u'=a*u,g'=b*g,PW2'=PW2/(a*b) preserves the floating block function.
+The default b=1/a also preserves the internal product range.
 Selection uses quantized block-output error on training faces, including skip
 encoding. Neither the inference graph nor the 8/12/6/2 budget is changed.
 """
@@ -30,6 +31,16 @@ def reciprocal_candidates(max_power=12):
     return [(2.**power, 2.**(-power)) for power in range(max_power+1)]
 
 
+def equalization_candidates(max_power=12, product_powers=(0,)):
+    reciprocal = reciprocal_candidates(max_power)
+    if (not product_powers or any(type(power) is not int or not -4 <= power <= 4
+                                 for power in product_powers)):
+        raise ValueError('product powers must be nonempty integers in [-4,4]')
+    # Always include identity and the reciprocal baseline, independent of CLI order.
+    powers = sorted(set(product_powers) | {0})
+    return [(a, b*2.**power) for a, b in reciprocal for power in powers]
+
+
 def compose_equalization(parent, selections):
     previous = {row['block']: row for row in (parent or {}).get('blocks', [])}
     blocks = []
@@ -40,7 +51,7 @@ def compose_equalization(parent, selections):
                        'gate_gain': old.get('gate_gain', 1.)*row['gate_gain']})
     return {'blocks': blocks, 'incremental_blocks': selections,
             'source_equalization': parent,
-            'method': 'reciprocal single-DW equalization; product gain is unchanged'}
+            'method': 'function-preserving single-DW/PW1/PW2 equalization'}
 
 
 @torch.no_grad()
@@ -59,7 +70,8 @@ def weight_stats(block):
 
 
 @torch.no_grad()
-def select_reciprocal_gain(original, current, previous, target, max_power=12):
+def select_reciprocal_gain(original, current, previous, target, max_power=12,
+                           product_powers=(0,)):
     """Return the best deployment-error candidate without mutating original."""
     block = copy.deepcopy(original).eval()
     block.training_extra_bits = 0
@@ -71,7 +83,7 @@ def select_reciprocal_gain(original, current, previous, target, max_power=12):
     candidates = []
     block.qat_enabled = True
     before_stats = weight_stats(block)
-    for dw_gain, gate_gain in reciprocal_candidates(max_power):
+    for dw_gain, gate_gain in equalization_candidates(max_power, product_powers):
         block.load_state_dict(saved, strict=True)
         rescale_product_branch(block, dw_gain, gate_gain)
         output = block(current, previous)
@@ -82,9 +94,9 @@ def select_reciprocal_gain(original, current, previous, target, max_power=12):
                                'teacher_nmse': error,
                                'float_encoding_nmse': float((output-floating_reference).square().mean()/float_denominator)})
     if not candidates:
-        raise FloatingPointError('no finite reciprocal deployment-scale candidate')
+        raise FloatingPointError('no finite deployment-scale equalization candidate')
     best = min(candidates, key=lambda row: row['teacher_nmse'])
-    initial = next((row for row in candidates if row['dw_gain'] == 1.), None)
+    initial = next((row for row in candidates if row['dw_gain'] == row['gate_gain'] == 1.), None)
     block.load_state_dict(saved, strict=True)
     rescale_product_branch(block, best['dw_gain'], best['gate_gain'])
     after_stats = weight_stats(block)
@@ -116,8 +128,10 @@ def main():
     p.add_argument('--output', type=Path, required=True)
     p.add_argument('--images', type=int, default=64, help='calibration count; an equal count is reserved as training-data holdout')
     p.add_argument('--max-power', type=int, default=12)
+    p.add_argument('--product-powers', type=int, nargs='+', default=[0],
+                   help='powers of two for internal product gain; each in [-4,4], zero always included')
     a = p.parse_args()
-    reciprocal_candidates(a.max_power)
+    equalization_candidates(a.max_power, a.product_powers)
     if a.output.exists() or a.images < 16:
         p.error('choose a new output and at least16 calibration images')
     rank, local, world = (int(os.environ.get(k, d)) for k, d in
@@ -153,7 +167,8 @@ def main():
     for i in range(rank, len(model.blocks), world):
         current = states[i][calibration]
         previous = None if i == 0 else states[i-1][calibration]
-        row = select_reciprocal_gain(model.blocks[i], current, previous, states[i+1][calibration], a.max_power)
+        row = select_reciprocal_gain(model.blocks[i], current, previous, states[i+1][calibration],
+                                     a.max_power, a.product_powers)
         row['block'] = i
         print(json.dumps({k: row[k] for k in ('block', 'dw_gain', 'gate_gain', 'initial_teacher_nmse', 'teacher_nmse')}), flush=True)
         selected.append(row)
@@ -173,7 +188,8 @@ def main():
         output = model(images)
         report = {'source_checkpoint': str(a.checkpoint.resolve()),
                   'source_sha256': hashlib.sha256(a.checkpoint.read_bytes()).hexdigest(),
-                  'method': 'per-block reciprocal powers of two,selected by deployment quantized block NMSE',
+                  'method': 'per-block equivalent powers of two,selected by deployment quantized block NMSE',
+                  'searched_product_powers': sorted(set(a.product_powers) | {0}),
                   'calibration_source': 'seeded MS1M training faces; no benchmark/validation faces',
                   'calibration_indices': [indices[i] for i in calibration.cpu().tolist()],
                   'holdout_indices': [indices[i] for i in holdout.cpu().tolist()],
@@ -183,7 +199,8 @@ def main():
                   'blocks': selections, 'before_embedding_comparison': before,
                   'after_calibration_embedding_comparison': embedding_comparison(output[calibration], target[calibration]),
                   'after_holdout_embedding_comparison': embedding_comparison(output[holdout], target[holdout]),
-                  'product_range_gain': 1., 'additional_inference_operations': 0,
+                  'product_range_gains': [row['product_range_gain'] for row in selections],
+                  'additional_inference_operations': 0,
                   'rescale_proxy': False, 'max_dw_boost': max(row['dw_gain'] for row in selections)}
         equalization = compose_equalization(source.get('equalization'), selections)
         equalization['calibration_report'] = report
