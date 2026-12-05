@@ -186,7 +186,7 @@ DW零offset masks再降至945/1536。選到的product gain為4×1block、8×8blo
 `scripts/slurm_verify_weighted_sum_youwei.sh`匯出、驗證與跑完整IJB-C。IJB-C各rank僅用CPU
 Gloo barrier協調檔案，每rank的GPU inference完全獨立。完整版本化紀錄：
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
-目前新模型仍未有完整IJB-C TAR，不能視為達標。
+聯合縮放與後續微調仍未有完整IJB-C；第一組step3000的結果見本文最後一節。
 
 第一組step2000的五組standalone verification相較step1000，nonfinite fused embeddings
 由137降至2/62000；LFW79.2333%、CFP-FP56.2%、AgeDB56.6167%、CALFW63.9333%，CPLFW因2筆
@@ -221,3 +221,18 @@ job973484做CUDA整數驗證與完整IJB-C。部署仍8/12/6/2，沒有extra bit
 聯合縮放QAT job973437的step1000純student驗證：五組皆無nonfinite fused embeddings，
 LFW93.5667%、CFP-FP69.6%、AgeDB71.4667%、CPLFW61.4667%、CALFW80.5833%。
 這組當時仍在訓練，尚無完整IJB-C；76項focused regression通過。
+
+### 第一組step3000完整IJB-C結果
+
+Job973481完成（3m21s）：TAR **79.46515314209745%** @ requested FAR1e-4，actual
+FAR9.994288612547199e-5。469375來源、938750原圖／flip embeddings、15658489官方pairs
+全部保留；43張來源圖有非有限值，原圖35筆、flip18筆，共53筆nonfinite embeddings。
+沿用baseline的zero-invalid-source policy，43張來源的貢獻歸零；raw `tar_at_far=null`，
+上述分數是`zero_invalid_source_diagnostic_tar_at_far`，沒有zero template。
+異常來源43符合≤49，但TAR未達96%，因此`target_achieved=false`。
+
+CUDA匯出／驗證120組masks、51904512個coefficients，全部逐項相符；這表示匯出與QAT的
+整數／decoded weights相符，不表示浮點權重編碼前後沒有量化損失，也不是真實密文驗證。
+Checkpoint SHA256為`9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b`。
+Report：`work_dirs/youwei_scheme3_reciprocal_qat_001_ijbc/report.json`，目標判定
+`target_96.json`。第二組聯合縮放QAT與選用梯度防護的純student後續微調仍須獨立評估。

@@ -3842,7 +3842,140 @@
     "verification_job": 973481,
     "verification_dependency": "none: explicitly evaluate retained step3000 snapshot despite training failure",
     "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_reciprocal_qat_001_ijbc",
-    "full_ijbc_result": null,
+    "full_ijbc_result": {
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_scheme3_reciprocal_qat_001/student_final.pt",
+      "checkpoint_sha256": "9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b",
+      "checkpoint_step": 3000,
+      "mode": "cyclic",
+      "qat_requested": "saved",
+      "qat_enabled": true,
+      "model_format": "youwei-cyclic-weighted-sum-qat-v1",
+      "skip_mode": "weighted_sum_then_dw",
+      "skip_parameters": true,
+      "budget": {
+        "pw2_bits": 2,
+        "dw_bits": 20,
+        "pw1_bits": 6,
+        "total_bits": 28
+      },
+      "weighted_scale_budget": {
+        "skip_bits": 8,
+        "dw_bits": 12,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "folded_policy": null,
+      "weighted_sum_policy": {
+        "skip_bits": 8,
+        "rescale_proxy": false
+      },
+      "scheme3": {
+        "cut_after_residual_blocks": [
+          1,
+          4,
+          7,
+          10,
+          13,
+          16,
+          19,
+          22
+        ],
+        "bts_operands": [
+          "current_residual",
+          "previous_residual"
+        ],
+        "sam4_profile_sha256": "ac14970857927e190f353e66786845e5681a5336a0224b8f0f8b392b6e21c543",
+        "s2c_input_level": 3,
+        "post_bts_compute_level": 9,
+        "post_bts_log_scale": 34.5,
+        "bts_message_ratio_log2": 8,
+        "period": [
+          {
+            "dw_pw1_level": 9,
+            "product_level": 8,
+            "pw2_level": 7,
+            "pw1_log_scale": 33.180327870440415,
+            "parallel_dw_log_scale": 33.180327870440415,
+            "activation_log_scale": 39.07525351319896,
+            "residual_log_scale": 41.07525351319896
+          },
+          {
+            "dw_pw1_level": 7,
+            "product_level": 6,
+            "pw2_level": 5,
+            "pw1_log_scale": 39.86580013827365,
+            "parallel_dw_log_scale": 34.86580013827365,
+            "activation_log_scale": 47.559172758363786,
+            "residual_log_scale": 49.559172758363786
+          },
+          {
+            "dw_pw1_level": 5,
+            "product_level": 4,
+            "pw2_level": 3,
+            "pw1_log_scale": 48.39050063066866,
+            "parallel_dw_log_scale": 42.39050063066866,
+            "activation_log_scale": 63.696192863397705,
+            "residual_log_scale": 65.6961928633977
+          }
+        ]
+      },
+      "rescale_simulation": "disabled",
+      "world_size": 8,
+      "torch_version": "2.1.2+cu118",
+      "target": "IJBC",
+      "complete": true,
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 35,
+        "nonfinite_flip_embeddings": 18,
+        "nonfinite_augmented_embeddings": 53,
+        "sources_with_nonfinite_view": 43,
+        "nonfinite_fused_embeddings": 43,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 43
+      },
+      "templates": 23124,
+      "zero_templates": 0,
+      "pairs": 15658489,
+      "genuine_pairs": 19557,
+      "impostor_pairs": 15638932,
+      "templates_with_invalid_sources": 43,
+      "pairs_touching_templates_with_invalid_sources": 41011,
+      "valid_unmodified_embeddings": false,
+      "tar_at_far": null,
+      "zero_invalid_source_diagnostic_tar_at_far": {
+        "1e-06": {
+          "tar_percent": 59.67684205143938,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 70.210154931738,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 79.46515314209745,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 87.95827580917319,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 93.88965587769084,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "nonfinite_policy": "Count raw original, flip and fused embeddings before any replacement. If either view is non-finite, fused is non-finite or fused is zero, zero the entire source contribution for diagnostic scoring. Keep every template and every official pair; unmodified TAR is null when any source or template is invalid.",
+      "protocol": "five-point similarity alignment to ArcFace 112x112; RGB [-1,1]; FP32 without AMP/TF32; raw original+flip; retain feature norm; faceness weighting; mean within media, sum media, template L2 normalization; cosine; maximum empirical TAR at actual FAR <= requested FAR",
+      "metadata_sha256": {
+        "ijbc_face_tid_mid.txt": "e08875c5760bf82af5fcb31bca12e0a49a2ff0f9070671c526a88cf5dff0f5d8",
+        "ijbc_name_5pts_score.txt": "5a03bbb8676db5045c6ecd8afe240047e2ccf613ce0839ba420ae4ea95960c9b",
+        "ijbc_template_pair_label.txt": "9b9dbf1057d0df8b848ec922778c95f09eb8c731227eaf83ce08bc059c5fbfec"
+      },
+      "ciphertext_inference": false
+    },
     "standalone_verifications": [
       {
         "step": 1000,
@@ -4921,9 +5054,49 @@
     "last_logged_step": 3050,
     "retained_checkpoint_step": 3000,
     "cancelled_verification_job": 973335,
-    "verification_state_at_recording": "PENDING",
+    "verification_state_at_recording": "COMPLETED",
     "replaced_pending_verification_job": 973464,
-    "verification_time_limit": "00:08:00; previous folded full IJB-C measured3m54s plus14s CUDA export/verification"
+    "verification_time_limit": "00:08:00; previous folded full IJB-C measured3m54s plus14s CUDA export/verification",
+    "verification_elapsed": "00:03:21",
+    "target_assessment": {
+      "target_achieved": false,
+      "checks": {
+        "complete_full_ijbc": true,
+        "qat_enabled": true,
+        "invalid_sources_within_allowance": true,
+        "nonfinite_sources_within_allowance": true,
+        "no_zero_templates": true,
+        "tar_at_least_target": false,
+        "actual_far_within_target": true,
+        "four_factor_shared_scale_budget": true,
+        "serial_weighted_sum_dw_scales_match_budget": true,
+        "scheme3_residual_cutpoints": true
+      },
+      "minimum_tar_percent": 96.0,
+      "requested_far": 0.0001,
+      "required_weight_scale_bits": 28,
+      "require_qat": true,
+      "require_unweighted_skip": false,
+      "maximum_invalid_sources_inclusive": 49,
+      "tar_percent": 79.46515314209745,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 43,
+      "nonfinite_augmented_embeddings": 53,
+      "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+      "checkpoint_sha256": "9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b"
+    },
+    "cuda_integer_verification": {
+      "passed": true,
+      "coefficients_checked": 51904512,
+      "runtime_device": "cuda:0",
+      "payload_folding_device": "cuda:0",
+      "checkpoint_sha256": "9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b",
+      "coefficients_sha256": "b1dc3202489b9e32eed5248e4198de675784a6385a232551be9eb56c3b3c0d81",
+      "mask_groups": 120,
+      "scope": "all exported integers and decoded runtime QAT weights match; pre-quantization floating encoding loss is still nonzero; not ciphertext verification"
+    },
+    "model_checkpoint_sha256": "9e07e2a6ed394663470e3125359fece99e8274b54e4611f196fb70d654271d2b",
+    "full_ijbc_report_sha256": "d5bda7b7639f6c9c5802ab08d6c67842229c6344734ec31e19a58ffd42259cfe"
   },
   "joint": {
     "calibration_job": 973415,

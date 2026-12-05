@@ -736,6 +736,9 @@ FAR與來源歸零政策同baseline。QAT初始PW2/DW/PW1 bits=2/20/6，沒有sk
   完整IJB-C與條件式QAT均未執行。
 
 目前仍沒有成功恢復的unweighted accuracy／完整IJB-C結果，也沒有unweighted QAT成果。
+失敗發生在FP恢復，不能歸因於QAT量化，也不能將weighted/folded模型的96%以上TAR
+當成這個新架構的成績。已驗證的weighted folded-mask baseline仍為
+TAR96.04745104054814%@FAR1e-4、11張non-finite source images。
 
 ## 單次DW的weighted-sum QAT與等價縮放（2026-12-05）
 
@@ -751,9 +754,8 @@ DW/PW1/PW2參數縮放，再以正式encoder精度QAT。Reciprocal及聯合校�
 
 Reciprocal QAT973322因gradient norm非有限提前停止，保留step3000；聯合縮放QAT973437
 持續訓練，step1000五組小驗證集皆無nonfinite。已排好完整IJB-C與使用梯度防護的純student
-後續微調；目前尚未有新模型的完整TAR，也尚未宣稱達到96%。76項focused tests通過。
+後續微調。第一組step3000完整IJB-C為TAR79.4652%@FAR1e-4、43張異常來源（orig/flip共53筆
+nonfinite embeddings），沿用baseline的zero-invalid-source scoring；未達96%。CUDA驗證
+120組masks、51904512個整數coefficients通過。第二組仍在訓練，76項focused tests通過。
 所有checkpoint路徑、job依賴與結果記錄在
 [`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
-失敗發生在FP恢復，不能歸因於QAT量化，也不能將weighted/folded模型的96%以上TAR
-當成這個新架構的成績。已驗證的weighted folded-mask baseline仍為
-TAR96.04745104054814%@FAR1e-4、11張non-finite source images。
