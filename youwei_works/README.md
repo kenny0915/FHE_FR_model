@@ -781,5 +781,7 @@ QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
 這些是程式與encoder驗證，尚未宣稱新架構的TAR達標。
 第一輪已完成：FP恢復TAR95.6946%、異常來源7；4/16/6/2 QAT為95.4134%、10；
 8/12/6/2 QAT為91.8904%、15。兩組QAT都通過120組masks與48個exact DC scalar masks驗證，
-但尚未達96%。固定scalar的微調974051/974052進行中；source、設定與完整結果入口：
+但尚未達96%。固定scalar微調完成：FP95.8071%、QAT95.4236%；訓練資料head對齊後QAT
+95.4697%、異常來源10張，仍未達標。99項focused tests與Lattigo432cases通過。
+接續比較較佳FP重新QAT與3/17/6/2配置；source、設定與完整結果入口：
 [`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。

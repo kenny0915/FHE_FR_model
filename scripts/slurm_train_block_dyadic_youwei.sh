@@ -28,7 +28,7 @@ export EMBEDDING_WEIGHT=1 NMSE_WEIGHT=0.1
 export WEIGHTED_SUM_EXTRA_BITS=0 WEIGHTED_SUM_WARM_STEPS=0 WEIGHTED_SUM_RESCALE_PROXY=0
 if [[ "$STAGE" == cyclic ]]; then
     export STEPS="${STEPS:-6000}" LOCAL_STEPS="${LOCAL_STEPS:-1000}" RAMP_STEPS="${RAMP_STEPS:-3000}"
-    export SKIP_TRANSITION_STEPS="${SKIP_TRANSITION_STEPS:-1000}" SKIP_ANCHOR="$TEACHER"
+    export SKIP_TRANSITION_STEPS="${SKIP_TRANSITION_STEPS:-1000}" SKIP_ANCHOR="${SKIP_ANCHOR:-$TEACHER}"
     export LR="${LR:-0.00002}" SEED="${SEED:-80}"
 else
     : "${ENCODER_EVIDENCE:?Lattigo conformance including deployment skip/DW scales}"
@@ -48,7 +48,9 @@ else
 fi
 export EVAL_EVERY="${EVAL_EVERY:-1000}"
 training_exit=0
-bash scripts/slurm_progressive_youwei_recovery.sh || training_exit=$?
+# Calibration uses the saved folded-QAT teacher; distillation can instead use
+# the original floating teacher already supported by the progressive trainer.
+TEACHER="${DISTILL_TEACHER:-$TEACHER}" bash scripts/slurm_progressive_youwei_recovery.sh || training_exit=$?
 if [[ ! -f "$OUT/student_final.pt" ]]; then
     echo "No saved checkpoint available for evaluation; training exit=$training_exit" >&2
     if [[ "$training_exit" == 0 ]]; then training_exit=1; fi

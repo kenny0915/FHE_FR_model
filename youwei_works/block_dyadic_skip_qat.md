@@ -175,3 +175,27 @@ BN buffers與trunk／dyadic masks全保持不變。測試驗證完整backbone輸
 
 `scripts/slurm_align_dyadic_head_youwei.sh`在source QAT已達96%且異常來源合格時直接跳過，
 避免無必要的校準；否則有holdout改善才保存candidate並做CUDA整數驗證／完整IJB-C。
+
+## 固定scalar及head對齊的完整結果
+
+974051、974052、974089均COMPLETED，正式IJB-C結果如下（相同zero-invalid-source policy）：
+
+| 模型 | TAR%@FAR1e-4 | 異常來源 | Nonfinite views |
+|---|---:|---:|---:|
+| FP4固定scalar，額外3000updates | 95.807128 | 7 | 14 |
+| QAT4固定scalar，額外3000updates | 95.423633 | 10 | 17 |
+| 上述QAT加MS1M訓練資料head alignment | **95.469653** | **10** | **17** |
+
+Head alignment選ridge0.001，訓練資料holdout cosine loss由0.0273621降至0.0257164；
+GPU fold最大差3.66e-6，只有fc.weight/fc.bias改變。兩個新QAT都通過CUDA整數驗證；
+仍未達96%，不能將holdout改善視為目標通過。
+
+接著比較較佳FP4固定模型重新QAT，以及3/17/6/2配置。後者先以FP4固定checkpoint為
+`SKIP_ANCHOR`，1000updates逐步轉成1/8格點，再做正式QAT；轉換後固定scalar，避免
+STE格點抖動。新的endpoint regression驗證4→3 bits homotopy在0仍為原FP4，在1為新FP3。
+`DISTILL_TEACHER`可指定原始spatial float teacher作訓練監督；等價參數校準仍使用原本
+folded QAT teacher。原始teacher的7×7 target僅在loss補零，student64位置保持live。
+
+99項focused tests通過，Lattigo增加3/17 bits後432cases、442368coefficients零mismatches。
+證據：`outputs/youwei_encoder_check_dyadic_3_17_6_2.json`。3/17/6/2總scale仍為2^28，
+沒有增加inference operations或degree。實驗結果必須由各自完整IJB-C另行確認。

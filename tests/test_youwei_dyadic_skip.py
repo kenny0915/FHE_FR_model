@@ -29,7 +29,7 @@ def source(depth=2):
     return m
 
 
-@pytest.mark.parametrize('bits', [4, 8])
+@pytest.mark.parametrize('bits', [3, 4, 8])
 def test_block_has_two_scalars_and_shared_m_used_by_one_dw_and_residual(bits):
     m = DyadicSkipQATNet.from_model(source(), WeightedSumPolicy(bits)).eval()
     b = m.blocks[1]
@@ -76,7 +76,7 @@ def test_dyadic_projection_is_active_before_weight_qat_and_uses_half_away_roundi
 
 
 @pytest.mark.parametrize('channels', [8, 512])
-@pytest.mark.parametrize('bits', [4, 8])
+@pytest.mark.parametrize('bits', [3, 4, 8])
 def test_constant_dyadic_masks_encode_exactly_as_one_dc_integer(channels, bits):
     for numerator in [0, -9, 13, 257]:
         slots = torch.full((1, channels), numerator/2**bits, dtype=torch.float64)
@@ -107,6 +107,25 @@ def test_skip_transition_recovers_source_at_zero_and_export_forward_at_one():
     torch.testing.assert_close(result, expected, atol=1e-10, rtol=1e-10)
     torch.testing.assert_close(wrapper(image, states, 1., 1.)[0], model(image), atol=0, rtol=0)
     assert all('anchor' not in name for name in model.state_dict())
+
+
+def test_frozen_coarser_skip_transition_preserves_fine_source_at_zero():
+    original = DyadicSkipQATNet.from_model(source(), WeightedSumPolicy(4)).eval()
+    with torch.no_grad():
+        for block in original.blocks:
+            block.s0.fill_(17/16)
+            block.s1.fill_(-3/16)
+    original.freeze_skip_scalars()
+    model = DyadicSkipQATNet.from_model(original, WeightedSumPolicy(3)).eval()
+    model.freeze_skip_scalars()
+    anchors = [(b.s0.detach().clone(), b.s1.detach().clone()) for b in original.blocks]
+    wrapper = ProgressiveStudent(model, skip_anchors=anchors)
+    image = torch.randn(2, 3, 112, 112, dtype=torch.float64)
+    expected, states = teacher_features(original, image)
+    torch.testing.assert_close(wrapper(image, states, 1., 0.)[0], expected, atol=1e-10, rtol=1e-10)
+    torch.testing.assert_close(wrapper(image, states, 1., 1.)[0], model(image), atol=0, rtol=0)
+    assert not torch.allclose(model(image), expected)
+    assert all(not p.requires_grad for b in model.blocks for p in (b.s0, b.s1))
 
 
 def test_dyadic_checkpoint_reload_and_exact_export_reject_tampering(tmp_path):
