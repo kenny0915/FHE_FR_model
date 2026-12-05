@@ -220,3 +220,10 @@ fit與holdout來源影像分開，但可能有相同訓練identity。只用fit�
 若訓練holdout沒有改善，不產生新checkpoint；有改善才檢查實際GPU FC fold等價、
 僅fc.weight/fc.bias改變，再做CUDA整數驗證與完整IJB-C。106項focused tests通過，
 包含pooled covariance、bounded shrinkage、label-correct pairs、strict FAR ties及cache fusion。
+
+Metric jobs為974300（4/16/6/2）及974302（3/17/6/2）；前者用974299的新大樣本cache，
+後者用974287的cache。974299的head alignment完整IJB-C為95.52589865521297%、11張異常；
+增加擬合資料沒有改善IJB-C，不能只用teacher holdout改善挑選部署模型。
+974300已完成：65534張fit／65534張holdout、29940個holdout genuine pairs與1000萬sampled
+impostor pairs，全部whitening候選均未勝過identity，因此沒有產生新FC／新checkpoint，
+沒有增加IJB-C benchmark。這個訓練holdout的98.0862%是MS1M診斷，並非達成IJB-C目標。
