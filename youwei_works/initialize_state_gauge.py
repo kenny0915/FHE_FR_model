@@ -104,7 +104,9 @@ def main():
         source_block, block = gauged.blocks[i], model.blocks[i]
         weighted = source_block.s0[None, :, None, None]*current
         if previous is not None: weighted += source_block.s1[None, :, None, None]*previous
-        row = fit_dyadic_pair(current, previous, weighted, a.skip_bits,
+        inverse = gains[i+1][None, :, None, None].reciprocal()
+        row = fit_dyadic_pair(current*inverse, None if previous is None else previous*inverse,
+                              weighted*inverse, a.skip_bits,
                               [priors[i], float(source_block.s1.mean())])
         candidates = []
         for da in (-1, 0, 1):
@@ -112,8 +114,8 @@ def main():
                 alpha, beta = row['current']+da/2**a.skip_bits, row['previous']+db/2**a.skip_bits
                 block.s0.fill_(alpha); block.s1.fill_(beta)
                 prediction = block(current, previous)
-                error = float((prediction-states[i+1][calibration]).square().mean()
-                              /states[i+1][calibration].square().mean().clamp_min(1e-6))
+                error = float(((prediction-states[i+1][calibration])*inverse).square().mean()
+                              /(states[i+1][calibration]*inverse).square().mean().clamp_min(1e-6))
                 if torch.isfinite(prediction).all(): candidates.append((error, alpha, beta))
         if not candidates: raise FloatingPointError('no finite shared-scalar candidate')
         error, alpha, beta = min(candidates)
@@ -145,7 +147,7 @@ def main():
         peak_cal = [float(state[calibration].abs().max()) for state in states]
         peak_hold = [float(state[holdout].abs().max()) for state in states]
         report = {'source': str(a.source.resolve()), 'source_sha256': hashlib.sha256(a.source.read_bytes()).hexdigest(),
-                  'method': 'channel-state gauge folded into existing BN/PW/head, then shared dyadic skip fit',
+                  'method': 'channel-state gauge folded into existing BN/PW/head, then shared dyadic skip fit in original teacher error coordinates',
                   'uses_ijbc_images_or_pair_labels': False, 'calibration_source': 'seeded MS1M training images only',
                   'calibration_indices': [indices[i] for i in calibration.cpu().tolist()],
                   'holdout_indices': [indices[i] for i in holdout.cpu().tolist()],

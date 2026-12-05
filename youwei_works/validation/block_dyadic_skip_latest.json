@@ -390,12 +390,12 @@
     }
   ],
   "pending_experiments": [],
-  "focused_tests_passed": 118,
+  "focused_tests_passed": 119,
   "encoder_evidence": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_dyadic_3_17_6_2.json",
   "implementation_commit": "130ff8b",
   "scoring_policy": "zero entire invalid source contribution; retain469375sources,938750views,23124templates,15658489pairs; raw unmodified TAR remains null with invalid embeddings",
   "ciphertext_execution_verified": false,
   "detailed_record": "block_dyadic_skip_20261205.json",
-  "phase": "preparing channel-state gauge initialization after explicit user continuation",
+  "phase": "refitting channel-state gauge scalar initialization in original teacher error coordinates",
   "inference_implementation_commit": "b54732f"
 }

@@ -70,15 +70,16 @@ def weight_stats(block):
 
 @torch.no_grad()
 def select_reciprocal_gain(original, current, previous, target, max_power=12,
-                           product_powers=(0,)):
+                           product_powers=(0,), output_gain=None):
     """Return the best deployment-error candidate without mutating original."""
     block = copy.deepcopy(original).eval()
     block.training_extra_bits = 0
     block.qat_enabled = False
     floating_reference = block(current, previous)
     saved = cpu_state(block)
-    denominator = target.square().mean().clamp_min(1e-6)
-    float_denominator = floating_reference.square().mean().clamp_min(1e-6)
+    inverse = 1. if output_gain is None else output_gain[None, :, None, None].reciprocal()
+    denominator = (target*inverse).square().mean().clamp_min(1e-6)
+    float_denominator = (floating_reference*inverse).square().mean().clamp_min(1e-6)
     candidates = []
     block.qat_enabled = True
     before_stats = weight_stats(block)
@@ -86,12 +87,12 @@ def select_reciprocal_gain(original, current, previous, target, max_power=12,
         block.load_state_dict(saved, strict=True)
         rescale_product_branch(block, dw_gain, gate_gain)
         output = block(current, previous)
-        error = float((output-target).square().mean()/denominator)
+        error = float(((output-target)*inverse).square().mean()/denominator)
         if torch.isfinite(output).all() and torch.isfinite(torch.tensor(error)):
             candidates.append({'dw_gain': dw_gain, 'gate_gain': gate_gain,
                                'product_range_gain': dw_gain*gate_gain,
                                'teacher_nmse': error,
-                               'float_encoding_nmse': float((output-floating_reference).square().mean()/float_denominator)})
+                               'float_encoding_nmse': float(((output-floating_reference)*inverse).square().mean()/float_denominator)})
     if not candidates:
         raise FloatingPointError('no finite deployment-scale equalization candidate')
     best = min(candidates, key=lambda row: row['teacher_nmse'])
@@ -162,7 +163,8 @@ def main():
     indices = torch.randperm(len(dataset), generator=torch.Generator().manual_seed(123))[:2*a.images].tolist()
     images = torch.stack([dataset[i][0] for i in indices]).flip(1).cuda()
     target, states = teacher_features(teacher, images)
-    states = gauge_teacher_states(states, saved_gains(model, source))
+    state_gains = saved_gains(model, source)
+    states = gauge_teacher_states(states, state_gains)
     finite = torch.isfinite(target).all(1)
     for state in states:
         finite &= torch.isfinite(state).flatten(1).all(1)
@@ -180,7 +182,8 @@ def main():
         current = states[i][calibration]
         previous = None if i == 0 else states[i-1][calibration]
         row = select_reciprocal_gain(model.blocks[i], current, previous, states[i+1][calibration],
-                                     a.max_power, a.product_powers)
+                                     a.max_power, a.product_powers,
+                                     output_gain=None if state_gains is None else state_gains[i+1])
         row['block'] = i
         print(json.dumps({k: row[k] for k in ('block', 'dw_gain', 'gate_gain', 'initial_teacher_nmse', 'teacher_nmse')}), flush=True)
         selected.append(row)

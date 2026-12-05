@@ -47,6 +47,22 @@ def test_vector_state_gauge_preserves_full_embeddings_and_every_teacher_state():
     assert all(torch.equal(a.dw.weight, b.dw.weight) for a, b in zip(original.blocks, model.blocks))
 
 
+def test_feature_distillation_loss_is_measured_in_original_coordinates_after_gauge():
+    from youwei_works.progressive_recovery import ProgressiveStudent
+    teacher = source()
+    student = copy.deepcopy(teacher)
+    with torch.no_grad(): student.blocks[0].pw2.weight.mul_(1.05)
+    gauged = apply_channel_state_gauge_(copy.deepcopy(student), gains())
+    image = torch.randn(2, 3, 112, 112, dtype=torch.float64)
+    _, states = teacher_features(teacher, image)
+    expected, losses, _ = ProgressiveStudent(student)(image, states, 1.)
+    actual, gauged_losses, _ = ProgressiveStudent(gauged, feature_state_gains=gains())(
+        image, gauge_teacher_states(states, gains()), 1.)
+    torch.testing.assert_close(actual, expected, atol=1e-10, rtol=1e-10)
+    torch.testing.assert_close(gauged_losses, losses, atol=1e-10, rtol=1e-10)
+    assert float(losses.sum()) > 0
+
+
 def test_two_scalar_model_is_exact_when_transformed_previous_skip_is_shared():
     from youwei_works.dyadic_skip import DyadicSkipQATNet
     from youwei_works.initialize_state_gauge import choose_gains

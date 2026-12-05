@@ -30,11 +30,17 @@ def mixing_fraction(step, local_steps, ramp_steps):
 
 class ProgressiveStudent(nn.Module):
     def __init__(self, student, freeze_endpoints=True, allow_qat=False, train_head=False,
-                 skip_anchors=None):
+                 skip_anchors=None, feature_state_gains=None):
         super().__init__()
         if student.qat_enabled and not allow_qat:
             raise ValueError('QAT requires an explicit allow_qat=True training wrapper')
         self.student = student
+        if feature_state_gains is not None:
+            feature_state_gains = torch.as_tensor(feature_state_gains)
+            if (feature_state_gains.shape != (len(student.blocks)+1, student.channels)
+                    or not torch.isfinite(feature_state_gains).all() or (feature_state_gains <= 0).any()):
+                raise ValueError('feature-loss channel gains must match every positive teacher state scale')
+        self.register_buffer('_feature_state_gains', feature_state_gains)
         if skip_anchors is not None:
             metadata = student.export_metadata()
             scalar_skip = metadata.get('skip_mode') == 'block_dyadic_weighted_sum_then_dw'
@@ -84,7 +90,11 @@ class ProgressiveStudent(nn.Module):
                 out = block(inp, previous)
             target = pack(states[i+1])
             # Padding is a loss target only. Forward keeps all 64 positions live.
-            loss = (out-target).square().mean()/target.square().mean().clamp_min(1e-6)
+            metric_out, metric_target = out, target
+            if self._feature_state_gains is not None:
+                gain = self._feature_state_gains[i+1][None, :, None, None]
+                metric_out, metric_target = out/gain, target/gain
+            loss = (metric_out-metric_target).square().mean()/metric_target.square().mean().clamp_min(1e-6)
             losses.append(loss)
             peaks.append(out.detach().abs().amax())
             x, prev = out, x

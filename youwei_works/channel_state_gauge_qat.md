@@ -44,7 +44,8 @@ vector-gauge整網embedding及每層state的等價性。每block兩個scalars以
 輸出`student_initialized.pt`是shared dyadic模型，`student_vector_anchor.pt`是僅供訓練的
 exact vector-gauge anchor；metadata保存`state_equalization.gains`。FP恢復可在anchor與共享
 scalar間漸變，再以standalone student驗證。Teacher feature targets在loss中乘同一份R，
-避免用不同座標強制匹配。Inference不做這一步。
+避免用不同座標強制匹配。Feature loss與校準NMSE會將prediction及target同除R，
+維持原teacher座標的誤差權重；不能因為換座標就偏重R較大的channels。Inference不做這一步。
 
 ## Optimizer與後續QAT
 
@@ -65,7 +66,13 @@ holdout ranges。這些是抽樣診斷，不是全域range或實際CKKS rescale/
 
 ## 輕量驗證
 
-118項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
+119項focused tests通過，包括任意vector gauge的整網／每層FP64等價、當transformed previous
 skip共用時普通兩scalar模型也精確等價、bounded gains、QAT等價誤用拒絕、shadow AdamW
-與canonical更新一致、zero-LR不漂移、uniform equalization組合及nonfinite-gradient skip。
+與canonical更新一致、zero-LR不漂移、uniform equalization組合、feature loss座標不變及nonfinite-gradient skip。
 完整訓練／校準與IJB-C只在Slurm H200 compute nodes執行。
+
+首輪975263／975264已完成兩種gain bounds的GPU初始化診斷。純vector gauge的FP32
+embedding最大差分別1.69e-5／1.54e-5，teacher residual-state holdout峰值15.72／12.03；
+但直接scalar fit仍有48/128張訓練校準／holdout圖無效，尚無辨識率成果。
+此首輪NMSE使用gauged coordinates；修正為原teacher誤差座標後將重新擬合，舊輸出保留，
+不拿它們作已恢復的模型。接續必須經由vector anchor homotopy及完整FP恢復／QAT驗證。

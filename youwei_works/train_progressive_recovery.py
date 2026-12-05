@@ -234,7 +234,7 @@ def main():
         skip_anchors = [(anchor['state_dict'][f'blocks.{i}.s0'], anchor['state_dict'][f'blocks.{i}.s1'])
                         for i in range(len(student.blocks))]
     recovery = ProgressiveStudent(student, allow_qat=a.stage == 'qat', train_head=a.train_head,
-                                  skip_anchors=skip_anchors).to(device).train()
+                                  skip_anchors=skip_anchors, feature_state_gains=state_gains).to(device).train()
     parallel = DistributedDataParallel(recovery, device_ids=[local]) if world > 1 else recovery
     builder = load_author_dataset_builder(a.adaface_repo)
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
