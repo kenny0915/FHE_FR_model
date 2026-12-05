@@ -96,3 +96,28 @@ coefficients比對零mismatches，包含constant masks與round-half-away的情�
 
 實驗的job IDs、checkpoint與實測結果另存版本化validation紀錄；通過上述程式測試不等於
 已達到辨識率目標。
+
+## 本輪提交與初始化結果
+
+初始化973702已完成（19s，H200 node162）：輸出
+`work_dirs/youwei_block_dyadic_init4_001/student_initialized.pt`及`initialization.json`。
+局部block NMSE平均0.0317655，但直接替換的整網在64張校準圖與64張holdout圖皆為nonfinite；
+所以需要上述training-only channel→scalar homotopy與漸進student-state恢復，沒有將初始化
+當成可以直接部署的模型。這些是MS1M訓練影像，不是IJB-C異常張數。
+
+FP恢復job973755目前排隊等8GPU資源，輸出`work_dirs/youwei_block_dyadic_fp4_001`；該job也會
+評估完整FP-IJB-C。成功完成後，QAT4/16的973757與QAT8/12的973758才可並行啟動，各使用8GPU，
+最多16GPU。輸出分別為`work_dirs/youwei_block_dyadic_qat4_001`及`youwei_block_dyadic_qat8_001`，
+完整IJB-C放在各目錄名稱加`_ijbc`，CUDA整數payload與verification放在模型目錄。
+
+曾遇到兩個GPU啟動失敗，均未做任何optimizer update，也沒有新checkpoint：973712在node016
+只能看到7張GPU；973734在node144遇到CUDA device unavailable。依賴它們的973726/973727、
+973738/973739均取消。重送時排除016、144及前輪NCCL異常的171。初次submit RPC雖socket
+timeout，accounting證實973702已建立後即沿用，沒有重複提交初始化。
+
+Wrapper會在訓練失敗但已有saved snapshot時仍做完整評估，並保留原training非零exit status，
+避免把partial snapshot誤稱為完成訓練；沒有snapshot時明確失敗。若FP恢復job失敗，兩組QAT
+dependency會取消。目前尚無新模型TAR，尚未宣稱達標。
+
+完整設定、encoder證據與job紀錄：
+[`validation/block_dyadic_skip_20261205.json`](validation/block_dyadic_skip_20261205.json)。

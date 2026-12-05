@@ -49,7 +49,8 @@ training_exit=0
 bash scripts/slurm_progressive_youwei_recovery.sh || training_exit=$?
 if [[ ! -f "$OUT/student_final.pt" ]]; then
     echo "No saved checkpoint available for evaluation; training exit=$training_exit" >&2
-    exit "${training_exit:-1}"
+    if [[ "$training_exit" == 0 ]]; then training_exit=1; fi
+    exit "$training_exit"
 fi
 export CHECKPOINT="$OUT/student_final.pt" IJBC_OUT="${OUT}_ijbc"
 if [[ "$STAGE" == cyclic ]]; then

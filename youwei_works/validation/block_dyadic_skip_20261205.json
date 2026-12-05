@@ -1,0 +1,904 @@
+{
+  "date": "2026-12-05",
+  "recorded_at_utc": "2026-12-05T07:51:36.919855+00:00",
+  "objective": {
+    "minimum_tar_percent": 96.0,
+    "requested_far": 0.0001,
+    "maximum_invalid_source_images_inclusive": 49,
+    "one_cyclic64_dw_per_block": true,
+    "two_shared_dyadic_scalars_per_block": true,
+    "total_scale_bits": 28
+  },
+  "definition": {
+    "scalar": "n/2^b, half-away-from-zero, plaintext-parameter STE projection",
+    "m_t": "a_t*current+b_t*previous, same m_t used by DW and residual",
+    "skip_parameters": 48,
+    "former_channel_skip_parameters": 24576,
+    "scalar_projection_during_float_recovery": true,
+    "degree": 2,
+    "added_inference_operations_vs_vector_skip": 0,
+    "new_format": "youwei-cyclic-dyadic-skip-qat-v1"
+  },
+  "source": {
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+    "sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
+    "qat_enabled": true,
+    "full_ijbc_tar_percent": 96.04745104054814,
+    "invalid_sources": 11,
+    "role": "frozen teacher; baseline retained"
+  },
+  "implementation_core_commit": "9efcb87",
+  "initialization": {
+    "job": 973702,
+    "state": "COMPLETED",
+    "node": "25a-hgpn162",
+    "elapsed": "00:00:19",
+    "submission_returned_socket_timeout_but_job_was_confirmed_before_retry": true,
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_init4_001/student_initialized.pt",
+    "checkpoint_sha256": "856047c230ae123bcceec9a46777516f23c9969a47b188b31dca6a9448e39689",
+    "report": {
+      "source": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+      "source_sha256": "093eed0856e286f9270d3814088a856e7b47e65af0412f3f1f8bb580a1075f8a",
+      "method": "two block-shared dyadic scalars; regularized activation-weighted least squares",
+      "calibration_source": "seeded MS1M training images; no benchmark faces",
+      "calibration_indices": [
+        2735112,
+        1029971,
+        1415708,
+        1543628,
+        572456,
+        4650987,
+        845564,
+        1743276,
+        3112515,
+        1282856,
+        4403421,
+        4237378,
+        1418304,
+        3877754,
+        4547094,
+        3610464,
+        4148218,
+        262780,
+        797031,
+        2766287,
+        2963210,
+        971757,
+        2833925,
+        4115004,
+        3500065,
+        4977157,
+        2519931,
+        568575,
+        358008,
+        2486753,
+        5003866,
+        4658579,
+        1694877,
+        381107,
+        2535568,
+        2218776,
+        4027227,
+        3545785,
+        34986,
+        4127000,
+        330204,
+        4808168,
+        1936346,
+        265514,
+        3832357,
+        4536771,
+        3517274,
+        3313011,
+        373018,
+        4989082,
+        4182183,
+        4739886,
+        33106,
+        5012766,
+        1466001,
+        2410907,
+        2884927,
+        1435486,
+        1168462,
+        976229,
+        1949550,
+        1643550,
+        3310582,
+        1054361
+      ],
+      "holdout_indices": [
+        1479316,
+        1082795,
+        1968824,
+        3989004,
+        584223,
+        4779208,
+        4856266,
+        4697607,
+        2823365,
+        1242254,
+        4294679,
+        5148621,
+        4819102,
+        1927449,
+        728468,
+        5114684,
+        2092293,
+        1880280,
+        4531654,
+        4583339,
+        541812,
+        2001976,
+        5122666,
+        3038516,
+        1944575,
+        830967,
+        3557757,
+        1698654,
+        2849255,
+        4560141,
+        1364267,
+        395711,
+        4023685,
+        1354849,
+        1220742,
+        1079646,
+        155277,
+        4011267,
+        1212328,
+        2629501,
+        420625,
+        2219194,
+        5138162,
+        2111603,
+        1209405,
+        472405,
+        980166,
+        3117204,
+        4204555,
+        2965152,
+        4985253,
+        4748358,
+        4997973,
+        383532,
+        1364559,
+        3907672,
+        119479,
+        2435189,
+        4575249,
+        619924,
+        1018275,
+        1669520,
+        2491886,
+        2849996
+      ],
+      "weighted_scale_budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "floating_dw_pw_recovery": true,
+      "dyadic_projection_active": true,
+      "function_preserving_conversion": false,
+      "blocks": [
+        {
+          "current": 0.875,
+          "previous": 0.0,
+          "current_numerator": 14,
+          "previous_numerator": 0,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.8959659934043884,
+            0.0
+          ],
+          "continuous_solution": [
+            0.8819954112939922,
+            0.0
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.0067625012896791285,
+          "prior_dyadic_residual_input_nmse": 0.0067625012896791285,
+          "block": 0,
+          "floating_block_teacher_nmse": 0.007521187886595726
+        },
+        {
+          "current": 1.0,
+          "previous": -0.25,
+          "current_numerator": 16,
+          "previous_numerator": -4,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.8666653633117676,
+            -0.1546800583600998
+          ],
+          "continuous_solution": [
+            0.9763540116224917,
+            -0.24543696538346468
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.12622940632467813,
+          "prior_dyadic_residual_input_nmse": 0.12944418258288587,
+          "block": 1,
+          "floating_block_teacher_nmse": 0.1812024861574173
+        },
+        {
+          "current": 1.375,
+          "previous": -0.4375,
+          "current_numerator": 22,
+          "previous_numerator": -7,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9322200417518616,
+            -0.16701921820640564
+          ],
+          "continuous_solution": [
+            1.3516146011402295,
+            -0.4131676974771783
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.047640164316001044,
+          "prior_dyadic_residual_input_nmse": 0.09275207776753656,
+          "block": 2,
+          "floating_block_teacher_nmse": 0.07345166802406311
+        },
+        {
+          "current": 1.1875,
+          "previous": -0.1875,
+          "current_numerator": 19,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.952273428440094,
+            -0.12332616001367569
+          ],
+          "continuous_solution": [
+            1.1600076010308662,
+            -0.19081966075784065
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.025539935221912703,
+          "prior_dyadic_residual_input_nmse": 0.051088457378894434,
+          "block": 3,
+          "floating_block_teacher_nmse": 0.03730246052145958
+        },
+        {
+          "current": 1.125,
+          "previous": -0.1875,
+          "current_numerator": 18,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9541637897491455,
+            -0.10483431816101074
+          ],
+          "continuous_solution": [
+            1.1250949666134822,
+            -0.1744142398180723
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.020528220651352538,
+          "prior_dyadic_residual_input_nmse": 0.04191020188059361,
+          "block": 4,
+          "floating_block_teacher_nmse": 0.02770085446536541
+        },
+        {
+          "current": 1.125,
+          "previous": -0.1875,
+          "current_numerator": 18,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9377491474151611,
+            -0.11309453099966049
+          ],
+          "continuous_solution": [
+            1.1387137580072009,
+            -0.18626402476454887
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.019574287228758414,
+          "prior_dyadic_residual_input_nmse": 0.04156961182765544,
+          "block": 5,
+          "floating_block_teacher_nmse": 0.025824755430221558
+        },
+        {
+          "current": 1.125,
+          "previous": -0.1875,
+          "current_numerator": 18,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9392955899238586,
+            -0.11516924202442169
+          ],
+          "continuous_solution": [
+            1.1532323319045312,
+            -0.19565557225315522
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.020441911979477402,
+          "prior_dyadic_residual_input_nmse": 0.04381902355565895,
+          "block": 6,
+          "floating_block_teacher_nmse": 0.028924070298671722
+        },
+        {
+          "current": 1.1875,
+          "previous": -0.1875,
+          "current_numerator": 19,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9462665319442749,
+            -0.10270235687494278
+          ],
+          "continuous_solution": [
+            1.1832384848329252,
+            -0.20955353569678134
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.017866902335541848,
+          "prior_dyadic_residual_input_nmse": 0.04606152735529861,
+          "block": 7,
+          "floating_block_teacher_nmse": 0.025370510295033455
+        },
+        {
+          "current": 1.1875,
+          "previous": -0.1875,
+          "current_numerator": 19,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.93630051612854,
+            -0.1050659567117691
+          ],
+          "continuous_solution": [
+            1.1699374673374643,
+            -0.1902247081149896
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.013956725617056617,
+          "prior_dyadic_residual_input_nmse": 0.04340734301925603,
+          "block": 8,
+          "floating_block_teacher_nmse": 0.02336135134100914
+        },
+        {
+          "current": 1.125,
+          "previous": -0.1875,
+          "current_numerator": 18,
+          "previous_numerator": -3,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9396547079086304,
+            -0.10033740103244781
+          ],
+          "continuous_solution": [
+            1.1215823390289885,
+            -0.15934000486894578
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.010953655277537017,
+          "prior_dyadic_residual_input_nmse": 0.03471561812340025,
+          "block": 9,
+          "floating_block_teacher_nmse": 0.015274901874363422
+        },
+        {
+          "current": 1.125,
+          "previous": -0.125,
+          "current_numerator": 18,
+          "previous_numerator": -2,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9328898191452026,
+            -0.10473436117172241
+          ],
+          "continuous_solution": [
+            1.0957353055483738,
+            -0.12694648505159897
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.013201032041035551,
+          "prior_dyadic_residual_input_nmse": 0.03761552763949816,
+          "block": 10,
+          "floating_block_teacher_nmse": 0.023943893611431122
+        },
+        {
+          "current": 1.0625,
+          "previous": -0.125,
+          "current_numerator": 17,
+          "previous_numerator": -2,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9217130541801453,
+            -0.11252312362194061
+          ],
+          "continuous_solution": [
+            1.04640096479202,
+            -0.10856360960647887
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.008984417089500986,
+          "prior_dyadic_residual_input_nmse": 0.026187680489895497,
+          "block": 11,
+          "floating_block_teacher_nmse": 0.017081264406442642
+        },
+        {
+          "current": 1.0625,
+          "previous": -0.125,
+          "current_numerator": 17,
+          "previous_numerator": -2,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9287206530570984,
+            -0.11432801187038422
+          ],
+          "continuous_solution": [
+            1.0347223655491875,
+            -0.0893123275560763
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.010650529649207662,
+          "prior_dyadic_residual_input_nmse": 0.029608505083088946,
+          "block": 12,
+          "floating_block_teacher_nmse": 0.020285608246922493
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9325786828994751,
+            -0.10475166887044907
+          ],
+          "continuous_solution": [
+            1.0347349764340132,
+            -0.07388817737051098
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.00996533515958138,
+          "prior_dyadic_residual_input_nmse": 0.0319739917349917,
+          "block": 13,
+          "floating_block_teacher_nmse": 0.015098980627954006
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.934810996055603,
+            -0.10230716317892075
+          ],
+          "continuous_solution": [
+            1.0165224420370162,
+            -0.07831219920408705
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.008038814137393338,
+          "prior_dyadic_residual_input_nmse": 0.02481457670961685,
+          "block": 14,
+          "floating_block_teacher_nmse": 0.015417598187923431
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9351788759231567,
+            -0.09923410415649414
+          ],
+          "continuous_solution": [
+            0.9959963644929978,
+            -0.04840365774868639
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.008748865275625633,
+          "prior_dyadic_residual_input_nmse": 0.027439346465777236,
+          "block": 15,
+          "floating_block_teacher_nmse": 0.01470574177801609
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9311226010322571,
+            -0.10068326443433762
+          ],
+          "continuous_solution": [
+            0.9908585550362531,
+            -0.052212565662927694
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.009228381733865438,
+          "prior_dyadic_residual_input_nmse": 0.025895196396945,
+          "block": 16,
+          "floating_block_teacher_nmse": 0.0202270969748497
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.930667519569397,
+            -0.1106269359588623
+          ],
+          "continuous_solution": [
+            0.9856414481634174,
+            -0.06885733917039695
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.010817296489901639,
+          "prior_dyadic_residual_input_nmse": 0.022268950090754705,
+          "block": 17,
+          "floating_block_teacher_nmse": 0.023269854485988617
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9310092926025391,
+            -0.10852903127670288
+          ],
+          "continuous_solution": [
+            0.9910335286321509,
+            -0.06894224941143286
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.011110802226850874,
+          "prior_dyadic_residual_input_nmse": 0.0236796870917883,
+          "block": 18,
+          "floating_block_teacher_nmse": 0.02002100832760334
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9278854727745056,
+            -0.10730575025081635
+          ],
+          "continuous_solution": [
+            0.9871277644779821,
+            -0.05376435727887433
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.0127206257893108,
+          "prior_dyadic_residual_input_nmse": 0.027012012069749243,
+          "block": 19,
+          "floating_block_teacher_nmse": 0.023342780768871307
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9251018166542053,
+            -0.09998953342437744
+          ],
+          "continuous_solution": [
+            0.9851876659237178,
+            -0.0557898208860707
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.010141073558292352,
+          "prior_dyadic_residual_input_nmse": 0.02292868091305528,
+          "block": 20,
+          "floating_block_teacher_nmse": 0.022279193624854088
+        },
+        {
+          "current": 1.0,
+          "previous": -0.0625,
+          "current_numerator": 16,
+          "previous_numerator": -1,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9377998113632202,
+            -0.0956220030784607
+          ],
+          "continuous_solution": [
+            0.981476804255452,
+            -0.04181829597704263
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.010263775181452604,
+          "prior_dyadic_residual_input_nmse": 0.02531740491533553,
+          "block": 21,
+          "floating_block_teacher_nmse": 0.022544486448168755
+        },
+        {
+          "current": 0.9375,
+          "previous": 0.0,
+          "current_numerator": 15,
+          "previous_numerator": 0,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9459019899368286,
+            -0.0815839022397995
+          ],
+          "continuous_solution": [
+            0.9629181638740156,
+            -0.028917305437149838
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.006901512179788273,
+          "prior_dyadic_residual_input_nmse": 0.01012203068671308,
+          "block": 22,
+          "floating_block_teacher_nmse": 0.013052898459136486
+        },
+        {
+          "current": 0.9375,
+          "previous": 0.0,
+          "current_numerator": 15,
+          "previous_numerator": 0,
+          "denominator_bits": 4,
+          "prior_channel_means": [
+            0.9358958601951599,
+            -0.07555173337459564
+          ],
+          "continuous_solution": [
+            0.9452064220698941,
+            -0.012995742413544177
+          ],
+          "ridge_fraction": 0.001,
+          "residual_input_nmse": 0.011713367582387007,
+          "prior_dyadic_residual_input_nmse": 0.015007699492132176,
+          "block": 23,
+          "floating_block_teacher_nmse": 0.06516675651073456
+        }
+      ],
+      "before_mean_initialization_embedding": {
+        "images": 128,
+        "invalid_images": 128,
+        "mean_cosine_to_teacher_on_valid": null
+      },
+      "after_calibration_embedding": {
+        "images": 64,
+        "invalid_images": 64,
+        "mean_cosine_to_teacher_on_valid": null
+      },
+      "after_holdout_embedding": {
+        "images": 64,
+        "invalid_images": 64,
+        "mean_cosine_to_teacher_on_valid": null
+      }
+    }
+  },
+  "planned_common_config": {
+    "teacher": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+    "dataset": "ms1m-retinaface-t1",
+    "input": "RGB112x112, no random crop",
+    "batch_size_per_gpu": 32,
+    "gpus": 8,
+    "global_batch": 256,
+    "feature_weight": 0.5,
+    "embedding_weight": 1.0,
+    "nmse_weight": 0.1,
+    "train_existing_head": true,
+    "freeze_stem": true,
+    "freeze_bn_statistics": true,
+    "coordinate_scaled_optimizer": true,
+    "coordinate_gradient_norm": "FP64",
+    "skip_unsafe_gradients": true,
+    "max_unsafe_forward_or_gradient_batches_each": 100,
+    "rescale_proxy": false,
+    "eval_every": 1000,
+    "no_early_stop": true,
+    "no_extra_precision_bits": true,
+    "excluded_nodes": [
+      "25a-hgpn016",
+      "25a-hgpn144",
+      "25a-hgpn171"
+    ]
+  },
+  "fp_recovery": {
+    "job": 973755,
+    "state_at_recording": "PENDING (Resources)",
+    "slurm_estimated_start_local": "2026-12-05T17:00:15+08:00; estimate may change",
+    "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_init4_001/student_initialized.pt",
+    "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001",
+    "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001_ijbc",
+    "steps": 6000,
+    "local_steps": 1000,
+    "ramp_steps": 3000,
+    "skip_transition_steps": 1000,
+    "skip_anchor": "/work/u8798807/FHE_FR_model/work_dirs/youwei_folded28_encoding_001/student_final.pt",
+    "lr": 2e-05,
+    "seed": 80,
+    "skip_denominator_bits": 4,
+    "dw_pw_qat": false,
+    "dyadic_projection": true,
+    "optimizer_equalization_preserved": true,
+    "full_ijbc_result": null
+  },
+  "qat_variants": [
+    {
+      "job": 973757,
+      "state_at_recording": "PENDING (Dependency)",
+      "dependency": "afterok:973755",
+      "cancel_if_recovery_job_fails": true,
+      "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001/student_final.pt",
+      "calibration_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001_calibration",
+      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001",
+      "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001_ijbc",
+      "weighted_scale_budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "steps": 5000,
+      "local_steps": 1000,
+      "ramp_steps": 2000,
+      "lr": 1e-05,
+      "seed": 81,
+      "deployment_precision_from_first_update": true,
+      "equalization_product_powers": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cuda_integer_verification_planned": true,
+      "exact_dc_skip_verification_planned": true,
+      "full_ijbc_result": null
+    },
+    {
+      "job": 973758,
+      "state_at_recording": "PENDING (Dependency)",
+      "dependency": "afterok:973755",
+      "cancel_if_recovery_job_fails": true,
+      "init": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001/student_final.pt",
+      "calibration_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001_calibration",
+      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001",
+      "ijbc_output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001_ijbc",
+      "weighted_scale_budget": {
+        "skip_bits": 8,
+        "dw_bits": 12,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "steps": 5000,
+      "local_steps": 1000,
+      "ramp_steps": 2000,
+      "lr": 1e-05,
+      "seed": 81,
+      "deployment_precision_from_first_update": true,
+      "equalization_product_powers": [
+        -4,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cuda_integer_verification_planned": true,
+      "exact_dc_skip_verification_planned": true,
+      "full_ijbc_result": null
+    }
+  ],
+  "startup_failures": [
+    {
+      "job": 973712,
+      "state": "FAILED",
+      "elapsed": "00:00:14",
+      "node": "25a-hgpn016",
+      "reason": "CUDA init expected device7 but runtime exposed only7 GPUs",
+      "optimizer_updates": 0,
+      "checkpoint_created": false,
+      "cancelled_dependencies": [
+        973726,
+        973727
+      ]
+    },
+    {
+      "job": 973734,
+      "state": "FAILED",
+      "elapsed": "00:00:20",
+      "node": "25a-hgpn144",
+      "reason": "CUDA-capable device busy or unavailable before teacher CUDA transfer completed",
+      "optimizer_updates": 0,
+      "checkpoint_created": false,
+      "cancelled_dependencies": [
+        973738,
+        973739
+      ]
+    }
+  ],
+  "tests": {
+    "focused_passed": 88,
+    "shell_syntax_passed": true,
+    "git_diff_check_passed": true,
+    "encoder_conformance": {
+      "cases": 336,
+      "coefficient_mismatches": 0,
+      "coefficients_checked": 344064,
+      "library": "Lattigo v6.2.0",
+      "max_slot_roundtrip_error": 45.49112587307454,
+      "nonzero_off_stride": 0,
+      "passed": true,
+      "ring_degree": 65536,
+      "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+      "codec_name": "ckks-pow5-channel-fastest-v1",
+      "codec_source_sha256": "b38bff2e1d69552929b62e4a3289aefa6e8ff39952595c8ff3980dc232a7128f",
+      "tested_scale_bits": [
+        2,
+        4,
+        6,
+        8,
+        12,
+        16,
+        20
+      ],
+      "tested_slot_gains": [
+        1.0,
+        128.0,
+        8192.0
+      ]
+    },
+    "exact_scalar_polynomial_tests": {
+      "channels": [
+        8,
+        512
+      ],
+      "bits": [
+        4,
+        8
+      ],
+      "numerators": [
+        0,
+        -9,
+        13,
+        257
+      ],
+      "nonzero_off_dc": 0,
+      "max_encoding_error": 0
+    }
+  },
+  "planned_source_sha256": {
+    "youwei_works/dyadic_skip.py": "b0c0dccd49f593ed450ca408c2ba8583ce74c3c2627b28c532d9c879ca661413",
+    "youwei_works/initialize_dyadic_skip.py": "0d50bdd1eeaaac7fdf0333839849376716ad5df06af7e224be71266c8bfed22a",
+    "youwei_works/weighted_sum_qat.py": "648d9181ab017dc01ca15f406a474fc80a0ec0ab5afb1868e04c07bd26e2ddcd",
+    "youwei_works/cyclic_model.py": "63ef67bbcfb93a7951244e9fcdc0fe251112f0e318139bc55536a88bf2ec14f4",
+    "youwei_works/progressive_recovery.py": "4431ebc647a66cafe77c4a8b3278be027525ca9ec8e26c65aa58c09cab03f0d0",
+    "youwei_works/train_progressive_recovery.py": "2a61a74e971211311db3cb2c6a5743cec7fb29ea7e975e195173f1138184a713",
+    "youwei_works/search_weighted_sum_equalization.py": "8f39c50683b8d3c9d09bdea6e13a3bb4b41c80f439ae7eefe07ee0a7487316fe",
+    "youwei_works/evaluate_ijbc.py": "b644b1f4917f8108bb7a6d048b265bc67d914265b7828fb5cbf970dbced4fd6a",
+    "youwei_works/ijbc_target.py": "88100635d95e2cfdb0fe7901ca4f12204297115442edc3e77e8a4081a8c6b678",
+    "youwei_works/verify_integer_export.py": "86688c72eda9421c8c44fdff8447f96d33cb3f74b111a4ac94f46c427a252b0c",
+    "scripts/slurm_train_block_dyadic_youwei.sh": "44d63a2aea44b45b450933c5e1114fd2e4a4c2161e49b7dfd9c0eb7a7ee4eb83",
+    "scripts/slurm_initialize_dyadic_youwei.sh": "48b53573e7ec95972bc50dfb2f19d8d6da43c713485470031673a9d97913c86c",
+    "scripts/slurm_verify_weighted_sum_youwei.sh": "92fbc2f2635c7d310df6e499acd21a8149f4dba6c07c9295d1a83d6802bf2d3a"
+  },
+  "full_ijbc_policy": "zero entire invalid source contribution; retain every source, template, pair and media denominator; raw TAR null if any invalid source; report diagnostic TAR separately",
+  "target_achieved": false,
+  "scope": "implementation, unit tests, Lattigo conformance and training-data initialization complete; structural recovery and QAT submitted; no new benchmark TAR yet, no ciphertext RNS/BTS evaluation"
+}

@@ -42,6 +42,17 @@ class DyadicSkipBlock(WeightedSumQATBlock):
                            2**(self.policy.skip_bits+extra_bits), None)
         return masks
 
+    def skip_input(self, x, prev=None, masks=None):
+        # A constant dyadic mask encodes exactly as its integer DC coefficient.
+        # Its decoded values are identical, so no FFT fake-quantization is
+        # needed for the two scalar multiplications in the runtime forward.
+        prev = torch.zeros_like(x) if prev is None else prev
+        if masks is None:
+            a, b = self.scalar_values()
+        else:
+            a, b = (masks[name][0][0, 0] for name in ('skip.s0', 'skip.s1'))
+        return x*a+prev*b
+
 
 class DyadicSkipQATNet(WeightedSumQATNet):
     def __init__(self, *args, **kwargs):
