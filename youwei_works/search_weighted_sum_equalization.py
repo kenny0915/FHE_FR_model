@@ -139,7 +139,9 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     if world > 1:
-        dist.init_process_group('nccl')
+        # Ranks only exchange small Python reports; GPU tensors stay local.
+        # CPU gather avoids requiring NCCL peer/SHM support on the chosen node.
+        dist.init_process_group('gloo')
     teacher, source = load_checkpoint(a.checkpoint)
     teacher.cuda().eval().requires_grad_(False)
     if not teacher.qat_enabled:

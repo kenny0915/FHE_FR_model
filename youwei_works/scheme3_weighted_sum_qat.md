@@ -176,5 +176,19 @@ reciprocal版本。逐block的`product_range_gains`會寫入校準報告；四�
 QAT job973322使用該初始化、正式8/12/6/2（無extra bits），5000updates、seed72、
 LR5e-6、1000local＋2000mixing＋2000pure-student，從已達標folded teacher蒸餾。
 輸出`work_dirs/youwei_scheme3_reciprocal_qat_001`；成功後job973335進行CUDA整數匯出／
-驗證及完整IJB-C。廣義DW/PW1/PW2校準為job973352（973338在排隊時以較短5分鐘上限取代），輸出
-`work_dirs/youwei_scheme3_joint_equalization_001`。啟動時尚無新模型的完整IJB-C結果。
+驗證及完整IJB-C。廣義DW/PW1/PW2校準輸出
+`work_dirs/youwei_scheme3_joint_equalization_001`；job973352完成候選搜尋後在NCCL JSON gather
+失敗，改為CPU Gloo後job973415成功，沒有更改模型的運算。平均block NMSE為0.0459132，
+浮點embedding最大差異0；holdout無invalid，但valid embedding平均cosine僅0.06328。
+DW零offset masks再降至945/1536。選到的product gain為4×1block、8×8blocks、16×15blocks。
+
+第二組QAT為job973430，輸出`work_dirs/youwei_scheme3_joint_qat_001`，除了初始化與NCCL
+transport環境外沿用第一組設定（包括seed72）。成功後job973435使用
+`scripts/slurm_verify_weighted_sum_youwei.sh`匯出、驗證與跑完整IJB-C。IJB-C各rank僅用CPU
+Gloo barrier協調檔案，每rank的GPU inference完全獨立。完整版本化紀錄：
+[`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
+目前新模型仍未有完整IJB-C TAR，不能視為達標。
+
+第一組step2000的五組standalone verification相較step1000，nonfinite fused embeddings
+由137降至2/62000；LFW79.2333%、CFP-FP56.2%、AgeDB56.6167%、CALFW63.9333%，CPLFW因2筆
+nonfinite而accuracy=null。這仍未維持來源的辨識率，與IJB-C的invalid source計數不可互換。

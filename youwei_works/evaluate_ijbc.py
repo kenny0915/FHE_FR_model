@@ -213,7 +213,9 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     if world > 1:
-        dist.init_process_group('nccl', timeout=timedelta(hours=1))
+        # Only filesystem coordination barriers use distributed communication;
+        # each rank performs independent GPU inference and writes its own views.
+        dist.init_process_group('gloo', timeout=timedelta(hours=1))
     try:
         if rank == 0:
             args.output.mkdir(parents=True, exist_ok=False)
