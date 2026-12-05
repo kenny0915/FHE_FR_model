@@ -210,3 +210,14 @@ clipping乘法也以FP64完成後再轉回parameter dtype，避免小coefficient
 同步檢查，若gradient真的非有限，所有ranks清空gradient並略過整個optimizer update；AdamW
 moments、mix schedule與step保持不變。記錄`skipped_gradient_batches`，累計超過100仍停止。
 不替換個別gradient數值，也不修補embedding。此為訓練端處理，不更動部署forward或bits。
+
+為了較短的backfill窗口，尚未分配資源的snapshot評估973464已改送973481，time limit從
+20分鐘縮至8分鐘（既有folded full IJB-C實測3m54s、CUDA匯出驗證14s）。其完成或失敗後
+`afterany:973481`才啟動973483：從step3000權重初始化，純student微調2000updates、
+LR2e-6、seed73、eval每1000步，開啟上述gradient guard；重置AdamW moments與LR schedule，
+不是精確續接optimizer。輸出`work_dirs/youwei_scheme3_reciprocal_qat_pure_001`，成功後
+job973484做CUDA整數驗證與完整IJB-C。部署仍8/12/6/2，沒有extra bits或rescale proxy。
+
+聯合縮放QAT job973437的step1000純student驗證：五組皆無nonfinite fused embeddings，
+LFW93.5667%、CFP-FP69.6%、AgeDB71.4667%、CPLFW61.4667%、CALFW80.5833%。
+這組當時仍在訓練，尚無完整IJB-C；76項focused regression通過。

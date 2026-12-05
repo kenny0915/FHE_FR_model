@@ -736,6 +736,24 @@ FAR與來源歸零政策同baseline。QAT初始PW2/DW/PW1 bits=2/20/6，沒有sk
   完整IJB-C與條件式QAT均未執行。
 
 目前仍沒有成功恢復的unweighted accuracy／完整IJB-C結果，也沒有unweighted QAT成果。
+
+## 單次DW的weighted-sum QAT與等價縮放（2026-12-05）
+
+新路徑保留weighted skip，先算`m_t=Q8(s0)*current+Q8(s1)*previous`，再做一次1D cyclic64
+DW；skip/DW/PW1/PW2固定8/12/6/2 bits、共28 bits。模型code為
+[`weighted_sum_qat.py`](weighted_sum_qat.py)，完整HE排程與啟動方法在
+[`scheme3_weighted_sum_qat.md`](scheme3_weighted_sum_qat.md)。
+
+[`search_weighted_sum_equalization.py`](search_weighted_sum_equalization.py)做不改浮點函數的
+DW/PW1/PW2參數縮放，再以正式encoder精度QAT。Reciprocal及聯合校準的完整浮點embedding
+最大差異皆0；平均block NMSE依序從0.310639降至0.104936、0.0459132。
+這些是MS1M訓練影像的局部誤差，不能當成IJB-C辨識率。
+
+Reciprocal QAT973322因gradient norm非有限提前停止，保留step3000；聯合縮放QAT973437
+持續訓練，step1000五組小驗證集皆無nonfinite。已排好完整IJB-C與使用梯度防護的純student
+後續微調；目前尚未有新模型的完整TAR，也尚未宣稱達到96%。76項focused tests通過。
+所有checkpoint路徑、job依賴與結果記錄在
+[`validation/scheme3_equalization_20261205.json`](validation/scheme3_equalization_20261205.json)。
 失敗發生在FP恢復，不能歸因於QAT量化，也不能將weighted/folded模型的96%以上TAR
 當成這個新架構的成績。已驗證的weighted folded-mask baseline仍為
 TAR96.04745104054814%@FAR1e-4、11張non-finite source images。
