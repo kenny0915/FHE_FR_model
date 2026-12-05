@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-05T11:33:13.958409+00:00",
+  "recorded_at_utc": "2026-12-05T11:39:39.507506+00:00",
   "goal": {
     "tar_percent_at_least": 96,
     "far": 0.0001,
@@ -354,10 +354,11 @@
       "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001"
     },
     {
-      "job": 974440,
+      "job": 974452,
       "prototype_weight": 0.02,
-      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_001",
-      "replaces_pre_update_failed_job": 974435
+      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_002",
+      "replaces_pre_update_failed_job": 974435,
+      "replaces_cancelled_job": 974440
     }
   ],
   "focused_tests_passed": 111,

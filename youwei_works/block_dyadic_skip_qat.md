@@ -284,6 +284,12 @@ DDP smoke與五組驗證，確認後再比較兩個預先指定的classification
 0.02原job974435在node029只見7GPU，CUDA初始化前失敗、無optimizer update／checkpoint，
 排除029後以相同設定重送974440到剛通過smoke的node124。兩臂合計最多16GPU。
 
+974440在node124等待資源期間，agent嘗試取消固定節點限制；取消動作與pending→running
+轉換競速，誤中止了剛開始的22秒作業，至少已有1次logged update，尚無checkpoint。
+此為agent排程失誤，不是模型或GPU故障；partial001目錄及log保留。以相同source、seed與
+loss從頭重跑974452，輸出改為`work_dirs/youwei_block_dyadic_qat3_proto02_002`，未使用partial
+模型。974436的0.1組不受影響。兩組目前皆在健康的8GPU nodes更新，未宣稱新TAR達標。
+
 精簡的最新結果與best checkpoint入口：
 [`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。
 其中MS1M分類／校準診斷不能當成IJB-C成果；pending experiments要完整跑完才列入best。
