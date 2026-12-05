@@ -1,0 +1,369 @@
+{
+  "recorded_at_utc": "2026-12-05T11:33:13.958409+00:00",
+  "goal": {
+    "tar_percent_at_least": 96,
+    "far": 0.0001,
+    "maximum_invalid_sources": 49,
+    "one_cyclic64_dw_per_block": true,
+    "two_shared_dyadic_scalars_per_block": true,
+    "weight_scale_product": "2^28"
+  },
+  "goal_achieved": false,
+  "best_completed_qat": {
+    "tar_percent": 95.74065551976274,
+    "actual_far": 9.994288612547199e-05,
+    "invalid_sources": 10,
+    "nonfinite_augmented_embeddings": 17,
+    "target_achieved": false,
+    "checkpoint_sha256": "28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d",
+    "name": "youwei_block_dyadic_qat3_augrefine_001",
+    "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001/student_final.pt",
+    "qat_enabled": true,
+    "budget": {
+      "skip_bits": 3,
+      "dw_bits": 17,
+      "pw1_bits": 6,
+      "pw2_bits": 2,
+      "total_bits": 28
+    },
+    "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/report.json",
+    "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/target_96.json",
+    "eligible_for_qat_goal": true
+  },
+  "completed_ijbc_experiments": [
+    {
+      "tar_percent": 95.82758091731861,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 7,
+      "nonfinite_augmented_embeddings": 11,
+      "target_achieved": false,
+      "checkpoint_sha256": "4a0ac9a033a13de4ce63c89dd45fec6f910beacab45e960d79902e6e304fe871",
+      "name": "youwei_block_dyadic_fp3_fixed_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp3_fixed_001/student_final.pt",
+      "qat_enabled": false,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp3_fixed_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp3_fixed_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": false
+    },
+    {
+      "tar_percent": 95.69463619164493,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 7,
+      "nonfinite_augmented_embeddings": 11,
+      "target_achieved": false,
+      "checkpoint_sha256": "40a43953fcc6f67722a3ae7f9f1cec601f6cfc475343cf4e46b1ba1f0e400991",
+      "name": "youwei_block_dyadic_fp4_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001/student_final.pt",
+      "qat_enabled": false,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": false
+    },
+    {
+      "tar_percent": 95.80712788259959,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 7,
+      "nonfinite_augmented_embeddings": 14,
+      "target_achieved": false,
+      "checkpoint_sha256": "e81a4271a3ff1a63b37bd50188a47e5e1f930e43f615e9ff7cc280a6f0ac96a8",
+      "name": "youwei_block_dyadic_fp4_fixed_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001/student_final.pt",
+      "qat_enabled": false,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_fp4_fixed_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": false
+    },
+    {
+      "tar_percent": 95.74065551976274,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d",
+      "name": "youwei_block_dyadic_qat3_augrefine_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_augrefine_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.73042900240323,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 14,
+      "target_achieved": false,
+      "checkpoint_sha256": "9b0bac7c2af3f0ecbcc1dc6da1610a556adf08bd2369c74ee860b6a2786b18d0",
+      "name": "youwei_block_dyadic_qat3_embedrefine_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_embedrefine_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_embedrefine_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_embedrefine_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.68952293296518,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 14,
+      "target_achieved": false,
+      "checkpoint_sha256": "010c77df0c2357a44b3c74e1e1cc2bf8b14ac257022ef762613d85bf4ddbbd4c",
+      "name": "youwei_block_dyadic_qat3_fixed_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.72020248504371,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 14,
+      "target_achieved": false,
+      "checkpoint_sha256": "d2498abfe4d176ceb5653c1a99f903b337651bf2ecc3e355f3e563febda93dbb",
+      "name": "youwei_block_dyadic_qat3_fixed_head_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_head_001/student_aligned.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_head_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_head_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.6281638288081,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 14,
+      "target_achieved": false,
+      "checkpoint_sha256": "96645e48766f6afdf89da2621b1cb80bed15fe37cac6061213f479220206f1c8",
+      "name": "youwei_block_dyadic_qat3_fixed_metric_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_metric_001/student_metric.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 3,
+        "dw_bits": 17,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_metric_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_fixed_metric_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.41340696425831,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "21ea51e0a7cc50e8fdc771bca428c07b51d89bdbf2b45f50c3500b1daad3e506",
+      "name": "youwei_block_dyadic_qat4_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.42363348161783,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "c6db468f75886a7bf8a0f1e32bc9f65eb60fbba054b3d9274135fd35969bb1de",
+      "name": "youwei_block_dyadic_qat4_fixed_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.46965280973565,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 10,
+      "nonfinite_augmented_embeddings": 17,
+      "target_achieved": false,
+      "checkpoint_sha256": "8134ea1981a02c248368cf27618cfc447fe604b3010000f72225fe173531747f",
+      "name": "youwei_block_dyadic_qat4_fixed_head_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_head_001/student_aligned.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_head_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_fixed_head_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.53612517257248,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 11,
+      "nonfinite_augmented_embeddings": 18,
+      "target_achieved": false,
+      "checkpoint_sha256": "c774a67acee6113f6b446283f90c86e1572296c534eed49c68e73559c449b99f",
+      "name": "youwei_block_dyadic_qat4_refinedfp_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.56680472465102,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 11,
+      "nonfinite_augmented_embeddings": 18,
+      "target_achieved": false,
+      "checkpoint_sha256": "c9d0c9989dc738588cb24a93ae43e2c29218712dd14abcffd885a9e5e2f0b2d3",
+      "name": "youwei_block_dyadic_qat4_refinedfp_head_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_head_001/student_aligned.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_head_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_head_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 95.52589865521297,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 11,
+      "nonfinite_augmented_embeddings": 18,
+      "target_achieved": false,
+      "checkpoint_sha256": "27ed17f48f1bc532f2d62b7c2b7f866e5c5a89e1b6b5d2919faa6a90a80f27d3",
+      "name": "youwei_block_dyadic_qat4_refinedfp_largehead_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_largehead_001/student_aligned.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 4,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_largehead_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat4_refinedfp_largehead_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    },
+    {
+      "tar_percent": 91.89037173390602,
+      "actual_far": 9.994288612547199e-05,
+      "invalid_sources": 15,
+      "nonfinite_augmented_embeddings": 23,
+      "target_achieved": false,
+      "checkpoint_sha256": "5e2b598a161286fed2c8cceea9712562ace66402bf52ed34c3159c6808cb5338",
+      "name": "youwei_block_dyadic_qat8_001",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001/student_final.pt",
+      "qat_enabled": true,
+      "budget": {
+        "skip_bits": 8,
+        "dw_bits": 12,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "total_bits": 28
+      },
+      "report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat8_001_ijbc/target_96.json",
+      "eligible_for_qat_goal": true
+    }
+  ],
+  "pending_experiments": [
+    {
+      "job": 974436,
+      "prototype_weight": 0.1,
+      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto10_001"
+    },
+    {
+      "job": 974440,
+      "prototype_weight": 0.02,
+      "output": "/work/u8798807/FHE_FR_model/work_dirs/youwei_block_dyadic_qat3_proto02_001",
+      "replaces_pre_update_failed_job": 974435
+    }
+  ],
+  "focused_tests_passed": 111,
+  "encoder_evidence": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_dyadic_3_17_6_2.json",
+  "implementation_commit": "130ff8b",
+  "scoring_policy": "zero entire invalid source contribution; retain469375sources,938750views,23124templates,15658489pairs; raw unmodified TAR remains null with invalid embeddings",
+  "ciphertext_execution_verified": false,
+  "detailed_record": "block_dyadic_skip_20261205.json"
+}

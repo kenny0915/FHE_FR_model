@@ -273,3 +273,17 @@ forward。Prototypes不註冊為student module、parameter或buffer，也不放�
 unknown labels、prototypes凍結、跨rank masked loss梯度與global mean相同，並驗證實際
 supervised optimizer update後仍只匯出原有dyadic backbone。先在GPU server跑真資料2-step
 DDP smoke與五組驗證，確認後再比較兩個預先指定的classification loss weights。
+
+974415在GPU server完成prototype fit：131066張有效訓練圖，36448個identity，每個至少兩張
+來源圖，覆蓋整個MS1M訓練集約53.5842%的影像。974416在8張H200上完成2步更新及五組
+驗證，無teacher／student／gradient異常batch；原stem、BN buffers與skip scalars不變，
+150個可訓練parameter tensors更新，state_dict keys保持完全相同，沒有分類器tensors。
+
+正式兩臂4000updates、LR1e-6、feature weight0.1、seed90，均從95.7407%的QAT3模型出發，
+不重新equalize、不加lowres／photo，classification weights為0.02與0.1。0.1組job974436；
+0.02原job974435在node029只見7GPU，CUDA初始化前失敗、無optimizer update／checkpoint，
+排除029後以相同設定重送974440到剛通過smoke的node124。兩臂合計最多16GPU。
+
+精簡的最新結果與best checkpoint入口：
+[`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。
+其中MS1M分類／校準診斷不能當成IJB-C成果；pending experiments要完整跑完才列入best。
