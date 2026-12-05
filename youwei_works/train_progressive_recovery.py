@@ -21,7 +21,7 @@ from youwei_works.progressive_recovery import ProgressiveStudent, teacher_featur
 from youwei_works.evaluate_verification import BinPairs, evaluate
 from youwei_works.quant_equalization import optimizer_groups, clip_coordinate_grad_norm_
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
-from youwei_works.identity_prototypes import load_prototypes, mapped_labels, prototype_loss
+from youwei_works.identity_prototypes import load_prototypes, mapped_labels, prototype_loss, verify_label_index
 
 
 def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight, nmse_weight=.1):
@@ -232,6 +232,8 @@ def main():
     dataset = builder(str(a.data_root), a.dataset, augment=True, crop_prob=0.,
                       lowres_prob=a.lowres_prob, photo_prob=a.photo_prob,
                       output_dir=str(a.output/'samples'))
+    if prototypes is not None:
+        verify_label_index(prototype_metadata, a.data_root/a.dataset/'record_index_cache.npz')
     sampler = DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=True, seed=a.seed)
     loader = DataLoader(dataset, batch_size=a.batch_size, sampler=sampler, num_workers=a.workers,
                         drop_last=True, pin_memory=True, persistent_workers=a.workers > 0)

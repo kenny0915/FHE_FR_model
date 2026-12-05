@@ -78,6 +78,11 @@ def load_prototypes(path, teacher_sha256, device):
     return prototypes.to(device).detach(), mapping.to(device), metadata
 
 
+def verify_label_index(metadata, path):
+    if hashlib.sha256(Path(path).read_bytes()).hexdigest() != metadata.get('training_labels_sha256'):
+        raise ValueError('identity prototype class mapping belongs to another training label index')
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser(description=__doc__)

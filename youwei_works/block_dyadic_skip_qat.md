@@ -290,6 +290,11 @@ DDP smoke與五組驗證，確認後再比較兩個預先指定的classification
 loss從頭重跑974452，輸出改為`work_dirs/youwei_block_dyadic_qat3_proto02_002`，未使用partial
 模型。974436的0.1組不受影響。兩組目前皆在健康的8GPU nodes更新，未宣稱新TAR達標。
 
+Prototype loader驗證精確teacher SHA；後續版本亦在dataset builder完成後驗證完整
+training label-index檔SHA，防止classifier class mapping對到不同的訓練identity順序。
+本輪已另用同一helper核對實際artifact與資料，確認SHA一致；此guard不改loss或數值計算。
+111項focused tests再度通過，包括錯誤teacher／label-index拒絕。
+
 精簡的最新結果與best checkpoint入口：
 [`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。
 其中MS1M分類／校準診斷不能當成IJB-C成果；pending experiments要完整跑完才列入best。

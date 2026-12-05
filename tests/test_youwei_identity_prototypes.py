@@ -1,9 +1,11 @@
+import hashlib
+
 import pytest
 import torch
 from torch.nn import functional as F
 
 from youwei_works.identity_prototypes import (
-    FORMAT, build_prototypes, load_prototypes, mapped_labels, prototype_loss,
+    FORMAT, build_prototypes, load_prototypes, mapped_labels, prototype_loss, verify_label_index,
 )
 
 
@@ -56,6 +58,13 @@ def test_prototype_loader_rejects_wrong_teacher_and_keeps_classifier_outside_bac
     assert mapping.tolist() == [0, -1, 1] and metadata['sha256']
     with pytest.raises(ValueError, match='exact floating teacher'):
         load_prototypes(path, 'another', 'cpu')
+    label_index = tmp_path/'labels.npz'
+    label_index.write_bytes(b'original training identity order')
+    provenance = dict(training_labels_sha256=hashlib.sha256(label_index.read_bytes()).hexdigest())
+    verify_label_index(provenance, label_index)
+    label_index.write_bytes(b'reordered training identities')
+    with pytest.raises(ValueError, match='another training label index'):
+        verify_label_index(provenance, label_index)
 
 
 def test_supervised_update_exports_only_the_same_dyadic_backbone():

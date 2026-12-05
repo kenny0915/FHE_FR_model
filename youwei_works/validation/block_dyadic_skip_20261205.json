@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "recorded_at_utc": "2026-12-05T11:39:39.490202+00:00",
+  "recorded_at_utc": "2026-12-05T11:45:19.826206+00:00",
   "objective": {
     "minimum_tar_percent": 96.0,
     "requested_far": 0.0001,
@@ -18098,5 +18098,10 @@
         "training_extra_skip_dw_bits": 0
       }
     }
-  ]
+  ],
+  "training_label_index_external_audit": {
+    "verified": true,
+    "sha256": "bce15f123a1cf6ebe62edeb0279a359c7836308d1aa3b5ae048b622376d30135",
+    "meaning": "actual training prototype class mapping and dataset label-index file match; input guard added after active jobs imported130ff8b; no numerical changes"
+  }
 }
