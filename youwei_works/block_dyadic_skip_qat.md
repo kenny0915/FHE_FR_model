@@ -249,3 +249,27 @@ SHA256 `010c77df0c2357a44b3c74e1e1cc2bf8b14ac257022ef762613d85bf4ddbbd4c`。
 降低feature weight的兩臂為974345（不加新增強）與974346（lowres／photo各5%），
 各3000updates、LR3e-6、seed88、固定3-bit scalar、CALIBRATE=0，從同一份QAT3 final出發。
 974346在974302結束後才啟動，dependency僅維持最多16GPU，並不使用metric模型作init。
+
+兩臂均完成：974345 TAR95.73042900240323%、10張異常／14個nonfinite views；974346為
+**95.74065551976274%**、10張異常／17個nonfinite views。兩者51904512個CUDA整數係數
+核對通過。最新最佳模型是`work_dirs/youwei_block_dyadic_qat3_augrefine_001/student_final.pt`，
+SHA256 `28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d`；仍未達96%。
+
+## 訓練時的身分監督
+
+`identity_prototypes.py`從MS1M訓練圖的original floating teacher embeddings建立固定分類中心。
+同一張圖的原圖／flip先fuse並L2-normalize，再依訓練identity取平均並normalize；至少兩張
+不同來源圖的identity才保留。重用65536＋65536的兩份訓練cache，這次兩份都作prototype
+fit，原FC校準holdout不再是此loss的獨立validation；不使用任何IJB-C影像或標籤。
+
+訓練加上固定prototype的CosFace cross-entropy：embedding與中心作cosine，正類扣固定
+margin0.2、logit scale32。只有具有中心的訓練identity納入此項loss；其餘影像仍作原本的
+teacher distillation。DDP依global known-source count正規化loss，某rank沒有已知identity時
+也可安全完成backward。新增loss／normalization／softmax全部只在訓練，不在encrypted
+forward。Prototypes不註冊為student module、parameter或buffer，也不放進inference state_dict。
+模型只保留prototypes的來源與SHA metadata；DW次數、scalar grid與28-bit預算不變。
+
+111項focused tests通過，涵蓋prototype identity均值、排除singleton、錯誤teacher拒絕、
+unknown labels、prototypes凍結、跨rank masked loss梯度與global mean相同，並驗證實際
+supervised optimizer update後仍只匯出原有dyadic backbone。先在GPU server跑真資料2-step
+DDP smoke與五組驗證，確認後再比較兩個預先指定的classification loss weights。

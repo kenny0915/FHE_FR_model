@@ -1,6 +1,6 @@
 {
   "date": "2026-12-05",
-  "recorded_at_utc": "2026-12-05T11:01:44.196038+00:00",
+  "recorded_at_utc": "2026-12-05T11:24:21.678688+00:00",
   "objective": {
     "minimum_tar_percent": 96.0,
     "requested_far": 0.0001,
@@ -6647,7 +6647,7 @@
     }
   ],
   "tests": {
-    "focused_passed": 106,
+    "focused_passed": 111,
     "shell_syntax_passed": true,
     "git_diff_check_passed": true,
     "encoder_conformance": {
@@ -6744,7 +6744,7 @@
   },
   "full_ijbc_policy": "zero entire invalid source contribution; retain every source, template, pair and media denominator; raw TAR null if any invalid source; report diagnostic TAR separately",
   "target_achieved": false,
-  "scope": "best completed single-DW block-dyadic QAT is original-teacher head-aligned3/17/6/2 TAR95.72020248504371 with10invalid sources; metric candidate95.6281638288081 rejected; goal96not achieved; embedding-focused plain and mildly augmented QAT refinements running; ciphertext RNS/BTS not evaluated",
+  "scope": "best completed block-dyadic QAT3/17/6/2 is mildly augmented refinement TAR95.74065551976274,10invalid sources17nonfinite views; goal96not achieved; preparing training-only frozen identity-prototype CosFace supervision, no classifier in inference; ciphertext RNS/BTS not evaluated",
   "pipeline_source_commit": "f26de44",
   "scalar_boundary_audits": [
     {
@@ -15574,7 +15574,7 @@
       "dependency": null,
       "dependency_reason": null,
       "submitted_at_utc": "2026-12-05T10:54:14.300423+00:00",
-      "state_at_recording": "RUNNING",
+      "state_at_recording": "COMPLETED",
       "training_config": {
         "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
         "stage": "qat",
@@ -15624,44 +15624,982 @@
         "coordinate_scaled_optimizer": true
       },
       "latest_logged_metrics": {
-        "loss": 0.027687560999765992,
-        "feature_loss": 0.03228233382105827,
-        "cosine_loss": 0.02180329104885459,
-        "nmse": 0.04270152607932687,
-        "grad_norm": 3.397976469401715,
-        "peak": 2.897096186876297,
-        "step": 1500,
+        "loss": 0.022473808377981186,
+        "feature_loss": 0.029580132802948356,
+        "cosine_loss": 0.01757237664423883,
+        "nmse": 0.034224252216517925,
+        "grad_norm": 2.6832574857316485,
+        "peak": 2.8736156821250916,
+        "step": 3000,
         "mix": 1.0,
-        "lr": 1.6514137164357302e-06,
+        "lr": 3.000007402202624e-07,
         "skip_transition": 1.0,
         "skip_transition_holds": 0,
         "block_relative_error": [
-          0.003016469127032906,
-          0.008632224169559777,
-          0.014335791813209653,
-          0.014122701599262655,
-          0.01400786463636905,
-          0.0130502242827788,
-          0.013458499102853239,
-          0.016730759060010314,
-          0.018990072887390852,
-          0.018426363356411457,
-          0.0169668379239738,
-          0.022884410107508302,
-          0.024181544315069914,
-          0.023956642020493746,
-          0.02648960566148162,
-          0.0314357525203377,
-          0.03624360403046012,
-          0.03921449929475784,
-          0.043472453486174345,
-          0.047395756002515554,
-          0.05383431492373347,
-          0.06487321201711893,
-          0.08295309077948332,
-          0.1261033434420824
+          0.0031452983675990254,
+          0.008611112483777106,
+          0.014195980736985803,
+          0.013026737957261503,
+          0.012558628106489778,
+          0.01167519181035459,
+          0.01214184972923249,
+          0.01514997927006334,
+          0.01788786775432527,
+          0.017832001205533743,
+          0.01645612227730453,
+          0.022823163541033864,
+          0.024153566220775247,
+          0.023096129298210144,
+          0.025043179281055927,
+          0.0292735043913126,
+          0.03318253764882684,
+          0.03514647390693426,
+          0.03877938399091363,
+          0.04212379269301891,
+          0.04755387548357248,
+          0.05851733032613993,
+          0.074830686673522,
+          0.11271876469254494
         ],
         "training_extra_skip_dw_bits": 0
+      },
+      "training_status": {
+        "target_achieved": false,
+        "steps": 3000,
+        "skipped_teacher_batches": 6,
+        "skip_transition": 1.0,
+        "skip_transition_holds": 0,
+        "skipped_student_batches": 16,
+        "skipped_gradient_batches": 0,
+        "best_worst_accuracy_gap": null
+      },
+      "full_ijbc_result": {
+        "target_achieved": false,
+        "checks": {
+          "complete_full_ijbc": true,
+          "qat_enabled": true,
+          "invalid_sources_within_allowance": true,
+          "nonfinite_sources_within_allowance": true,
+          "no_zero_templates": true,
+          "tar_at_least_target": false,
+          "actual_far_within_target": true,
+          "four_factor_shared_scale_budget": true,
+          "serial_weighted_sum_dw_scales_match_budget": true,
+          "scheme3_residual_cutpoints": true,
+          "two_shared_dyadic_scalars_per_block": true
+        },
+        "minimum_tar_percent": 96.0,
+        "requested_far": 0.0001,
+        "required_weight_scale_bits": 28,
+        "require_qat": true,
+        "require_unweighted_skip": false,
+        "maximum_invalid_sources_inclusive": 49,
+        "tar_percent": 95.73042900240323,
+        "actual_far": 9.994288612547199e-05,
+        "invalid_sources": 10,
+        "nonfinite_augmented_embeddings": 14,
+        "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+        "checkpoint_sha256": "9b0bac7c2af3f0ecbcc1dc6da1610a556adf08bd2369c74ee860b6a2786b18d0"
+      },
+      "integer_verification": {
+        "passed": true,
+        "coefficients_checked": 51904512,
+        "layers": {
+          "blocks.0.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 7
+          },
+          "blocks.0.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 0
+          },
+          "blocks.0.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 84
+          },
+          "blocks.0.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 41
+          },
+          "blocks.0.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 22
+          },
+          "blocks.1.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.1.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.1.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 110
+          },
+          "blocks.1.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 9
+          },
+          "blocks.1.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 129
+          },
+          "blocks.2.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 11
+          },
+          "blocks.2.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 4
+          },
+          "blocks.2.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 109
+          },
+          "blocks.2.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.2.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 88
+          },
+          "blocks.3.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.3.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.3.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 147
+          },
+          "blocks.3.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.3.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 109
+          },
+          "blocks.4.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.4.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.4.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 213
+          },
+          "blocks.4.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 33
+          },
+          "blocks.4.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 57
+          },
+          "blocks.5.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.5.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.5.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 101
+          },
+          "blocks.5.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 75
+          },
+          "blocks.5.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 131
+          },
+          "blocks.6.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.6.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.6.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 194
+          },
+          "blocks.6.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 39
+          },
+          "blocks.6.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 81
+          },
+          "blocks.7.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.7.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.7.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 89
+          },
+          "blocks.7.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 74
+          },
+          "blocks.7.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 137
+          },
+          "blocks.8.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.8.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.8.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 79
+          },
+          "blocks.8.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 36
+          },
+          "blocks.8.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 183
+          },
+          "blocks.9.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.9.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.9.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 81
+          },
+          "blocks.9.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 34
+          },
+          "blocks.9.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 221
+          },
+          "blocks.10.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.10.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.10.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 68
+          },
+          "blocks.10.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 33
+          },
+          "blocks.10.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 180
+          },
+          "blocks.11.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.11.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.11.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 195
+          },
+          "blocks.11.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 17
+          },
+          "blocks.11.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 109
+          },
+          "blocks.12.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.12.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.12.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 88
+          },
+          "blocks.12.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 34
+          },
+          "blocks.12.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 195
+          },
+          "blocks.13.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.13.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.13.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 103
+          },
+          "blocks.13.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 32
+          },
+          "blocks.13.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 220
+          },
+          "blocks.14.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.14.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.14.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 181
+          },
+          "blocks.14.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 38
+          },
+          "blocks.14.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 53
+          },
+          "blocks.15.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.15.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.15.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 133
+          },
+          "blocks.15.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 29
+          },
+          "blocks.15.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 57
+          },
+          "blocks.16.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.16.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.16.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 129
+          },
+          "blocks.16.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 31
+          },
+          "blocks.16.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 55
+          },
+          "blocks.17.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.17.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.17.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 130
+          },
+          "blocks.17.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 23
+          },
+          "blocks.17.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 62
+          },
+          "blocks.18.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.18.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.18.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 104
+          },
+          "blocks.18.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.18.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 69
+          },
+          "blocks.19.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.19.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.19.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 88
+          },
+          "blocks.19.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.19.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 110
+          },
+          "blocks.20.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.20.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.20.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 68
+          },
+          "blocks.20.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 42
+          },
+          "blocks.20.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 85
+          },
+          "blocks.21.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.21.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.21.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 49
+          },
+          "blocks.21.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 29
+          },
+          "blocks.21.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 97
+          },
+          "blocks.22.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.22.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.22.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 42
+          },
+          "blocks.22.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.22.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 114
+          },
+          "blocks.23.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.23.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.23.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 33
+          },
+          "blocks.23.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.23.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 61
+          }
+        },
+        "exact_dyadic_skip_masks": {
+          "blocks.0.skip.s0": {
+            "numerator": 7,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.0.skip.s1": {
+            "numerator": 0,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.1.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.1.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.2.skip.s0": {
+            "numerator": 11,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.2.skip.s1": {
+            "numerator": -4,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.3.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.3.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.4.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.4.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.5.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.5.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.6.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.6.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.7.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.7.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.8.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.8.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.9.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.9.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.10.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.10.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.11.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.11.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.12.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.12.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.13.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.13.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.14.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.14.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.15.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.15.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.16.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.16.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.17.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.17.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.18.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.18.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.19.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.19.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.20.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.20.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.21.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.21.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.22.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.22.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.23.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.23.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          }
+        },
+        "runtime_device": "cuda:0",
+        "payload_folding_device": "cuda:0",
+        "checkpoint_sha256": "9b0bac7c2af3f0ecbcc1dc6da1610a556adf08bd2369c74ee860b6a2786b18d0",
+        "coefficients_sha256": "db825dbf0ccbe0acfc2828b64fe959d81d467ea41b19fcd54ccf5c0b9f9c3b03"
       }
     },
     {
@@ -15689,7 +16627,7 @@
       "dependency": "afterany:974302",
       "dependency_reason": "resource ordering only; independent source checkpoint",
       "submitted_at_utc": "2026-12-05T10:54:14.935061+00:00",
-      "state_at_recording": "RUNNING",
+      "state_at_recording": "COMPLETED",
       "training_config": {
         "teacher": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
         "stage": "qat",
@@ -15739,44 +16677,982 @@
         "coordinate_scaled_optimizer": true
       },
       "latest_logged_metrics": {
-        "loss": 0.029838898219168186,
-        "feature_loss": 0.0326994932256639,
-        "cosine_loss": 0.02359916130080819,
-        "nmse": 0.0460476097650826,
-        "grad_norm": 3.62807157119134,
-        "peak": 2.648936003446579,
-        "step": 650,
+        "loss": 0.022535473573952913,
+        "feature_loss": 0.029425598680973053,
+        "cosine_loss": 0.017634036019444466,
+        "nmse": 0.0343015743419528,
+        "grad_norm": 2.744242453247537,
+        "peak": 2.9373163878917694,
+        "step": 3000,
         "mix": 1.0,
-        "lr": 2.70003615328789e-06,
+        "lr": 3.000007402202624e-07,
         "skip_transition": 1.0,
         "skip_transition_holds": 0,
         "block_relative_error": [
-          0.0028962375363335013,
-          0.008026814844924957,
-          0.012950475444085896,
-          0.012908993288874626,
-          0.013208265416324139,
-          0.01182704756502062,
-          0.013048622757196426,
-          0.01631527883000672,
-          0.01966985152103007,
-          0.019522358430549502,
-          0.01761965430341661,
-          0.02309527131728828,
-          0.02424547914415598,
-          0.02408458013087511,
-          0.026523052249103785,
-          0.03148462064564228,
-          0.03701725509017706,
-          0.040348611772060394,
-          0.045454385224729776,
-          0.050338112749159336,
-          0.05601962888613343,
-          0.06657300516963005,
-          0.08276291470974684,
-          0.12884731218218803
+          0.003228952002245933,
+          0.008698494173586369,
+          0.014178404002450407,
+          0.013012047624215484,
+          0.01253579929471016,
+          0.011018651770427823,
+          0.011694557033479214,
+          0.01480741088744253,
+          0.01761674415320158,
+          0.01666763285174966,
+          0.01566854922566563,
+          0.02284333319403231,
+          0.023531296057626605,
+          0.023013369645923376,
+          0.025312346406280994,
+          0.030188531847670674,
+          0.03444578545168042,
+          0.03675236040726304,
+          0.03954153507947922,
+          0.04233298450708389,
+          0.047382233664393425,
+          0.05749389762058854,
+          0.07358795870095491,
+          0.11066147778183222
         ],
         "training_extra_skip_dw_bits": 0
+      },
+      "training_status": {
+        "target_achieved": false,
+        "steps": 3000,
+        "skipped_teacher_batches": 6,
+        "skip_transition": 1.0,
+        "skip_transition_holds": 0,
+        "skipped_student_batches": 16,
+        "skipped_gradient_batches": 0,
+        "best_worst_accuracy_gap": -0.004857142857143004
+      },
+      "full_ijbc_result": {
+        "target_achieved": false,
+        "checks": {
+          "complete_full_ijbc": true,
+          "qat_enabled": true,
+          "invalid_sources_within_allowance": true,
+          "nonfinite_sources_within_allowance": true,
+          "no_zero_templates": true,
+          "tar_at_least_target": false,
+          "actual_far_within_target": true,
+          "four_factor_shared_scale_budget": true,
+          "serial_weighted_sum_dw_scales_match_budget": true,
+          "scheme3_residual_cutpoints": true,
+          "two_shared_dyadic_scalars_per_block": true
+        },
+        "minimum_tar_percent": 96.0,
+        "requested_far": 0.0001,
+        "required_weight_scale_bits": 28,
+        "require_qat": true,
+        "require_unweighted_skip": false,
+        "maximum_invalid_sources_inclusive": 49,
+        "tar_percent": 95.74065551976274,
+        "actual_far": 9.994288612547199e-05,
+        "invalid_sources": 10,
+        "nonfinite_augmented_embeddings": 17,
+        "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+        "checkpoint_sha256": "28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d"
+      },
+      "integer_verification": {
+        "passed": true,
+        "coefficients_checked": 51904512,
+        "layers": {
+          "blocks.0.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 7
+          },
+          "blocks.0.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 0
+          },
+          "blocks.0.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 84
+          },
+          "blocks.0.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 41
+          },
+          "blocks.0.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 22
+          },
+          "blocks.1.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.1.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.1.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 110
+          },
+          "blocks.1.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 9
+          },
+          "blocks.1.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 129
+          },
+          "blocks.2.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 11
+          },
+          "blocks.2.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 4
+          },
+          "blocks.2.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 109
+          },
+          "blocks.2.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.2.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 88
+          },
+          "blocks.3.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.3.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.3.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 147
+          },
+          "blocks.3.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.3.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 109
+          },
+          "blocks.4.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.4.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.4.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 213
+          },
+          "blocks.4.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 33
+          },
+          "blocks.4.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 57
+          },
+          "blocks.5.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.5.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.5.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 101
+          },
+          "blocks.5.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 75
+          },
+          "blocks.5.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 131
+          },
+          "blocks.6.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.6.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.6.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 194
+          },
+          "blocks.6.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 39
+          },
+          "blocks.6.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 81
+          },
+          "blocks.7.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.7.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.7.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 89
+          },
+          "blocks.7.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 74
+          },
+          "blocks.7.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 138
+          },
+          "blocks.8.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.8.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.8.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 79
+          },
+          "blocks.8.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 36
+          },
+          "blocks.8.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 183
+          },
+          "blocks.9.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.9.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.9.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 81
+          },
+          "blocks.9.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 34
+          },
+          "blocks.9.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 221
+          },
+          "blocks.10.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 9
+          },
+          "blocks.10.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.10.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 68
+          },
+          "blocks.10.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 33
+          },
+          "blocks.10.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 180
+          },
+          "blocks.11.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.11.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 2
+          },
+          "blocks.11.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 195
+          },
+          "blocks.11.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 17
+          },
+          "blocks.11.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 109
+          },
+          "blocks.12.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.12.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.12.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 88
+          },
+          "blocks.12.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 34
+          },
+          "blocks.12.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 195
+          },
+          "blocks.13.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.13.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.13.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 103
+          },
+          "blocks.13.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 32
+          },
+          "blocks.13.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 220
+          },
+          "blocks.14.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.14.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.14.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 181
+          },
+          "blocks.14.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 38
+          },
+          "blocks.14.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 53
+          },
+          "blocks.15.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.15.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.15.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 133
+          },
+          "blocks.15.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 29
+          },
+          "blocks.15.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 57
+          },
+          "blocks.16.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.16.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.16.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 129
+          },
+          "blocks.16.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 31
+          },
+          "blocks.16.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 55
+          },
+          "blocks.17.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.17.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.17.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 130
+          },
+          "blocks.17.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 23
+          },
+          "blocks.17.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 62
+          },
+          "blocks.18.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.18.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.18.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 104
+          },
+          "blocks.18.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.18.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 69
+          },
+          "blocks.19.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.19.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.19.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 88
+          },
+          "blocks.19.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.19.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 110
+          },
+          "blocks.20.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.20.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.20.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 68
+          },
+          "blocks.20.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 42
+          },
+          "blocks.20.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 86
+          },
+          "blocks.21.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.21.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.21.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 49
+          },
+          "blocks.21.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 29
+          },
+          "blocks.21.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 97
+          },
+          "blocks.22.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.22.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.22.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 42
+          },
+          "blocks.22.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 24
+          },
+          "blocks.22.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 114
+          },
+          "blocks.23.skip.s0": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 8
+          },
+          "blocks.23.skip.s1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 8,
+            "max_abs_integer": 1
+          },
+          "blocks.23.dw": {
+            "runtime_weight_difference": 0.0,
+            "scale": 131072,
+            "max_abs_integer": 33
+          },
+          "blocks.23.pw1": {
+            "runtime_weight_difference": 0.0,
+            "scale": 64,
+            "max_abs_integer": 47
+          },
+          "blocks.23.pw2": {
+            "runtime_weight_difference": 0.0,
+            "scale": 4,
+            "max_abs_integer": 61
+          }
+        },
+        "exact_dyadic_skip_masks": {
+          "blocks.0.skip.s0": {
+            "numerator": 7,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.0.skip.s1": {
+            "numerator": 0,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.1.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.1.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.2.skip.s0": {
+            "numerator": 11,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.2.skip.s1": {
+            "numerator": -4,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.3.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.3.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.4.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.4.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.5.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.5.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.6.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.6.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.7.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.7.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.8.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.8.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.9.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.9.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.10.skip.s0": {
+            "numerator": 9,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.10.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.11.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.11.skip.s1": {
+            "numerator": -2,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.12.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.12.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.13.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.13.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.14.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.14.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.15.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.15.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.16.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.16.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.17.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.17.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.18.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.18.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.19.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.19.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.20.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.20.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.21.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.21.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.22.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.22.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.23.skip.s0": {
+            "numerator": 8,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          },
+          "blocks.23.skip.s1": {
+            "numerator": -1,
+            "scale": 8,
+            "nonzero_off_dc": 0,
+            "encoding_error": 0.0
+          }
+        },
+        "runtime_device": "cuda:0",
+        "payload_folding_device": "cuda:0",
+        "checkpoint_sha256": "28af78f9587f170465a85d26f50b2ce932ea1ac37fae04afcfa8f8987cf7550d",
+        "coefficients_sha256": "f327c7567359862028099defe80f1a9e8e9c2eee30efb0063c4824720238f479"
       }
     }
   ]

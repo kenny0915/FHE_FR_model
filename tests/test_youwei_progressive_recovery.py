@@ -95,6 +95,14 @@ def test_continuation_can_start_pure_student_without_five_set_early_stop(tmp_pat
     args = arguments()
     assert args.initial_mix == 1 and args.no_early_stop and args.embedding_weight == 1
     assert args.screen_student_batches
+    assert args.identity_prototypes is None and args.prototype_weight == 0
+    monkeypatch.setattr(sys, 'argv', argv+['--identity-prototypes', 'prototypes.pt', '--prototype-weight', '.02'])
+    assert arguments().prototype_weight == .02
+    for flags in (['--identity-prototypes', 'prototypes.pt'], ['--prototype-weight', '.02'],
+                  ['--prototype-scale', '0'], ['--prototype-margin', '1'], ['--prototype-weight', 'nan']):
+        monkeypatch.setattr(sys, 'argv', argv+flags)
+        with pytest.raises(SystemExit):
+            arguments()
     assert args.lowres_prob == args.photo_prob == 0
     monkeypatch.setattr(sys, 'argv', argv+['--lowres-prob', '.05', '--photo-prob', '.05'])
     augmented = arguments()

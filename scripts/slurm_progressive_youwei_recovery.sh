@@ -38,6 +38,10 @@ fi
 if [[ "${TRAIN_HEAD:-0}" == 1 ]]; then
     extra+=(--train-head)
 fi
+if [[ -n "${IDENTITY_PROTOTYPES:-}" ]]; then
+    extra+=(--identity-prototypes "$IDENTITY_PROTOTYPES" --prototype-weight "${PROTOTYPE_WEIGHT:?}"
+            --prototype-margin "${PROTOTYPE_MARGIN:-0.2}" --prototype-scale "${PROTOTYPE_SCALE:-32}")
+fi
 if [[ "${COORDINATE_GRAD_CLIP:-0}" == 1 ]]; then
     extra+=(--coordinate-grad-clip)
 fi

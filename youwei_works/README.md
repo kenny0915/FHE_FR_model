@@ -791,3 +791,6 @@ QAT；包含CUDA整數驗證及完整IJB-C。設定、實作與驗收說明見
 後續original-teacher head對齊提高至**95.7202%**、異常計數不變；訓練標籤metric版本
 反而降至95.6282%，不採用。低feature weight與輕微影像增強的兩臂微調974345/974346進行中。
 另備有MS1M訓練身分標籤的既有FC metric校準，仍須獨立IJB-C確認；目前106項測試通過。
+兩組追加微調已完成：無新增強95.7304%；lowres／photo各5%為**95.7407%**，
+後者10張異常來源／17個nonfinite views，為目前最佳但未達96%。下一輪加入訓練時的
+frozen identity-prototype CosFace loss；分類器不進inference backbone。111項focused tests通過。

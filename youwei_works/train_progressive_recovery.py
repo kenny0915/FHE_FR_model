@@ -21,6 +21,7 @@ from youwei_works.progressive_recovery import ProgressiveStudent, teacher_featur
 from youwei_works.evaluate_verification import BinPairs, evaluate
 from youwei_works.quant_equalization import optimizer_groups, clip_coordinate_grad_norm_
 from youwei_works.train_cyclic_qat import atomic_save, cpu_state
+from youwei_works.identity_prototypes import load_prototypes, mapped_labels, prototype_loss
 
 
 def distillation_loss(output, target, layer_losses, feature_weight, embedding_weight, nmse_weight=.1):
@@ -53,6 +54,10 @@ def arguments():
     p.add_argument('--embedding-weight', type=float, default=.1)
     p.add_argument('--nmse-weight', type=float, default=.1,
                    help='normalized raw embedding MSE inside the embedding loss; controls norm matching too')
+    p.add_argument('--identity-prototypes', type=Path, help='external frozen training-only identity prototypes')
+    p.add_argument('--prototype-weight', type=float, default=0.)
+    p.add_argument('--prototype-margin', type=float, default=.2, help='training-only additive cosine margin')
+    p.add_argument('--prototype-scale', type=float, default=32.)
     p.add_argument('--eval-every', type=int, default=1000)
     p.add_argument('--tolerance', type=float, default=.005)
     p.add_argument('--no-early-stop', action='store_true',
@@ -101,6 +106,12 @@ def arguments():
         p.error('initial mixing fraction must be in [0,1]')
     if any(not math.isfinite(v) or not 0 <= v <= 1 for v in (a.lowres_prob, a.photo_prob)):
         p.error('training augmentation probabilities must be finite and in [0,1]')
+    if (not math.isfinite(a.prototype_weight) or a.prototype_weight < 0
+            or not math.isfinite(a.prototype_margin) or not 0 <= a.prototype_margin < 1
+            or not math.isfinite(a.prototype_scale) or a.prototype_scale <= 0):
+        p.error('invalid prototype loss weight, margin or scale')
+    if (a.identity_prototypes is not None) != (a.prototype_weight > 0):
+        p.error('prototype supervision requires both a prototype file and a positive loss weight')
     if a.skip_unsafe_gradients and not a.coordinate_grad_clip:
         p.error('unsafe-gradient skipping requires coordinate gradient clipping')
     if a.stage == 'qat' and a.encoder_evidence is None:
@@ -200,6 +211,12 @@ def main():
             if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
                 raise ValueError(f'encoder evidence must cover the deployed scale bits {sorted(required_scales)}')
     student.to(device).train()
+    prototypes, class_map, prototype_metadata = None, None, None
+    if a.identity_prototypes is not None:
+        prototypes, class_map, prototype_metadata = load_prototypes(
+            a.identity_prototypes, hashlib.sha256(a.teacher.read_bytes()).hexdigest(), device)
+        if prototypes.shape[1] != student.fc.out_features:
+            raise ValueError('prototype embedding dimension differs from the student')
     if a.freeze_dyadic_skips:
         student.freeze_skip_scalars()
     skip_anchors = None
@@ -250,6 +267,7 @@ def main():
                      'encoder_verified': encoder_evidence is not None,
                      'encoder_evidence': encoder_evidence,
                      'equalization': equalization,
+                     'prototype_supervision': prototype_metadata,
                      'teacher_checkpoint': str(a.teacher), 'teacher_input_fraction_at_training': 1-previous_mix,
                      'skip_transition_at_training': previous_skip_mix,
                      'pure_student_evaluation': evaluation, 'config': config}, path)
@@ -257,7 +275,7 @@ def main():
     try:
         while step < a.steps and not completed:
             sampler.set_epoch(epoch)
-            for images, _ in loader:
+            for images, labels in loader:
                 extra_bits = 0
                 if serial_weighted_sum:
                     warm_steps = a.weighted_sum_warm_steps
@@ -265,6 +283,13 @@ def main():
                         extra_bits = math.ceil(a.weighted_sum_extra_bits*(warm_steps-step)/warm_steps)
                     student.set_training_extra_bits(extra_bits)
                 images = images.to(device, non_blocking=True).flip(1)
+                prototype_targets, prototype_count = None, 0
+                if prototypes is not None:
+                    prototype_targets = mapped_labels(labels.to(device, non_blocking=True), class_map)
+                    known_count = (prototype_targets >= 0).sum()
+                    if world > 1:
+                        dist.all_reduce(known_count)
+                    prototype_count = int(known_count)
                 target, states = teacher_features(teacher, images)
                 teacher_ok = torch.stack([torch.isfinite(target).all(),
                                           *[torch.isfinite(value).all() for value in states]]).all().int()
@@ -289,6 +314,10 @@ def main():
                         probe_output, probe_layers, probe_peaks = recovery(images, states, mix, skip_mix)
                         probe_loss = distillation_loss(probe_output, target, probe_layers,
                                                        a.feature_weight, a.embedding_weight, a.nmse_weight)[0]
+                        if prototypes is not None:
+                            probe_loss += a.prototype_weight*prototype_loss(
+                                probe_output, prototype_targets, prototypes, a.prototype_margin,
+                                a.prototype_scale, prototype_count, world)
                         probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
                     if world > 1:
                         dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
@@ -298,6 +327,10 @@ def main():
                             probe_output, probe_layers, probe_peaks = recovery(images, states, mix, skip_mix)
                             probe_loss = distillation_loss(probe_output, target, probe_layers,
                                                            a.feature_weight, a.embedding_weight, a.nmse_weight)[0]
+                            if prototypes is not None:
+                                probe_loss += a.prototype_weight*prototype_loss(
+                                    probe_output, prototype_targets, prototypes, a.prototype_margin,
+                                    a.prototype_scale, prototype_count, world)
                             probe_ok = (torch.isfinite(probe_loss) & torch.isfinite(probe_peaks).all()).int()
                         if world > 1:
                             dist.all_reduce(probe_ok, op=dist.ReduceOp.MIN)
@@ -316,6 +349,12 @@ def main():
                 output, layer_losses, peaks = parallel(images, states, mix, skip_mix)
                 loss, cosine, nmse = distillation_loss(output, target, layer_losses,
                                                       a.feature_weight, a.embedding_weight, a.nmse_weight)
+                classification = output.new_zeros(())
+                if prototypes is not None:
+                    classification = prototype_loss(output, prototype_targets, prototypes,
+                                                    a.prototype_margin, a.prototype_scale,
+                                                    prototype_count, world)
+                    loss = loss+a.prototype_weight*classification
                 finite = torch.stack([torch.isfinite(loss), torch.isfinite(peaks).all()]).all().int()
                 if world > 1:
                     dist.all_reduce(finite, op=dist.ReduceOp.MIN)
@@ -354,18 +393,21 @@ def main():
                 previous_mix = mix
                 previous_skip_mix = skip_mix
                 if step == 1 or step % 50 == 0:
-                    metrics = torch.cat([torch.stack([loss.detach(), layer_losses.mean().detach(), cosine.detach(),
-                                                     nmse.detach(), grad.detach(), peaks.max()]),
-                                         layer_losses.detach()])
+                    names_metrics = ('loss', 'feature_loss', 'cosine_loss', 'nmse', 'grad_norm', 'peak')
+                    values_metrics = [loss.detach(), layer_losses.mean().detach(), cosine.detach(),
+                                      nmse.detach(), grad.detach(), peaks.max()]
+                    if prototypes is not None:
+                        names_metrics += ('prototype_loss', 'prototype_known_fraction')
+                        values_metrics += [classification.detach(), (prototype_targets >= 0).float().mean()]
+                    metrics = torch.cat([torch.stack(values_metrics), layer_losses.detach()])
                     if world > 1:
                         dist.all_reduce(metrics)
                         metrics /= world
                     if rank == 0:
-                        row = dict(zip(('loss', 'feature_loss', 'cosine_loss', 'nmse', 'grad_norm', 'peak'),
-                                       metrics[:6].cpu().tolist()))
+                        row = dict(zip(names_metrics, metrics[:len(names_metrics)].cpu().tolist()))
                         row.update(step=step, mix=mix, lr=optimizer.param_groups[0]['lr'])
                         row.update(skip_transition=skip_mix, skip_transition_holds=skip_transition_holds)
-                        row['block_relative_error'] = metrics[6:].cpu().tolist()
+                        row['block_relative_error'] = metrics[len(names_metrics):].cpu().tolist()
                         if serial_weighted_sum:
                             row['training_extra_skip_dw_bits'] = extra_bits
                         print(json.dumps(row), flush=True)
