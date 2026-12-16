@@ -1,6 +1,6 @@
 {
-  "recorded_at_utc": "2026-12-16T06:53:38.619562+00:00",
-  "source_commit": "a7931b9",
+  "recorded_at_utc": "2026-12-16T06:59:11.940159+00:00",
+  "source_commit": "ece8033",
   "goal": {
     "tar_percent": 96,
     "far": 0.0001,
@@ -54,12 +54,13 @@
     "full_focused_suite_passed": 127,
     "subsequent_focused_rerun_passed": 38,
     "additional_gate_tests": 2,
-    "unique_tests_passed": 129
+    "unique_tests_passed": 129,
+    "normalization_and_integration_rerun_passed": 48
   },
   "target_achieved": false,
   "jobs": [
     {
-      "job": 1050713,
+      "job": 1050730,
       "name": "youwei32-oneDW",
       "config": {
         "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
@@ -83,16 +84,16 @@
         "NCCL_IB_DISABLE": "1",
         "NCCL_NET": "Socket",
         "NCCL_SOCKET_IFNAME": "lo",
-        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002",
         "FOLDED_DW": "0"
       },
       "dependency": null,
-      "state": "RUNNING",
+      "state": "RUNNING fullQAT",
       "folded_dw": false,
-      "node": "25a-hgpn114"
+      "node": "25a-hgpn025"
     },
     {
-      "job": 1050714,
+      "job": 1050731,
       "name": "youwei32-fold-if-low",
       "config": {
         "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
@@ -116,82 +117,542 @@
         "NCCL_IB_DISABLE": "1",
         "NCCL_NET": "Socket",
         "NCCL_SOCKET_IFNAME": "lo",
-        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_001",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_002",
         "FOLDED_DW": "1",
-        "PARENT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001"
+        "PARENT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002"
       },
-      "dependency": "afterok:1050713",
+      "dependency": "afterok:1050730",
       "state": "PENDING Dependency",
       "folded_dw": true,
       "fallback_condition": "complete parent IJB-C TAR<96; matching target and checkpoint hash; otherwise skip"
     }
   ],
-  "phase": "single-DW GPU initialization complete; real2-update8-rank smoke running; no newIJB-C result",
-  "single_dw_initialization": {
-    "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
-    "encoding_policy": {
-      "skip_bits": 8,
-      "dw_bits": 16,
-      "pw1_bits": 6,
-      "pw2_bits": 2,
-      "bias_bits": 32,
-      "folded_dw": false
-    },
-    "initial_coordinate_rebase": {
-      "source_budget": {
-        "pw2_bits": 6,
+  "previous_attempts": [
+    {
+      "recorded_at_utc": "2026-12-16T06:53:38.619562+00:00",
+      "source_commit": "a7931b9",
+      "goal": {
+        "tar_percent": 96,
+        "far": 0.0001,
+        "max_invalid_sources": 49,
+        "weight_scale_bits": 32
+      },
+      "source_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+      "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+      "source_tar_percent": 96.03722452318863,
+      "source_invalid_sources": 7,
+      "encoding_policy": {
+        "skip_bits": 8,
         "dw_bits": 16,
-        "pw1_bits": 10,
-        "total_bits": 32
-      },
-      "destination_budget": {
-        "pw2_bits": 2,
-        "dw_bits": 20,
         "pw1_bits": 6,
-        "total_bits": 28
+        "pw2_bits": 2,
+        "bias_bits": 32
       },
-      "dw_gain": 0.0625,
-      "gate_gain": 1.0,
-      "pw1_weight_gain": 16.0,
-      "pw2_weight_gain": 16.0,
-      "bilinear_weight_scale_bits": 48,
-      "additional_training_steps": 0,
-      "scope": "weight-encoding lattice identity; no ciphertext execution"
-    },
-    "floating_embedding_max_difference": 0.0,
-    "before": {
-      "images": 128,
-      "invalid_images": 0,
-      "mean_cosine_to_teacher_on_valid": 0.4738176707523655
-    },
-    "fit_after": {
-      "images": 64,
-      "invalid_images": 0,
-      "mean_cosine_to_teacher_on_valid": 0.6426245213204719
-    },
-    "holdout_after": {
-      "images": 64,
-      "invalid_images": 0,
-      "mean_cosine_to_teacher_on_valid": 0.6402906876411205
-    },
-    "encoding_scope": {
-      "covered": [
-        "trunk.dw",
-        "trunk.pw1",
-        "trunk.pw2",
-        "trunk.s0",
-        "trunk.s1",
-        "trunk.biases"
+      "encoding_scope_not_covered": [
+        "stem/head full-slot masks and biases",
+        "boundary packing masks",
+        "actual ciphertext schedule"
       ],
-      "not_covered": [
-        "stem folded linear masks/bias",
-        "head folded linear masks/bias",
-        "packing/rotation masks in boundary executor",
-        "ciphertext scale alignment/rescale/BTS"
+      "encoder_evidence": {
+        "cases": 288,
+        "coefficient_mismatches": 0,
+        "coefficients_checked": 294912,
+        "library": "Lattigo v6.2.0",
+        "max_slot_roundtrip_error": 45.49112587307454,
+        "nonzero_off_stride": 0,
+        "passed": true,
+        "ring_degree": 65536,
+        "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+        "codec_name": "ckks-pow5-channel-fastest-v1",
+        "codec_source_sha256": "b38bff2e1d69552929b62e4a3289aefa6e8ff39952595c8ff3980dc232a7128f",
+        "tested_scale_bits": [
+          2,
+          6,
+          8,
+          16,
+          24,
+          32
+        ],
+        "tested_slot_gains": [
+          1.0,
+          128.0,
+          8192.0
+        ]
+      },
+      "encoder_evidence_path": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+      "tests": {
+        "full_focused_suite_passed": 127,
+        "subsequent_focused_rerun_passed": 38,
+        "additional_gate_tests": 2,
+        "unique_tests_passed": 129
+      },
+      "target_achieved": false,
+      "jobs": [
+        {
+          "job": 1050713,
+          "name": "youwei32-oneDW",
+          "config": {
+            "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
+            "ADAFACE_REPO": "/work/u8798807/FHE_FR_model/poly_run10/code",
+            "DATA_ROOT": "/work/u8798807/FHE_FR_model",
+            "VAL_ROOT": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+            "SOURCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+            "TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+            "REFERENCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+            "IJBC_ROOT": "/work/u8798807/FHE_FR_model/ijb/IJBC",
+            "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+            "SKIP_BITS": "8",
+            "STEPS": "5000",
+            "LR": ".000005",
+            "SEED": "96",
+            "BATCH": "32",
+            "WORKERS": "8",
+            "NCCL_DEBUG": "INFO",
+            "NCCL_P2P_DISABLE": "1",
+            "NCCL_SHM_DISABLE": "1",
+            "NCCL_IB_DISABLE": "1",
+            "NCCL_NET": "Socket",
+            "NCCL_SOCKET_IFNAME": "lo",
+            "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001",
+            "FOLDED_DW": "0"
+          },
+          "dependency": null,
+          "state": "FAILED1:0 after1m40: finite-unit verification exception; norm overflow handling missing",
+          "folded_dw": false,
+          "node": "25a-hgpn114",
+          "saved_checkpoint": false
+        },
+        {
+          "job": 1050714,
+          "name": "youwei32-fold-if-low",
+          "config": {
+            "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
+            "ADAFACE_REPO": "/work/u8798807/FHE_FR_model/poly_run10/code",
+            "DATA_ROOT": "/work/u8798807/FHE_FR_model",
+            "VAL_ROOT": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+            "SOURCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+            "TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+            "REFERENCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+            "IJBC_ROOT": "/work/u8798807/FHE_FR_model/ijb/IJBC",
+            "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+            "SKIP_BITS": "8",
+            "STEPS": "5000",
+            "LR": ".000005",
+            "SEED": "96",
+            "BATCH": "32",
+            "WORKERS": "8",
+            "NCCL_DEBUG": "INFO",
+            "NCCL_P2P_DISABLE": "1",
+            "NCCL_SHM_DISABLE": "1",
+            "NCCL_IB_DISABLE": "1",
+            "NCCL_NET": "Socket",
+            "NCCL_SOCKET_IFNAME": "lo",
+            "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_001",
+            "FOLDED_DW": "1",
+            "PARENT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001"
+          },
+          "dependency": "afterok:1050713",
+          "state": "CANCELLED automatically due failed dependency; never ran",
+          "folded_dw": true,
+          "fallback_condition": "complete parent IJB-C TAR<96; matching target and checkpoint hash; otherwise skip"
+        }
       ],
-      "bias_message_scale_bits": 32,
-      "bias_message_scale_is_assumption": true
+      "phase": "first attempt failed during2-update smoke verification; no fullQAT or newIJB-C",
+      "single_dw_initialization": {
+        "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+        "encoding_policy": {
+          "skip_bits": 8,
+          "dw_bits": 16,
+          "pw1_bits": 6,
+          "pw2_bits": 2,
+          "bias_bits": 32,
+          "folded_dw": false
+        },
+        "initial_coordinate_rebase": {
+          "source_budget": {
+            "pw2_bits": 6,
+            "dw_bits": 16,
+            "pw1_bits": 10,
+            "total_bits": 32
+          },
+          "destination_budget": {
+            "pw2_bits": 2,
+            "dw_bits": 20,
+            "pw1_bits": 6,
+            "total_bits": 28
+          },
+          "dw_gain": 0.0625,
+          "gate_gain": 1.0,
+          "pw1_weight_gain": 16.0,
+          "pw2_weight_gain": 16.0,
+          "bilinear_weight_scale_bits": 48,
+          "additional_training_steps": 0,
+          "scope": "weight-encoding lattice identity; no ciphertext execution"
+        },
+        "floating_embedding_max_difference": 0.0,
+        "before": {
+          "images": 128,
+          "invalid_images": 0,
+          "mean_cosine_to_teacher_on_valid": 0.4738176707523655
+        },
+        "fit_after": {
+          "images": 64,
+          "invalid_images": 0,
+          "mean_cosine_to_teacher_on_valid": 0.6426245213204719
+        },
+        "holdout_after": {
+          "images": 64,
+          "invalid_images": 0,
+          "mean_cosine_to_teacher_on_valid": 0.6402906876411205
+        },
+        "encoding_scope": {
+          "covered": [
+            "trunk.dw",
+            "trunk.pw1",
+            "trunk.pw2",
+            "trunk.s0",
+            "trunk.s1",
+            "trunk.biases"
+          ],
+          "not_covered": [
+            "stem folded linear masks/bias",
+            "head folded linear masks/bias",
+            "packing/rotation masks in boundary executor",
+            "ciphertext scale alignment/rescale/BTS"
+          ],
+          "bias_message_scale_bits": 32,
+          "bias_message_scale_is_assumption": true
+        },
+        "scope": "128MS1M training fit/holdout images; not IJB-C TAR"
+      }
+    }
+  ],
+  "verification_normalization_fix_commit": "ece8033",
+  "phase": "single-DW smoke passed; full5000-update QAT running; no newIJB-C TAR",
+  "smoke_integration": {
+    "passed": true,
+    "steps": 2,
+    "changed_parameter_tensors": 265,
+    "skip_parameters_updated": true,
+    "parameters_finite": true,
+    "frozen_endpoints_and_bn_unchanged": true,
+    "scope": "integration only, not target accuracy"
+  },
+  "smoke_status": {
+    "target_achieved": false,
+    "steps": 2,
+    "smoke_only": true,
+    "planned_steps": 5000,
+    "skipped_teacher_batches": 0,
+    "skip_transition": 1.0,
+    "skip_transition_holds": 0,
+    "skipped_student_batches": 0,
+    "skipped_gradient_batches": 0,
+    "best_worst_accuracy_gap": null
+  },
+  "smoke_verification": {
+    "step": 2,
+    "mix_at_training": 1.0,
+    "skip_transition_at_training": 1.0,
+    "pure_cyclic_forward": true,
+    "results": {
+      "lfw": {
+        "valid": true,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0,
+        "images": 12000,
+        "fp32_norm_overflows_normalized_in_fp64": 1,
+        "block_max_abs": [
+          2.792100191116333,
+          2.7175729274749756,
+          2.238572597503662,
+          2.056311845779419,
+          1.9778831005096436,
+          2.015777826309204,
+          2.297609567642212,
+          2.34842848777771,
+          2.1055495738983154,
+          2.4364588260650635,
+          2.55824875831604,
+          2.595813512802124,
+          2.764383554458618,
+          2.6368823051452637,
+          2.682404041290283,
+          2.494001626968384,
+          2.30153226852417,
+          6.044463157653809,
+          25.238554000854492,
+          719.0457153320312,
+          106857.6796875,
+          3079477760.0,
+          3.2559161633679606e+18,
+          4.359849407211303e+36
+        ],
+        "accuracy": 0.9878333333333333,
+        "std": 0.006500000000000003,
+        "fold_accuracy": [
+          0.9833333333333333,
+          0.9883333333333333,
+          0.9866666666666667,
+          0.975,
+          0.99,
+          0.9983333333333333,
+          0.98,
+          0.9916666666666667,
+          0.9916666666666667,
+          0.9933333333333333
+        ],
+        "fold_threshold": [
+          1.48,
+          1.46,
+          1.47,
+          1.48,
+          1.46,
+          1.48,
+          1.48,
+          1.47,
+          1.48,
+          1.48
+        ],
+        "pairs": 6000
+      },
+      "cfp_fp": {
+        "valid": false,
+        "nonfinite_embeddings": 15,
+        "zero_embeddings": 0,
+        "images": 14000,
+        "fp32_norm_overflows_normalized_in_fp64": 0,
+        "block_max_abs": [
+          3.0490119457244873,
+          2.8903648853302,
+          2.2470574378967285,
+          2.2970945835113525,
+          2.4423441886901855,
+          2.0383479595184326,
+          2.3096914291381836,
+          2.334153175354004,
+          2.0861570835113525,
+          2.4261462688446045,
+          2.5430877208709717,
+          2.6099605560302734,
+          2.7614126205444336,
+          2.6303179264068604,
+          4.135287761688232,
+          7.4799089431762695,
+          19.3886661529541,
+          398.6064147949219,
+          197457.78125,
+          44297936896.0,
+          1.585275935296181e+21,
+          null,
+          null,
+          null
+        ],
+        "accuracy": null,
+        "std": null,
+        "pairs": 7000
+      },
+      "agedb_30": {
+        "valid": true,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0,
+        "images": 12000,
+        "fp32_norm_overflows_normalized_in_fp64": 0,
+        "block_max_abs": [
+          2.9157845973968506,
+          2.744095802307129,
+          2.1489901542663574,
+          2.0608022212982178,
+          1.9914660453796387,
+          2.021731376647949,
+          2.257786750793457,
+          2.314296245574951,
+          2.1380772590637207,
+          2.4583072662353516,
+          2.5557425022125244,
+          2.633465528488159,
+          2.7549684047698975,
+          2.6621429920196533,
+          2.682979106903076,
+          2.5042483806610107,
+          2.2640912532806396,
+          1.872847318649292,
+          2.054548740386963,
+          3.044581413269043,
+          2.8918044567108154,
+          3.364967107772827,
+          3.5810821056365967,
+          4.546911239624023
+        ],
+        "accuracy": 0.9236666666666666,
+        "std": 0.01281925634868628,
+        "fold_accuracy": [
+          0.9383333333333334,
+          0.9366666666666666,
+          0.9316666666666666,
+          0.9166666666666666,
+          0.9,
+          0.935,
+          0.9033333333333333,
+          0.9233333333333333,
+          0.93,
+          0.9216666666666666
+        ],
+        "fold_threshold": [
+          1.6,
+          1.6,
+          1.59,
+          1.6,
+          1.6,
+          1.6,
+          1.6,
+          1.6,
+          1.6,
+          1.6
+        ],
+        "pairs": 6000
+      },
+      "cplfw": {
+        "valid": false,
+        "nonfinite_embeddings": 5,
+        "zero_embeddings": 0,
+        "images": 12000,
+        "fp32_norm_overflows_normalized_in_fp64": 0,
+        "block_max_abs": [
+          2.943974494934082,
+          2.7885560989379883,
+          2.2080888748168945,
+          2.0929791927337646,
+          2.0463297367095947,
+          2.028388261795044,
+          2.254347085952759,
+          2.309760570526123,
+          2.128106117248535,
+          2.4260120391845703,
+          2.5935065746307373,
+          2.661766290664673,
+          2.801133871078491,
+          3.7235147953033447,
+          9.452640533447266,
+          317.8897399902344,
+          214632.9375,
+          46381748224.0,
+          7.129252816272977e+21,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "accuracy": null,
+        "std": null,
+        "pairs": 6000
+      },
+      "calfw": {
+        "valid": true,
+        "nonfinite_embeddings": 0,
+        "zero_embeddings": 0,
+        "images": 12000,
+        "fp32_norm_overflows_normalized_in_fp64": 0,
+        "block_max_abs": [
+          2.9642653465270996,
+          2.802335262298584,
+          2.264378547668457,
+          1.9753233194351196,
+          1.9987083673477173,
+          2.035191297531128,
+          2.2667768001556396,
+          2.3308589458465576,
+          2.0990474224090576,
+          2.4338860511779785,
+          2.5497918128967285,
+          2.5986711978912354,
+          2.7502241134643555,
+          2.6220898628234863,
+          2.66577410697937,
+          2.4842453002929688,
+          2.2970082759857178,
+          1.8626292943954468,
+          1.8875641822814941,
+          2.374790668487549,
+          2.7484798431396484,
+          2.535820960998535,
+          3.0794129371643066,
+          3.959554672241211
+        ],
+        "accuracy": 0.9256666666666667,
+        "std": 0.013747727084867498,
+        "fold_accuracy": [
+          0.93,
+          0.92,
+          0.91,
+          0.92,
+          0.93,
+          0.95,
+          0.95,
+          0.9166666666666666,
+          0.92,
+          0.91
+        ],
+        "fold_threshold": [
+          1.51,
+          1.51,
+          1.52,
+          1.51,
+          1.51,
+          1.51,
+          1.51,
+          1.51,
+          1.51,
+          1.51
+        ],
+        "pairs": 6000
+      }
     },
-    "scope": "128MS1M training fit/holdout images; not IJB-C TAR"
+    "qat_enabled": true,
+    "worst_accuracy_gap": null,
+    "skipped_teacher_batches": 0,
+    "skipped_student_batches": 0,
+    "skipped_gradient_batches": 0
+  },
+  "verification_norm_overflow_fix_confirmed": true,
+  "latest_training_metrics_at_recording": {
+    "loss": 0.0452414364553988,
+    "feature_loss": 0.029067424591630697,
+    "cosine_loss": 0.0317869083955884,
+    "nmse": 0.061876725405454636,
+    "grad_norm": 4.372399333083457,
+    "peak": 2.775056004524231,
+    "step": 250,
+    "mix": 1.0,
+    "lr": 4.972519481675092e-06,
+    "skip_transition": 1.0,
+    "skip_transition_holds": 0,
+    "block_relative_error": [
+      0.004255894978996366,
+      0.010897835483774543,
+      0.01801948854699731,
+      0.022070028353482485,
+      0.023096417309716344,
+      0.021248643519356847,
+      0.022029122803360224,
+      0.023245321353897452,
+      0.02374971634708345,
+      0.018179732374846935,
+      0.017010204261168838,
+      0.018191545270383358,
+      0.021499647526070476,
+      0.02306706761009991,
+      0.025874537881463766,
+      0.02929812902584672,
+      0.031529908534139395,
+      0.034809190314263105,
+      0.03730455692857504,
+      0.03969812160357833,
+      0.03981939237564802,
+      0.04419134417548776,
+      0.05618585832417011,
+      0.09234648663550615
+    ]
   }
 }

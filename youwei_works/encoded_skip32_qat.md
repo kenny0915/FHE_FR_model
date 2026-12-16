@@ -89,8 +89,16 @@ Lattigo encoder對照須涵蓋bits2/6/8/16/24/32；證據另記於validation JSO
 本輪Lattigo v6.2.0對照已完成：288cases、294912coefficients、零mismatch，
 slot gains1/128/8192，`nonzero_off_stride=0`。這證明encoder實作一致，不是零量化誤差。
 
-GPU job1050713已在25a-hgpn114開始執行單次DW流程；job1050714為`afterok:1050713`的
-條件式folded fallback。任一時刻最多使用8GPU。實際完成狀態與新IJB-C結果以
+首輪job1050713在smoke第2步的小型驗證遇到`finite unit embeddings`例外，
+未開始完整QAT或IJB-C，job1050714由Slurm因依賴失敗自動取消。
+修正verification evaluator：有限embedding的FP32 norm若overflow，只對該向量以FP64
+計算L2 normalization；普通向量保持原FP32計算逐位相同。NaN、Inf、零向量仍無效，
+新增`fp32_norm_overflows_normalized_in_fp64`診斷計數，不修改IJB-C來源歸零政策。
+含極大有限embedding與一般值保持相同的新增測試，後續48項focused tests全過。
+
+重試job1050730在25a-hgpn025執行單次DW流程，輸出suffix為`single_dw_002`；
+job1050731為`afterok:1050730`的條件式folded fallback，輸出suffix為`folded_dw_002`。
+任一時刻最多使用8GPU。實際完成狀態與新IJB-C結果以
 [`validation/encoded_skip32_20261216.json`](validation/encoded_skip32_20261216.json)及各自
-`work_dirs/youwei_encoding32_single_dw_001_ijbc/target_96.json`、
-`work_dirs/youwei_encoding32_folded_dw_001_ijbc/target_96.json`為準。
+`work_dirs/youwei_encoding32_single_dw_002_ijbc/target_96.json`、
+`work_dirs/youwei_encoding32_folded_dw_002_ijbc/target_96.json`為準。
