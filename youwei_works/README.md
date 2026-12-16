@@ -801,3 +801,11 @@ views，模型`work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt`�
 兩個shared scalars；模型仍只做一次DW，總28-bit scale。實作與驗證見
 [`channel_state_gauge_qat.md`](channel_state_gauge_qat.md)，118項focused tests通過。
 精簡最新入口：[`validation/block_dyadic_skip_latest.json`](validation/block_dyadic_skip_latest.json)。
+
+## 32-bit scale納入vector skip encoding（2026-12-16）
+
+改從原32-bit、TAR96.0372%的checkpoint開始，先試一次DW，skip/DW/PW1/PW2=8/16/6/2。
+兩套per-channel skip及trunk三組bias都納入encoding QAT。若完整IJB-C TAR<96%，
+再執行兩套folded DW的條件式fallback；不沿用來源accuracy當新成績。
+Stem/head boundary PT與真正ciphertext排程尚未納入本輪QAT，詳見
+[`encoded_skip32_qat.md`](encoded_skip32_qat.md)。

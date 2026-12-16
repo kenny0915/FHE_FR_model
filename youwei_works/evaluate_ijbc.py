@@ -190,7 +190,8 @@ def score_extraction(root, output, rows, world, model_report):
     (output/'report.json').write_text(json.dumps(report, indent=2, allow_nan=False)+'\n')
     if report.get('folded_policy') is not None or (report.get('skip_mode') is not None and report.get('qat_enabled')):
         from youwei_works.ijbc_target import assess
-        target = assess(report, required_weight_scale_bits=28)
+        required_bits = 32 if report.get('model_format') == 'youwei-cyclic-encoded-skip-qat-v1' else 28
+        target = assess(report, required_weight_scale_bits=required_bits)
         (output/'target_96.json').write_text(json.dumps(target, indent=2, allow_nan=False)+'\n')
     print(json.dumps(report, allow_nan=False), flush=True)
 
@@ -251,6 +252,9 @@ def main():
                         'skip_mode': payload.get('skip_mode'),
                         'skip_parameters': payload.get('skip_parameters'),
                         'budget': payload.get('budget'),
+                        'encoding_policy': payload.get('encoding_policy'),
+                        'encoding_scope': payload.get('encoding_scope'),
+                        'scale_ledger': payload.get('scale_ledger'),
                         'weighted_scale_budget': payload.get('weighted_scale_budget'),
                         'folded_policy': payload.get('folded_policy'),
                         'weighted_sum_policy': payload.get('weighted_sum_policy'),

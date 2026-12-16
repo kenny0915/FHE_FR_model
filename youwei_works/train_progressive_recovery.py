@@ -216,6 +216,13 @@ def main():
             required_scales = {policy.skip_bits, policy.dw_bits, 6, 2}
             if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
                 raise ValueError(f'encoder evidence must cover the deployed scale bits {sorted(required_scales)}')
+        if student.export_metadata().get('encoding_policy') is not None:
+            policy = student.encoding_policy
+            required_scales = {policy.skip_bits, policy.dw_bits, policy.pw1_bits, policy.pw2_bits, policy.bias_bits}
+            if policy.folded_dw:
+                required_scales.add(policy.skip_bits+policy.dw_bits)
+            if not required_scales.issubset(encoder_evidence.get('tested_scale_bits', ())):
+                raise ValueError(f'encoder evidence must cover all encoded-skip/bias scales {sorted(required_scales)}')
     student.to(device).train()
     state_gains = saved_gains(student, init_payload)
     if state_gains is not None and not a.coordinate_grad_clip:

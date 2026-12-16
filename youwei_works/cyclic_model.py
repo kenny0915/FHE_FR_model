@@ -189,12 +189,16 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
     unweighted = checkpoint.get('format') == 'youwei-cyclic-unweighted-qat-v1'
     weighted_sum = checkpoint.get('format') == 'youwei-cyclic-weighted-sum-qat-v1'
     dyadic_skip = checkpoint.get('format') == 'youwei-cyclic-dyadic-skip-qat-v1'
-    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded or unweighted or weighted_sum or dyadic_skip
+    encoded_skip = checkpoint.get('format') == 'youwei-cyclic-encoded-skip-qat-v1'
+    is_qat = checkpoint.get('format') == 'youwei-cyclic-qat-v1' or folded or unweighted or weighted_sum or dyadic_skip or encoded_skip
     if is_qat and checkpoint.get('codec') != CKKSChannelCodec.name:
         raise ValueError('checkpoint encoder differs from this QAT implementation')
     if is_qat and budget is not None and asdict(budget) != checkpoint['budget']:
         raise ValueError('cannot change a saved QAT scale budget silently')
     model_class, extra = CyclicQATNet, {}
+    if encoded_skip:
+        from youwei_works.encoded_skip_qat import EncodedSkipQATNet
+        model_class, extra = EncodedSkipQATNet, {'encoding_policy': checkpoint['encoding_policy']}
     if folded:
         from youwei_works.folded_qat import FoldedQATNet
         model_class, extra = FoldedQATNet, {'folded_policy': checkpoint['folded_policy']}
@@ -219,6 +223,11 @@ def load_checkpoint(path, *, budget=None, qat_enabled=None):
         raise ValueError('checkpoint metadata disagrees with persistent scale/mode buffers')
     if folded and model.export_metadata()['folded_policy'] != checkpoint['folded_policy']:
         raise ValueError('checkpoint folded metadata disagrees with persistent buffers')
+    if encoded_skip:
+        metadata = model.export_metadata()
+        for key in ('encoding_policy', 'weighted_scale_budget', 'skip_mode', 'encoding_scope', 'scale_ledger'):
+            if metadata[key] != checkpoint.get(key):
+                raise ValueError(f'checkpoint encoded-skip metadata disagrees with model: {key}')
     if weighted_sum or dyadic_skip:
         metadata = model.export_metadata()
         for key in ('weighted_sum_policy', 'weighted_scale_budget', 'skip_mode', 'skip_parameters', 'scheme3'):

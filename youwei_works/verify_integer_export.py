@@ -11,6 +11,9 @@ from youwei_works.fft_qat import CKKSChannelCodec, signed_pointwise_diagonals
 
 @torch.no_grad()
 def verify(model, payload):
+    if payload.get('format') == 'youwei-cyclic-encoded-skip-qat-v1':
+        from youwei_works.encoded_skip_qat import verify_export
+        return verify_export(model, payload)
     if payload.get('format') == 'youwei-cyclic-dyadic-skip-qat-v1':
         from youwei_works.dyadic_skip import verify_dyadic_export
         return verify_dyadic_export(model, payload)

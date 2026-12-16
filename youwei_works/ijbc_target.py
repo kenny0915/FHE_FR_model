@@ -57,6 +57,21 @@ def _assess_weighted_budget(report, checks, required_weight_scale_bits):
     policy, budget = report.get('folded_policy') or {}, report.get('budget') or {}
     checks['four_factor_shared_scale_budget'] = (valid_bits
         and sum(bits) == required_weight_scale_bits == ledger.get('total_bits'))
+    if report.get('model_format', report.get('format')) == 'youwei-cyclic-encoded-skip-qat-v1':
+        policy = report.get('encoding_policy') or {}
+        folded = policy.get('folded_dw')
+        expected_mode = 'encoded_vector_skip_folded_dw' if folded else 'encoded_vector_skip_then_dw'
+        checks['encoded_skip_policy_matches_budget'] = (valid_bits
+            and required_weight_scale_bits == 32 and type(folded) is bool
+            and report.get('skip_mode') == expected_mode and report.get('skip_parameters') is True
+            and all(policy.get(n+'_bits') == bits[i] for i,n in enumerate(('skip','dw','pw1','pw2')))
+            and budget.get('dw_bits') == bits[0]+bits[1] and budget.get('total_bits') == 32
+            and budget.get('pw1_bits') == bits[2] and budget.get('pw2_bits') == bits[3])
+        scope = report.get('encoding_scope') or {}
+        checks['trunk_bias_encoding_enabled'] = ('trunk.biases' in scope.get('covered',[])
+            and type(policy.get('bias_bits')) is int and 1 <= policy['bias_bits'] <= 40
+            and scope.get('bias_message_scale_bits') == policy['bias_bits'])
+        return
     if report.get('skip_mode') in ('weighted_sum_then_dw', 'block_dyadic_weighted_sum_then_dw'):
         policy = report.get('weighted_sum_policy') or {}
         schedule = report.get('scheme3') or {}
