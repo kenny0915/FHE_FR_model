@@ -3,7 +3,8 @@
 來源為`work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt`，
 SHA256 `72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338`。
 來源完整IJB-C TAR=96.03722452318863%@FAR1e-4，nonfinite來源7張；來源的skip與bias是FP。
-本輪尚無新TAR，不能沿用來源辨識率作為新encoding模型的成績。
+本輪完整IJB-C已完成：單次DW為95.8071%，folded DW為96.0219%，後者符合
+TAR>96%@FAR1e-4與invalid來源<50的trunk encoding-aware目標。來源辨識率僅供對照。
 
 ## 本輪scale與forward
 
@@ -102,3 +103,41 @@ job1050731為`afterok:1050730`的條件式folded fallback，輸出suffix為`fold
 [`validation/encoded_skip32_20261216.json`](validation/encoded_skip32_20261216.json)及各自
 `work_dirs/youwei_encoding32_single_dw_002_ijbc/target_96.json`、
 `work_dirs/youwei_encoding32_folded_dw_002_ijbc/target_96.json`為準。
+
+## 完整IJB-C與交付核對（2026-12-16）
+
+兩個job均完成5000次正式QAT更新、CUDA整數驗證及全量IJB-C。
+1050730耗時38m43s，TAR低於96%，因此依約啟動1050731，後者耗時43m45s。
+
+|模型|TAR@FAR1e-4|invalid來源|nonfinite原圖|nonfinite flip|nonfinite views合計|目標|
+|---|---:|---:|---:|---:|---:|---|
+|一次DW|95.8071278826%|4|4|4|8|未達96%|
+|folded兩次DW|**96.0218847471%**|**4**|**0**|**4**|**4**|**通過**|
+
+兩者actual FAR均為9.994288612547199e-5，zero fused embeddings及zero templates均為0。
+完整覆蓋469375張來源、938750個views、23124templates、15658489pairs；
+沿用整張invalid來源貢獻歸零、保留所有官方pairs的政策。原始未修改TAR仍為null。
+Folded比一次DW提升0.2147568645個百分點；此結果不是完整ciphertext推論成績。
+
+選出模型：`work_dirs/youwei_encoding32_folded_dw_002/student_final.pt`。
+SHA256：`f8589e71335160b92d9898b990fefa403ec9597beb33240693b5463c9684fad8`。
+CUDA payload同目錄`coefficients_cuda.pt`，SHA256
+`fadbb7f683b0fcb03f6980155a0246fe44b449afc37077e63ddd5a800e0c2d46`。
+完整報告：`work_dirs/youwei_encoding32_folded_dw_002_ijbc/report.json`，
+`target_96.json`的`target_achieved=true`，所有目標檢查通過。
+
+本次交付audit重新strict reload兩個實際checkpoint、檢查全部參數有限，並重新計算
+checkpoint與payload檔案hash，與IJB-C、target及CUDA整數驗證報告逐項一致。
+一次DW驗證192組、51978240個整數係數；folded驗證216組、53551104個係數，
+與各自CUDA QAT runtime的effective masks逐項差為0。包含兩套skip與三組bias。
+Stem/head及所有BN population buffers相對來源保持一致；47組實際使用的skip參數均有更新。
+首block的previous輸入固定為0，其s1保持不變，仍保留48組512-channel vector參數。
+
+訓練兩版均略過11個nonfinite teacher batches、0個nonfinite gradient batches；
+一次DW／folded分別略過10／2個unsafe student batches。這些只影響訓練，
+IJB-C仍包含全部來源。Trainer `status.json/target_achieved=false`是五組小型verification
+early-stop指標，不能用它否定獨立IJB-C的`target_96.json`通過結果。
+
+Stem/head boundary PT、bias加法的真正Ct scale對齊與rescale/BTS仍未驗證，
+部署需使用所保存的policy及payload，不可把兩套folded masks替換成一次DW。
+兩版完整audit另存各自目錄的`final_audit.json`；版本化驗證記錄已更新。

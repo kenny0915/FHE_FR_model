@@ -1,5 +1,5 @@
 {
-  "recorded_at_utc": "2026-12-16T06:59:11.940159+00:00",
+  "recorded_at_utc": "2026-12-16T08:23:04.682778+00:00",
   "source_commit": "ece8033",
   "goal": {
     "tar_percent": 96,
@@ -57,7 +57,7 @@
     "unique_tests_passed": 129,
     "normalization_and_integration_rerun_passed": 48
   },
-  "target_achieved": false,
+  "target_achieved": true,
   "jobs": [
     {
       "job": 1050730,
@@ -88,9 +88,10 @@
         "FOLDED_DW": "0"
       },
       "dependency": null,
-      "state": "RUNNING fullQAT",
+      "state": "COMPLETED0:0",
       "folded_dw": false,
-      "node": "25a-hgpn025"
+      "node": "25a-hgpn025",
+      "elapsed": "00:38:43"
     },
     {
       "job": 1050731,
@@ -122,9 +123,10 @@
         "PARENT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002"
       },
       "dependency": "afterok:1050730",
-      "state": "PENDING Dependency",
+      "state": "COMPLETED0:0",
       "folded_dw": true,
-      "fallback_condition": "complete parent IJB-C TAR<96; matching target and checkpoint hash; otherwise skip"
+      "fallback_condition": "complete parent IJB-C TAR<96; matching target and checkpoint hash; otherwise skip",
+      "elapsed": "00:43:45"
     }
   ],
   "previous_attempts": [
@@ -328,7 +330,7 @@
     }
   ],
   "verification_normalization_fix_commit": "ece8033",
-  "phase": "single-DW smoke passed; full5000-update QAT running; no newIJB-C TAR",
+  "phase": "both5000-update QAT stages and fullIJB-C finished; folded32 passes target; single-DW below96",
   "smoke_integration": {
     "passed": true,
     "steps": 2,
@@ -654,5 +656,257 @@
       0.05618585832417011,
       0.09234648663550615
     ]
-  }
+  },
+  "target_scope": "trunk weight/skip/bias encoding-aware fullIJB-C; stem/head and true ciphertext schedule not covered",
+  "completed_experiments": [
+    {
+      "mode": "single",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002/student_final.pt",
+      "checkpoint_sha256": "f57d1168b19a076444cfa5c35e8807ce8f5482882af694b9e4166824119bc228",
+      "coefficients_sha256": "a9bf964c9c9ba84798e211024403ccccd7c92c61157436526935e34e3b1548dc",
+      "strict_standard_reload": true,
+      "all_parameters_finite": true,
+      "all_active_vector_skips_updated": true,
+      "skip_parameter_tensor_count": 48,
+      "updated_skip_parameter_tensors": 47,
+      "unused_first_block_previous_skip_unchanged": true,
+      "frozen_endpoints_and_bn_buffers_unchanged": true,
+      "checkpoint_report_target_and_integer_hashes_match": true,
+      "coefficient_file_hash_matches": true,
+      "full_official_data_shapes_match": true,
+      "integer_payload_groups": 192,
+      "cuda_coefficients_verified": 51978240,
+      "integer_runtime_weight_difference": 0.0,
+      "encoding_policy": {
+        "skip_bits": 8,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "bias_bits": 32,
+        "folded_dw": false
+      },
+      "training_status": {
+        "target_achieved": false,
+        "steps": 5000,
+        "smoke_only": false,
+        "planned_steps": 5000,
+        "skipped_teacher_batches": 11,
+        "skip_transition": 1.0,
+        "skip_transition_holds": 0,
+        "skipped_student_batches": 10,
+        "skipped_gradient_batches": 0,
+        "best_worst_accuracy_gap": -0.0023333333333332984
+      },
+      "ijbc_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_002_ijbc/target_96.json",
+      "target": {
+        "target_achieved": false,
+        "checks": {
+          "complete_full_ijbc": true,
+          "qat_enabled": true,
+          "invalid_sources_within_allowance": true,
+          "nonfinite_sources_within_allowance": true,
+          "no_zero_templates": true,
+          "tar_at_least_target": false,
+          "actual_far_within_target": true,
+          "four_factor_shared_scale_budget": true,
+          "encoded_skip_policy_matches_budget": true,
+          "trunk_bias_encoding_enabled": true
+        },
+        "minimum_tar_percent": 96.0,
+        "requested_far": 0.0001,
+        "required_weight_scale_bits": 32,
+        "require_qat": true,
+        "require_unweighted_skip": false,
+        "maximum_invalid_sources_inclusive": 49,
+        "tar_percent": 95.80712788259959,
+        "actual_far": 9.994288612547199e-05,
+        "invalid_sources": 4,
+        "nonfinite_augmented_embeddings": 8,
+        "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+        "checkpoint_sha256": "f57d1168b19a076444cfa5c35e8807ce8f5482882af694b9e4166824119bc228"
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 4,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 8,
+        "sources_with_nonfinite_view": 4,
+        "nonfinite_fused_embeddings": 4,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 4
+      },
+      "diagnostic_tar_at_far": {
+        "1e-06": {
+          "tar_percent": 85.65219614460295,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.02040190213224,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 95.80712788259959,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.36667177992535,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.36375722247789,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "unmodified_tar_is_null": true,
+      "encoding_scope": {
+        "covered": [
+          "trunk.dw",
+          "trunk.pw1",
+          "trunk.pw2",
+          "trunk.s0",
+          "trunk.s1",
+          "trunk.biases"
+        ],
+        "not_covered": [
+          "stem folded linear masks/bias",
+          "head folded linear masks/bias",
+          "packing/rotation masks in boundary executor",
+          "ciphertext scale alignment/rescale/BTS"
+        ],
+        "bias_message_scale_bits": 32,
+        "bias_message_scale_is_assumption": true
+      },
+      "ciphertext_inference": false
+    },
+    {
+      "mode": "folded",
+      "checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_002/student_final.pt",
+      "checkpoint_sha256": "f8589e71335160b92d9898b990fefa403ec9597beb33240693b5463c9684fad8",
+      "coefficients_sha256": "fadbb7f683b0fcb03f6980155a0246fe44b449afc37077e63ddd5a800e0c2d46",
+      "strict_standard_reload": true,
+      "all_parameters_finite": true,
+      "all_active_vector_skips_updated": true,
+      "skip_parameter_tensor_count": 48,
+      "updated_skip_parameter_tensors": 47,
+      "unused_first_block_previous_skip_unchanged": true,
+      "frozen_endpoints_and_bn_buffers_unchanged": true,
+      "checkpoint_report_target_and_integer_hashes_match": true,
+      "coefficient_file_hash_matches": true,
+      "full_official_data_shapes_match": true,
+      "integer_payload_groups": 216,
+      "cuda_coefficients_verified": 53551104,
+      "integer_runtime_weight_difference": 0.0,
+      "encoding_policy": {
+        "skip_bits": 8,
+        "dw_bits": 16,
+        "pw1_bits": 6,
+        "pw2_bits": 2,
+        "bias_bits": 32,
+        "folded_dw": true
+      },
+      "training_status": {
+        "target_achieved": false,
+        "steps": 5000,
+        "smoke_only": false,
+        "planned_steps": 5000,
+        "skipped_teacher_batches": 11,
+        "skip_transition": 1.0,
+        "skip_transition_holds": 0,
+        "skipped_student_batches": 2,
+        "skipped_gradient_batches": 0,
+        "best_worst_accuracy_gap": -0.0008571428571428896
+      },
+      "ijbc_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_002_ijbc/report.json",
+      "target_report": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_002_ijbc/target_96.json",
+      "target": {
+        "target_achieved": true,
+        "checks": {
+          "complete_full_ijbc": true,
+          "qat_enabled": true,
+          "invalid_sources_within_allowance": true,
+          "nonfinite_sources_within_allowance": true,
+          "no_zero_templates": true,
+          "tar_at_least_target": true,
+          "actual_far_within_target": true,
+          "four_factor_shared_scale_budget": true,
+          "encoded_skip_policy_matches_budget": true,
+          "trunk_bias_encoding_enabled": true
+        },
+        "minimum_tar_percent": 96.0,
+        "requested_far": 0.0001,
+        "required_weight_scale_bits": 32,
+        "require_qat": true,
+        "require_unweighted_skip": false,
+        "maximum_invalid_sources_inclusive": 49,
+        "tar_percent": 96.02188474714936,
+        "actual_far": 9.994288612547199e-05,
+        "invalid_sources": 4,
+        "nonfinite_augmented_embeddings": 4,
+        "scoring_policy": "zero entire invalid source contribution; retain all official templates/pairs",
+        "checkpoint_sha256": "f8589e71335160b92d9898b990fefa403ec9597beb33240693b5463c9684fad8"
+      },
+      "counts": {
+        "source_images": 469375,
+        "augmented_embeddings": 938750,
+        "nonfinite_original_embeddings": 0,
+        "nonfinite_flip_embeddings": 4,
+        "nonfinite_augmented_embeddings": 4,
+        "sources_with_nonfinite_view": 4,
+        "nonfinite_fused_embeddings": 4,
+        "zero_fused_embeddings": 0,
+        "invalid_sources": 4
+      },
+      "diagnostic_tar_at_far": {
+        "1e-06": {
+          "tar_percent": 86.41407168788669,
+          "actual_far": 9.591447804747792e-07
+        },
+        "1e-05": {
+          "tar_percent": 93.53684102878765,
+          "actual_far": 9.975105716937703e-06
+        },
+        "0.0001": {
+          "tar_percent": 96.02188474714936,
+          "actual_far": 9.994288612547199e-05
+        },
+        "0.001": {
+          "tar_percent": 97.46382369484073,
+          "actual_far": 0.0009999404051376397
+        },
+        "0.01": {
+          "tar_percent": 98.39443677455643,
+          "actual_far": 0.009999979538244684
+        }
+      },
+      "unmodified_tar_is_null": true,
+      "encoding_scope": {
+        "covered": [
+          "trunk.dw",
+          "trunk.pw1",
+          "trunk.pw2",
+          "trunk.s0",
+          "trunk.s1",
+          "trunk.biases"
+        ],
+        "not_covered": [
+          "stem folded linear masks/bias",
+          "head folded linear masks/bias",
+          "packing/rotation masks in boundary executor",
+          "ciphertext scale alignment/rescale/BTS"
+        ],
+        "bias_message_scale_bits": 32,
+        "bias_message_scale_is_assumption": true
+      },
+      "ciphertext_inference": false
+    }
+  ],
+  "selected_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_002/student_final.pt",
+  "selected_checkpoint_sha256": "f8589e71335160b92d9898b990fefa403ec9597beb33240693b5463c9684fad8",
+  "selected_tar_percent": 96.02188474714936,
+  "single_to_folded_gain_percentage_points": 0.21475686454976994,
+  "audit_script": "outputs/audit_encoded32_completed.py",
+  "source_checkpoint_still_matches_original_report": true,
+  "latest_training_metrics_at_recording_is_historical": true
 }

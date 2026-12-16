@@ -809,3 +809,10 @@ views，模型`work_dirs/youwei_block_dyadic_qat3_proto02_002/student_final.pt`�
 再執行兩套folded DW的條件式fallback；不沿用來源accuracy當新成績。
 Stem/head boundary PT與真正ciphertext排程尚未納入本輪QAT，詳見
 [`encoded_skip32_qat.md`](encoded_skip32_qat.md)。
+
+完整IJB-C結果已確認：一次DW **95.8071%**（4張invalid來源、8個nonfinite views），
+folded DW **96.0219%**（4張invalid來源、4個nonfinite views），actual FAR皆為9.9943e-5。
+Folded版達到本輪trunk encoding QAT目標，模型為
+`work_dirs/youwei_encoding32_folded_dw_002/student_final.pt`；完整CUDA係數驗證通過。
+兩版均保留全部官方pairs並沿用異常來源貢獻歸零政策，尚非完整ciphertext結果。
+版本化報告見[`validation/encoded_skip32_20261216.json`](validation/encoded_skip32_20261216.json)。
