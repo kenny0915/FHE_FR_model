@@ -1,0 +1,197 @@
+{
+  "recorded_at_utc": "2026-12-16T06:53:38.619562+00:00",
+  "source_commit": "a7931b9",
+  "goal": {
+    "tar_percent": 96,
+    "far": 0.0001,
+    "max_invalid_sources": 49,
+    "weight_scale_bits": 32
+  },
+  "source_checkpoint": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+  "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+  "source_tar_percent": 96.03722452318863,
+  "source_invalid_sources": 7,
+  "encoding_policy": {
+    "skip_bits": 8,
+    "dw_bits": 16,
+    "pw1_bits": 6,
+    "pw2_bits": 2,
+    "bias_bits": 32
+  },
+  "encoding_scope_not_covered": [
+    "stem/head full-slot masks and biases",
+    "boundary packing masks",
+    "actual ciphertext schedule"
+  ],
+  "encoder_evidence": {
+    "cases": 288,
+    "coefficient_mismatches": 0,
+    "coefficients_checked": 294912,
+    "library": "Lattigo v6.2.0",
+    "max_slot_roundtrip_error": 45.49112587307454,
+    "nonzero_off_stride": 0,
+    "passed": true,
+    "ring_degree": 65536,
+    "scope": "signed PW and DW periodic channel masks, G phase rotations; no encrypted evaluation",
+    "codec_name": "ckks-pow5-channel-fastest-v1",
+    "codec_source_sha256": "b38bff2e1d69552929b62e4a3289aefa6e8ff39952595c8ff3980dc232a7128f",
+    "tested_scale_bits": [
+      2,
+      6,
+      8,
+      16,
+      24,
+      32
+    ],
+    "tested_slot_gains": [
+      1.0,
+      128.0,
+      8192.0
+    ]
+  },
+  "encoder_evidence_path": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+  "tests": {
+    "full_focused_suite_passed": 127,
+    "subsequent_focused_rerun_passed": 38,
+    "additional_gate_tests": 2,
+    "unique_tests_passed": 129
+  },
+  "target_achieved": false,
+  "jobs": [
+    {
+      "job": 1050713,
+      "name": "youwei32-oneDW",
+      "config": {
+        "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
+        "ADAFACE_REPO": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "DATA_ROOT": "/work/u8798807/FHE_FR_model",
+        "VAL_ROOT": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "SOURCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+        "TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "REFERENCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "IJBC_ROOT": "/work/u8798807/FHE_FR_model/ijb/IJBC",
+        "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+        "SKIP_BITS": "8",
+        "STEPS": "5000",
+        "LR": ".000005",
+        "SEED": "96",
+        "BATCH": "32",
+        "WORKERS": "8",
+        "NCCL_DEBUG": "INFO",
+        "NCCL_P2P_DISABLE": "1",
+        "NCCL_SHM_DISABLE": "1",
+        "NCCL_IB_DISABLE": "1",
+        "NCCL_NET": "Socket",
+        "NCCL_SOCKET_IFNAME": "lo",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001",
+        "FOLDED_DW": "0"
+      },
+      "dependency": null,
+      "state": "RUNNING",
+      "folded_dw": false,
+      "node": "25a-hgpn114"
+    },
+    {
+      "job": 1050714,
+      "name": "youwei32-fold-if-low",
+      "config": {
+        "PYTHON": "/home/u8798807/.conda/envs/face_recog/bin/python",
+        "ADAFACE_REPO": "/work/u8798807/FHE_FR_model/poly_run10/code",
+        "DATA_ROOT": "/work/u8798807/FHE_FR_model",
+        "VAL_ROOT": "/work/u8798807/FHE_FR_model/faces_webface_112x112",
+        "SOURCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_ijbc_qat_budget_6_16_10_001/student_final.pt",
+        "TEACHER": "/work/u8798807/FHE_FR_model/youwei_works/student_final.pt",
+        "REFERENCE": "/work/u8798807/FHE_FR_model/work_dirs/youwei_cyclic_recovery_bn512_gate05_nocrop_20261127/original.json",
+        "IJBC_ROOT": "/work/u8798807/FHE_FR_model/ijb/IJBC",
+        "ENCODER_EVIDENCE": "/work/u8798807/FHE_FR_model/outputs/youwei_encoder_check_encoded32.json",
+        "SKIP_BITS": "8",
+        "STEPS": "5000",
+        "LR": ".000005",
+        "SEED": "96",
+        "BATCH": "32",
+        "WORKERS": "8",
+        "NCCL_DEBUG": "INFO",
+        "NCCL_P2P_DISABLE": "1",
+        "NCCL_SHM_DISABLE": "1",
+        "NCCL_IB_DISABLE": "1",
+        "NCCL_NET": "Socket",
+        "NCCL_SOCKET_IFNAME": "lo",
+        "OUT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_folded_dw_001",
+        "FOLDED_DW": "1",
+        "PARENT": "/work/u8798807/FHE_FR_model/work_dirs/youwei_encoding32_single_dw_001"
+      },
+      "dependency": "afterok:1050713",
+      "state": "PENDING Dependency",
+      "folded_dw": true,
+      "fallback_condition": "complete parent IJB-C TAR<96; matching target and checkpoint hash; otherwise skip"
+    }
+  ],
+  "phase": "single-DW GPU initialization complete; real2-update8-rank smoke running; no newIJB-C result",
+  "single_dw_initialization": {
+    "source_sha256": "72691b1c5ffcbf877f399e4a6fd1cfbe4d2412d5fd55c1fd0a6df260bfcd5338",
+    "encoding_policy": {
+      "skip_bits": 8,
+      "dw_bits": 16,
+      "pw1_bits": 6,
+      "pw2_bits": 2,
+      "bias_bits": 32,
+      "folded_dw": false
+    },
+    "initial_coordinate_rebase": {
+      "source_budget": {
+        "pw2_bits": 6,
+        "dw_bits": 16,
+        "pw1_bits": 10,
+        "total_bits": 32
+      },
+      "destination_budget": {
+        "pw2_bits": 2,
+        "dw_bits": 20,
+        "pw1_bits": 6,
+        "total_bits": 28
+      },
+      "dw_gain": 0.0625,
+      "gate_gain": 1.0,
+      "pw1_weight_gain": 16.0,
+      "pw2_weight_gain": 16.0,
+      "bilinear_weight_scale_bits": 48,
+      "additional_training_steps": 0,
+      "scope": "weight-encoding lattice identity; no ciphertext execution"
+    },
+    "floating_embedding_max_difference": 0.0,
+    "before": {
+      "images": 128,
+      "invalid_images": 0,
+      "mean_cosine_to_teacher_on_valid": 0.4738176707523655
+    },
+    "fit_after": {
+      "images": 64,
+      "invalid_images": 0,
+      "mean_cosine_to_teacher_on_valid": 0.6426245213204719
+    },
+    "holdout_after": {
+      "images": 64,
+      "invalid_images": 0,
+      "mean_cosine_to_teacher_on_valid": 0.6402906876411205
+    },
+    "encoding_scope": {
+      "covered": [
+        "trunk.dw",
+        "trunk.pw1",
+        "trunk.pw2",
+        "trunk.s0",
+        "trunk.s1",
+        "trunk.biases"
+      ],
+      "not_covered": [
+        "stem folded linear masks/bias",
+        "head folded linear masks/bias",
+        "packing/rotation masks in boundary executor",
+        "ciphertext scale alignment/rescale/BTS"
+      ],
+      "bias_message_scale_bits": 32,
+      "bias_message_scale_is_assumption": true
+    },
+    "scope": "128MS1M training fit/holdout images; not IJB-C TAR"
+  }
+}

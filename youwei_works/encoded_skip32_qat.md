@@ -85,3 +85,12 @@ Fallback須核對parent report、target及checkpoint hash；前段失敗／不�
 strict checkpoint reload與policy/budget篡改拒絕、FP兩種forward等價、完整student endpoint、
 32-bit目標驗證、smoke更新與凍結參數、fallback資料與hash及準確率條件。
 Lattigo encoder對照須涵蓋bits2/6/8/16/24/32；證據另記於validation JSON。
+
+本輪Lattigo v6.2.0對照已完成：288cases、294912coefficients、零mismatch，
+slot gains1/128/8192，`nonzero_off_stride=0`。這證明encoder實作一致，不是零量化誤差。
+
+GPU job1050713已在25a-hgpn114開始執行單次DW流程；job1050714為`afterok:1050713`的
+條件式folded fallback。任一時刻最多使用8GPU。實際完成狀態與新IJB-C結果以
+[`validation/encoded_skip32_20261216.json`](validation/encoded_skip32_20261216.json)及各自
+`work_dirs/youwei_encoding32_single_dw_001_ijbc/target_96.json`、
+`work_dirs/youwei_encoding32_folded_dw_001_ijbc/target_96.json`為準。
