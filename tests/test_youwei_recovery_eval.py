@@ -11,7 +11,7 @@ import pytest
 import torch
 
 from youwei_works.record_index import scan_labels
-from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs, load_evaluation_model
+from youwei_works.evaluate_verification import BinPairs, evaluate, score_pairs, load_evaluation_model, normalize_embeddings
 from youwei_works.calibrate_bn import calibrate_cyclic_bn, scale_residual_gates
 from youwei_works.cyclic_model import CyclicQATNet
 
@@ -81,6 +81,18 @@ def test_invalid_features_get_no_accuracy():
                       batch_size=4, workers=0)
     assert not result['valid'] and result['accuracy'] is None
     assert result['nonfinite_embeddings'] == 20
+
+
+def test_finite_large_embedding_normalization_does_not_overflow_or_change_normal_scores():
+    ordinary=torch.tensor([[1.,2.,3.],[.2,-.4,.3]])
+    large=torch.tensor([[1e30,-2e30,3e30]])
+    vectors=torch.cat((ordinary,large,torch.zeros(1,3),torch.full((1,3),float('nan'))))
+    normalized,overflows=normalize_embeddings(vectors)
+    assert overflows==1 and torch.isfinite(large).all() and not torch.isfinite(large.norm())
+    torch.testing.assert_close(normalized[:2],torch.nn.functional.normalize(ordinary,dim=1),rtol=0,atol=0)
+    torch.testing.assert_close(normalized[2],torch.nn.functional.normalize(large.double(),dim=1).float()[0],rtol=0,atol=0)
+    torch.testing.assert_close(normalized[:3].norm(dim=1),torch.ones(3))
+    assert normalized[3].eq(0).all() and not torch.isfinite(normalized[4]).all()
 
 
 def test_pilot_cap_is_saved_and_scheduler_uses_capped_length(tmp_path):

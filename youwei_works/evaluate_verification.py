@@ -75,10 +75,25 @@ def load_evaluation_model(checkpoint, mode, qat='saved'):
 
 
 @torch.no_grad()
+def normalize_embeddings(output):
+    """Preserve ordinary FP32 scores; normalize finite overflowing norms in FP64.
+
+    Finite components can have an infinite FP32 sum of squares. This is not a
+    nonfinite embedding. Raw nonfinite and zero vectors remain invalid.
+    """
+    norms = output.norm(dim=1)
+    overflow = torch.isfinite(output).all(1) & ~torch.isfinite(norms)
+    normalized = F.normalize(output, dim=1)
+    if overflow.any():
+        normalized[overflow] = F.normalize(output[overflow].double(), dim=1).to(output.dtype)
+    return normalized, int(overflow.sum())
+
+
+@torch.no_grad()
 def evaluate(model, dataset, *, device, batch_size, workers, flip=True):
     loader = DataLoader(dataset, batch_size=batch_size, num_workers=workers,
                         shuffle=False, pin_memory=device.type == 'cuda')
-    features, bad_count, zero_count = [], 0, 0
+    features, bad_count, zero_count, norm_overflows = [], 0, 0, 0
     peaks = {}
 
     def hook(index):
@@ -97,7 +112,9 @@ def evaluate(model, dataset, *, device, batch_size, workers, flip=True):
             finite = torch.isfinite(output).all(dim=1)
             bad_count += int((~finite).sum())
             zero_count += int(((output.norm(dim=1) <= 1e-12) & finite).sum())
-            features.append(F.normalize(output, dim=1).cpu())
+            normalized, overflows = normalize_embeddings(output)
+            norm_overflows += overflows
+            features.append(normalized.cpu())
     finally:
         for handle in handles:
             handle.remove()
@@ -106,6 +123,7 @@ def evaluate(model, dataset, *, device, batch_size, workers, flip=True):
     valid = not bad_count and not zero_count and finite_trunk
     result = {'valid': valid, 'nonfinite_embeddings': bad_count,
               'zero_embeddings': zero_count, 'images': len(dataset),
+              'fp32_norm_overflows_normalized_in_fp64': norm_overflows,
               'block_max_abs': [value if np.isfinite(value) else None for value in block_ranges]}
     if valid:
         result.update(score_pairs(torch.cat(features).numpy(), dataset.labels))
